@@ -1,6 +1,6 @@
 import { Schema } from 'mongoose';
-import { defineModel, money, num, round2, schemaOptions, subOptions } from './common';
-import { STAY_STATUS, PAYMENT_METHOD } from './enums';
+import { defineModel, money, num, round2, schemaOptions, subOptions } from '@models/common';
+import { STAY_STATUS, PAYMENT_METHOD } from '@models/enums';
 
 // Advance deposit taken while the guest is in-house. Copied onto the STAY bill at checkout.
 const advancePaymentSchema = new Schema(

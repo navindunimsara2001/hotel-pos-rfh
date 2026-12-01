@@ -1,5 +1,5 @@
 ---
-import { getAllCustomers } from "../services/cutomer";
+import { getAllCustomers } from "@services/cutomer.service";
 
 const customers = await getAllCustomers();
 ---
@@ -16,5 +16,6 @@ const customers = await getAllCustomers();
     <body>
         <h1>Astro</h1>
         {JSON.stringify(customers)}
+        <button>Get greeting</button>
     </body>
 </html>

@@ -1,7 +1,7 @@
 import { Schema } from 'mongoose';
-import { defineModel, money, num, round2, schemaOptions, subOptions } from './common';
-import { CATEGORY, ORDER_STATUS, ORDER_ITEM_STATUS, BILLING_MODE } from './enums';
-import { CatalogItem } from './CatalogItem';
+import { defineModel, money, num, round2, schemaOptions, subOptions } from '@models/common';
+import { CATEGORY, ORDER_STATUS, ORDER_ITEM_STATUS, BILLING_MODE } from '@models/enums';
+import { CatalogItem } from '@models/catalog_item.model';
 
 // Embedded: items are always read and written together with their order.
 // name / category / unitPrice are SNAPSHOTS so later menu edits never change old orders.

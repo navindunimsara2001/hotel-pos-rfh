@@ -1,5 +1,5 @@
 import {Schema} from 'mongoose';
-import { defineModel } from './common';
+import { defineModel } from '@models/common';
 
 // Key/value configuration: SERVICE_CHARGE_PERCENT, TAX_PERCENT, CURRENCY, ...
 const settingSchema = new Schema(

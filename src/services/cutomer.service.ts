@@ -1,4 +1,4 @@
-import { Customer } from "../models"
+import { Customer } from "@models/customer.model"
 
 export const getAllCustomers = async () => {
   // TODO: paginate

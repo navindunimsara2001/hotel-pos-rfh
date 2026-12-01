@@ -1,6 +1,6 @@
 import { Schema } from 'mongoose';
 import mongodb from "mongodb"
-import { defineModel } from './common';
+import { defineModel } from '@models/common';
 
 const localDateKey = () => {
   const date = new Date();

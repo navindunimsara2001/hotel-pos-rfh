@@ -1,6 +1,6 @@
 import { Schema} from 'mongoose';
-import { defineModel, money, schemaOptions } from './common';
-import { DISH_TYPE } from './enums';
+import { defineModel, money, schemaOptions } from '@models/common';
+import { DISH_TYPE } from '@models/enums';
 
 // One collection for everything that can be sold. `category` is the discriminator key:
 //   DINING  -> Dish      TOUR -> Tour      MASSAGE -> Massage

@@ -1,6 +1,6 @@
 import { Schema } from "mongoose";
-import { defineModel, money, num, round2, schemaOptions, subOptions } from './common';
-import { CATEGORY, BILL_TYPE, BILL_STATUS, LINE_TYPE, PAYMENT_TYPE, PAYMENT_METHOD } from './enums';
+import { defineModel, money, num, round2, schemaOptions, subOptions } from '@models/common';
+import { CATEGORY, BILL_TYPE, BILL_STATUS, LINE_TYPE, PAYMENT_TYPE, PAYMENT_METHOD } from '@models/enums';
 
 
 // Immutable snapshot of what was billed. Category / item name are stored on every

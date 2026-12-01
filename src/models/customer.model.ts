@@ -1,6 +1,6 @@
 import {  Schema} from 'mongoose';
-import { defineModel, schemaOptions } from './common';
-import { CUSTOMER_TYPE } from './enums';
+import { defineModel, schemaOptions } from '@models/common';
+import { CUSTOMER_TYPE } from '@models/enums';
 
 // Reusable guest / customer record. Anonymous walk-ins do not need one:
 // orders and bills simply keep customerId = null.
