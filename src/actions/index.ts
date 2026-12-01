@@ -1,6 +1,6 @@
 import { defineAction } from 'astro:actions';
 import greetingDto from '@dto/greeting.dto';
-import customerActions from "./customers";
+import customerActions from "@actions/customers";
 
 export const server = {
   ...customerActions,

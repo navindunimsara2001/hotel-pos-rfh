@@ -28,7 +28,7 @@ const billLineSchema = new Schema(
     lineTotal: money({ required: true }),
     serviceDate: Date,
   },
-  subOptions()
+  subOptions
 );
 
 const paymentSchema = new Schema(
@@ -39,7 +39,7 @@ const paymentSchema = new Schema(
     referenceNo: { type: String, trim: true },
     paidAt: { type: Date, default: Date.now },
   },
-  subOptions({ _id: true })
+  { ...subOptions, _id: true }
 );
 
 // Stay details frozen on the bill (STAY bills only)
@@ -51,7 +51,7 @@ const stayInfoSchema = new Schema(
     nights: Number,
     roomCharge: money(),
   },
-  subOptions()
+  subOptions
 );
 
 //   SERVICE : walk-in, one bill per order
@@ -84,7 +84,7 @@ const billSchema = new Schema(
     },
     payments: { type: [paymentSchema], default: [] },
   },
-  schemaOptions()
+  schemaOptions
 );
 
 billSchema.pre('validate', function (this: any) {

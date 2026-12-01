@@ -1,4 +1,4 @@
-import { Customer, type CustomerDocument } from "@models/customer.model";
+import Customer, { type CustomerDocument } from "@models/customer.model";
 import type { QueryFilter } from "mongoose";
 import {
   type CustomerRequest,
@@ -6,7 +6,6 @@ import {
   type ListCustomersParams,
 } from "@dto/customer.dto";
 import type { Paginated } from "@dto/paginated.dto";
-
 
 export const getCustomers = async (
   rawParams: Partial<ListCustomersParams> = {},
@@ -31,7 +30,6 @@ export const getCustomers = async (
     Customer.find(filter).sort(sort).skip(skip).limit(limit).lean(),
     Customer.countDocuments(filter),
   ]);
-
 
   return {
     data: rawCustomers,

@@ -1,6 +1,11 @@
-import { Schema, type Document, type Model } from 'mongoose';
-import { defineModel, schemaOptions } from '@models/common';
-import { CustomerType, enumValues } from '@models/enums';
+import {
+  Schema,
+  type Document,
+  type InferSchemaType,
+  type Model,
+} from "mongoose";
+import { defineModel, schemaOptions } from "@models/common";
+import { CustomerType, enumValues } from "@models/enums";
 
 // Reusable guest / customer record. Anonymous walk-ins do not need one:
 // orders and bills simply keep customerId = null.
@@ -12,27 +17,20 @@ const customerSchema = new Schema(
     nicPassport: { type: String, trim: true },
     nationality: { type: String, trim: true },
     address: { type: String, trim: true },
-    customerType: { type: String, enum: enumValues(CustomerType), default: CustomerType.WALK_IN },
+    customerType: {
+      type: String,
+      enum: enumValues(CustomerType),
+      default: CustomerType.WALK_IN,
+    },
   },
-  schemaOptions()
-);
+  schemaOptions,
+)
+  .index({ phone: 1 })
+  .index({ nicPassport: 1 })
+  .index({ fullName: 1 });
 
-customerSchema.index({ phone: 1 });
-customerSchema.index({ nicPassport: 1 });
-customerSchema.index({ fullName: 1 });
-
-export type CustomerDocument = Document & {
-  fullName: string;
-  phone: string;
-  email: string;
-  nicPassport: string;
-  nationality: string;
-  address: string;
-  customerType: CustomerType;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
+export type CustomerDocument = Document &
+  InferSchemaType<typeof customerSchema>;
 export type CustomerModel = Model<CustomerDocument>;
 
-export const Customer = defineModel<CustomerDocument>('Customer', customerSchema);
+export default defineModel<CustomerDocument>("Customer", customerSchema);

@@ -6,11 +6,18 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",
+    "alwaysStrict": true,
+    "noImplicitAny": true,
+    "noUnusedLocals": true,
+    "useUnknownInCatchVariables": true,
+    "allowJs": false,
     "paths": {
       "@dto/*": ["./src/dto/*"],
       "@models": ["./src/models/index.ts"],
       "@models/*": ["./src/models/*"],
       "@pages/*": ["./src/pages/*"],
+      "@actions/*": ["./src/actions/*"],
+      "@lib/*": ["./src/lib/*"],
       "@services/*": ["./src/services/*"],
     },
   },

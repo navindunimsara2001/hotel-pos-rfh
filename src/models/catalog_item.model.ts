@@ -14,14 +14,13 @@ const catalogItemSchema = new Schema(
     imageUrl: { type: String, trim: true },
     active: { type: Boolean, default: true },
   },
-  schemaOptions({ discriminatorKey: 'category' })
+  {...schemaOptions, discriminatorKey: 'category' }
 );
 
 catalogItemSchema.index({ category: 1, active: 1 });
 
 export type CatalogItemDocument = InferSchemaType<typeof catalogItemSchema> & Document;
 export type CatalogItemModel = Model<CatalogItemDocument>;
-
 export const CatalogItem = defineModel<CatalogItemDocument>('CatalogItem', catalogItemSchema);
 
 const jsonOpts = { toJSON: { getters: true, versionKey: false }, toObject: { getters: true } };

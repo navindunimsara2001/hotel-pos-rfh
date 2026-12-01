@@ -6,7 +6,7 @@ export default defineConfig({
   output: 'server',
   session: {
     driver: sessionDrivers.mongodb({
-      connectionString: process.env.MONGODB_URI!!,
+      connectionString: process.env.MONGODB_URI!,
       collectionName: "sessions",
       databaseName: "hotel-pos-rfh"
     }),
