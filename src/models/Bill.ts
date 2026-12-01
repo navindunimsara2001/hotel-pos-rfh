@@ -1,8 +1,7 @@
-'use strict';
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
-const { money, num, round2, schemaOptions, subOptions } = require('./_common');
-const { CATEGORY, BILL_TYPE, BILL_STATUS, LINE_TYPE, PAYMENT_TYPE, PAYMENT_METHOD } = require('./enums');
+import { model, Schema } from "mongoose";
+import { money, num, round2, schemaOptions, subOptions } from './common';
+import { CATEGORY, BILL_TYPE, BILL_STATUS, LINE_TYPE, PAYMENT_TYPE, PAYMENT_METHOD } from './enums';
+
 
 // Immutable snapshot of what was billed. Category / item name are stored on every
 // SERVICE line so monthly analytics only ever needs to read the bills collection.
@@ -12,7 +11,7 @@ const billLineSchema = new Schema(
     category: {
       type: String,
       enum: CATEGORY,
-      required: function () { return this.lineType === 'SERVICE'; },
+      required: function(): boolean { return this.lineType === 'SERVICE'; },
     },
     itemId: {
       type: Schema.Types.ObjectId,
@@ -81,7 +80,7 @@ const billSchema = new Schema(
 
     lines: {
       type: [billLineSchema],
-      validate: { validator: (v) => v.length > 0, message: 'A bill needs at least one line' },
+      validate: { validator: (v: any[]) => v.length > 0, message: 'A bill needs at least one line' },
     },
     payments: { type: [paymentSchema], default: [] },
   },
@@ -145,4 +144,4 @@ billSchema.index({ status: 1, issuedAt: -1 }); // monthly reports
 billSchema.index({ billType: 1, issuedAt: -1 });
 billSchema.index({ customerId: 1 });
 
-module.exports = mongoose.model('Bill', billSchema);
+export const Bill = model('Bill', billSchema);

@@ -1,7 +1,13 @@
-'use strict';
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
-const { localDateKey } = require('../utils/time');
+import { Schema, model } from 'mongoose';
+import mongodb from "mongodb"
+
+const localDateKey = () => {
+  const date = new Date();
+  var d = date.getDate();
+  var m = date.getMonth() + 1; //Month from 0 to 11
+  var y = date.getFullYear();
+  return '' + y + (m<=9 ? '0' + m : m) +  (d <= 9 ? '0' + d : d);
+}
 
 // MongoDB has no auto-increment, so human-readable numbers (INV-20261129-0001,
 // ORD-..., ) come from one counter document per prefix per day.
@@ -10,9 +16,9 @@ const counterSchema = new Schema(
   { versionKey: false }
 );
 
-const Counter = mongoose.model('Counter', counterSchema);
+export const Counter = model('Counter', counterSchema);
 
-async function nextNumber(prefix, { session } = {}) {
+export async function nextNumber(prefix: string, { session } = {session: mongodb.ClientSession}) {
   const key = `${prefix}-${localDateKey()}`;
   const run = () =>
     Counter.findOneAndUpdate({ _id: key }, { $inc: { seq: 1 } }, { new: true, upsert: true, session });
@@ -25,5 +31,3 @@ async function nextNumber(prefix, { session } = {}) {
   }
   return `${key}-${String(doc.seq).padStart(4, '0')}`;
 }
-
-module.exports = { Counter, nextNumber };

@@ -1,6 +1,4 @@
-'use strict';
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
+import {model, Schema} from 'mongoose';
 
 // Key/value configuration: SERVICE_CHARGE_PERCENT, TAX_PERCENT, CURRENCY, ...
 const settingSchema = new Schema(
@@ -18,4 +16,4 @@ settingSchema.statics.getNumber = async function (key, fallback = 0) {
   return Number.isFinite(n) ? n : fallback;
 };
 
-module.exports = mongoose.model('Setting', settingSchema);
+export const Setting = model('Setting', settingSchema);

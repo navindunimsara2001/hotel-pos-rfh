@@ -1,8 +1,6 @@
-'use strict';
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
-const { money, num, round2, schemaOptions, subOptions } = require('./_common');
-const { STAY_STATUS, PAYMENT_METHOD } = require('./enums');
+import { model, Schema } from 'mongoose';
+import { money, num, round2, schemaOptions, subOptions } from './common';
+import { STAY_STATUS, PAYMENT_METHOD } from './enums';
 
 // Advance deposit taken while the guest is in-house. Copied onto the STAY bill at checkout.
 const advancePaymentSchema = new Schema(
@@ -64,7 +62,7 @@ staySchema.virtual('advanceTotal').get(function () {
 });
 
 // Change the room charge and log it in the same save (atomic: one document).
-staySchema.methods.changeRoomCharge = async function (newAmount, reason, saveOptions = {}) {
+staySchema.methods.changeRoomCharge = async function (newAmount: number, reason: string, saveOptions = {}) {
   if (this.status !== 'CHECKED_IN') {
     throw new Error('Room charge can only be changed while the guest is checked in');
   }
@@ -84,4 +82,4 @@ staySchema.index({ status: 1, checkInAt: -1 });
 staySchema.index({ customerId: 1 });
 staySchema.index({ externalReservationRef: 1 }, { sparse: true });
 
-module.exports = mongoose.model('Stay', staySchema);
+export const Stay = model('Stay', staySchema);

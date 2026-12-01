@@ -1,8 +1,6 @@
-'use strict';
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
-const { money, schemaOptions } = require('./_common');
-const { DISH_TYPE } = require('./enums');
+import {model, Schema} from 'mongoose';
+import { money, schemaOptions } from './common';
+import { DISH_TYPE } from './enums';
 
 // One collection for everything that can be sold. `category` is the discriminator key:
 //   DINING  -> Dish      TOUR -> Tour      MASSAGE -> Massage
@@ -21,11 +19,11 @@ const catalogItemSchema = new Schema(
 
 catalogItemSchema.index({ category: 1, active: 1 });
 
-const CatalogItem = mongoose.model('CatalogItem', catalogItemSchema);
+export const CatalogItem = model('CatalogItem', catalogItemSchema);
 
 const jsonOpts = { toJSON: { getters: true, versionKey: false }, toObject: { getters: true } };
 
-const Dish = CatalogItem.discriminator(
+export const Dish = CatalogItem.discriminator(
   'Dish',
   new Schema(
     {
@@ -39,7 +37,7 @@ const Dish = CatalogItem.discriminator(
   { value: 'DINING' }
 );
 
-const Tour = CatalogItem.discriminator(
+export const Tour = CatalogItem.discriminator(
   'Tour',
   new Schema(
     {
@@ -53,7 +51,7 @@ const Tour = CatalogItem.discriminator(
   { value: 'TOUR' }
 );
 
-const Massage = CatalogItem.discriminator(
+export const Massage = CatalogItem.discriminator(
   'Massage',
   new Schema(
     {
@@ -64,5 +62,3 @@ const Massage = CatalogItem.discriminator(
   ),
   { value: 'MASSAGE' }
 );
-
-module.exports = { CatalogItem, Dish, Tour, Massage };

@@ -1,8 +1,6 @@
-'use strict';
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
-const { schemaOptions } = require('./_common');
-const { CUSTOMER_TYPE } = require('./enums');
+import { model, Schema} from 'mongoose';
+import { schemaOptions } from './common';
+import { CUSTOMER_TYPE } from './enums';
 
 // Reusable guest / customer record. Anonymous walk-ins do not need one:
 // orders and bills simply keep customerId = null.
@@ -23,4 +21,4 @@ customerSchema.index({ phone: 1 });
 customerSchema.index({ nicPassport: 1 });
 customerSchema.index({ fullName: 1 });
 
-module.exports = mongoose.model('Customer', customerSchema);
+export const Customer = model('Customer', customerSchema);

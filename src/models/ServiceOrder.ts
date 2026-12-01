@@ -1,8 +1,7 @@
-'use strict';
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
-const { money, num, round2, schemaOptions, subOptions } = require('./_common');
-const { CATEGORY, ORDER_STATUS, ORDER_ITEM_STATUS, BILLING_MODE } = require('./enums');
+import { model, Schema } from 'mongoose';
+import { money, num, round2, schemaOptions, subOptions } from './common';
+import { CATEGORY, ORDER_STATUS, ORDER_ITEM_STATUS, BILLING_MODE } from './enums';
+import { CatalogItem } from './CatalogItem';
 
 // Embedded: items are always read and written together with their order.
 // name / category / unitPrice are SNAPSHOTS so later menu edits never change old orders.
@@ -44,7 +43,7 @@ const serviceOrderSchema = new Schema(
 
     items: {
       type: [orderItemSchema],
-      validate: { validator: (v) => v.length > 0, message: 'An order needs at least one item' },
+      validate: { validator: (v: any[]) => v.length > 0, message: 'An order needs at least one item' },
     },
   },
   schemaOptions()
@@ -74,7 +73,6 @@ serviceOrderSchema.virtual('total').get(function () {
 // Build order items from catalog ids, snapshotting the current name / price.
 //   const items = await ServiceOrder.snapshotItems([{ itemId, quantity: 2 }]);
 serviceOrderSchema.statics.snapshotItems = async function (rawItems) {
-  const CatalogItem = mongoose.model('CatalogItem');
   const found = await CatalogItem.find({ _id: { $in: rawItems.map((r) => r.itemId) }, active: true });
   const byId = new Map(found.map((d) => [String(d._id), d]));
   return rawItems.map((r) => {
@@ -98,4 +96,4 @@ serviceOrderSchema.index({ createdAt: -1 });
 serviceOrderSchema.index({ category: 1, status: 1 });
 serviceOrderSchema.index({ status: 1 });
 
-module.exports = mongoose.model('ServiceOrder', serviceOrderSchema);
+export const ServiceOrder =  mongoose.model('ServiceOrder', serviceOrderSchema);
