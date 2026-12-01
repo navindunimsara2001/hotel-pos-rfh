@@ -136,3 +136,99 @@ Top service category by revenue.
 Most demanded dishes, tours and massages (top N by quantity).
 Resident stay statistics: number of stays, room nights, room revenue and average room charge per stay.
 Only paid, non-void bills are counted.
+
+
+
+
+# Hotel POS – API List
+
+Base path: `/api/v1` · Format: JSON · Backend: Node.js + Mongoose (7 collections)
+
+**Priority:** **Core** = required for the system to work · *Optional* = nice to have
+
+---
+
+## 1. Customers
+
+| Method | Endpoint | Purpose | Priority |
+|---|---|---|---|
+| POST | `/customers` | Create a customer | Core |
+| GET | `/customers?search=` | Search by name, phone or NIC/passport | Core |
+| GET | `/customers/:id` | Customer details | Core |
+| PATCH | `/customers/:id` | Update customer details | Core |
+
+## 2. Stays (resident guests)
+
+| Method | Endpoint | Purpose | Priority |
+|---|---|---|---|
+| POST | `/stays` | **Check-in** with room number and manual room charge | Core |
+| GET | `/stays?status=CHECKED_IN&room=` | In-house guest list / search | Core |
+| GET | `/stays/:id` | Stay details | Core |
+| PATCH | `/stays/:id` | Update notes or expected check-out date | *Optional* |
+| PATCH | `/stays/:id/room-charge` | **Change room charge** `{ amount, reason }` | Core |
+| GET | `/stays/:id/room-charge-history` | Audit trail of room-charge changes | Core |
+| POST | `/stays/:id/advance-payments` | Record an advance deposit | Core |
+| GET | `/stays/:id/balance` | Running balance (room charge + unbilled services) | Core |
+| POST | `/stays/:id/checkout` | **Checkout** – creates the single stay bill | Core |
+| POST | `/stays/:id/cancel` | Cancel a stay entered by mistake | *Optional* |
+
+## 3. Catalog (dishes, tours, massages)
+
+| Method | Endpoint | Purpose | Priority |
+|---|---|---|---|
+| GET | `/catalog-items?category=&active=` | List dishes / tours / massages | Core |
+| POST | `/catalog-items` | Create an item (`category` decides the extra fields) | Core |
+| GET | `/catalog-items/:id` | Item details | Core |
+| PATCH | `/catalog-items/:id` | Edit name, price or details | Core |
+| PATCH | `/catalog-items/:id/active` | Activate / deactivate | Core |
+
+## 4. Orders & bookings
+
+| Method | Endpoint | Purpose | Priority |
+|---|---|---|---|
+| POST | `/orders` | **Create** a dining order, tour booking or massage appointment | Core |
+| GET | `/orders?category=&status=&stayId=&billed=` | List / filter orders | Core |
+| GET | `/orders/:id` | Order details | Core |
+| POST | `/orders/:id/items` | Add items to an open order | Core |
+| PATCH | `/orders/:id/items/:itemId` | Change quantity, discount or item status | Core |
+| POST | `/orders/:id/items/:itemId/cancel` | Cancel one item | Core |
+| PATCH | `/orders/:id/status` | Confirm / start / complete | Core |
+| POST | `/orders/:id/cancel` | Cancel the whole order | Core |
+| POST | `/orders/:id/bill` | **Walk-in:** create the separate bill (optional payments) | Core |
+
+## 5. Bills & payments
+
+| Method | Endpoint | Purpose | Priority |
+|---|---|---|---|
+| GET | `/bills?type=&status=&from=&to=&customerId=` | Search bills | Core |
+| GET | `/bills/:id` | Bill with lines and payments | Core |
+| GET | `/bills/:id/print` | Printable bill / receipt (HTML or PDF) | Core |
+| POST | `/bills/:id/payments` | Add a payment, part-payment or refund | Core |
+| POST | `/bills/:id/void` | Void a bill | Core |
+
+## 6. Reports (owner)
+
+| Method | Endpoint | Purpose | Priority |
+|---|---|---|---|
+| GET | `/reports/monthly?year=&month=&topN=` | **Monthly analytics:** total earnings, revenue by category, most demanded dishes/tours/massages, stay stats | Core |
+| GET | `/reports/daily?date=` | End-of-day cash summary | *Optional* |
+| GET | `/reports/monthly/export?format=pdf\|xlsx` | Export the monthly report | *Optional* |
+
+## 7. Settings
+
+| Method | Endpoint | Purpose | Priority |
+|---|---|---|---|
+| GET | `/settings` | Service charge %, tax %, currency | Core |
+| PUT | `/settings/:key` | Update a setting | Core |
+
+## 8. Authentication (recommended)
+
+| Method | Endpoint | Purpose | Priority |
+|---|---|---|---|
+| POST | `/auth/login` | Owner login, returns a token | *Optional* |
+| POST | `/auth/logout` | End the session | *Optional* |
+
+**Total: 40 endpoints** (34 core, 6 optional).
+
+---
+
