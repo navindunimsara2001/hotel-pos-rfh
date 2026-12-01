@@ -1,16 +1,16 @@
 import { Schema } from "mongoose";
 import { defineModel, money, num, round2, schemaOptions, subOptions } from '@models/common';
-import { CATEGORY, BILL_TYPE, BILL_STATUS, LINE_TYPE, PAYMENT_TYPE, PAYMENT_METHOD } from '@models/enums';
+import { CATEGORY, BILL_TYPE, BILL_STATUS, LINE_TYPE, PAYMENT_TYPE, PAYMENT_METHOD, enumValues } from '@models/enums';
 
 
 // Immutable snapshot of what was billed. Category / item name are stored on every
 // SERVICE line so monthly analytics only ever needs to read the bills collection.
 const billLineSchema = new Schema(
   {
-    lineType: { type: String, enum: LINE_TYPE, required: true },
+    lineType: { type: String, enum: enumValues(LINE_TYPE), required: true },
     category: {
       type: String,
-      enum: CATEGORY,
+      enum: enumValues(CATEGORY),
       required: function(): boolean { return this.lineType === 'SERVICE'; },
     },
     itemId: {
@@ -33,8 +33,8 @@ const billLineSchema = new Schema(
 
 const paymentSchema = new Schema(
   {
-    paymentType: { type: String, enum: PAYMENT_TYPE, default: 'BILL_PAYMENT' },
-    method: { type: String, enum: PAYMENT_METHOD, required: true },
+    paymentType: { type: String, enum: enumValues(PAYMENT_TYPE), default: 'BILL_PAYMENT' },
+    method: { type: String, enum: enumValues(PAYMENT_METHOD), required: true },
     amount: money({ required: true }),
     referenceNo: { type: String, trim: true },
     paidAt: { type: Date, default: Date.now },
@@ -59,7 +59,7 @@ const stayInfoSchema = new Schema(
 const billSchema = new Schema(
   {
     billNo: { type: String, required: true, unique: true },
-    billType: { type: String, enum: BILL_TYPE, required: true },
+    billType: { type: String, enum: enumValues(BILL_TYPE), required: true },
     customerId: { type: Schema.Types.ObjectId, ref: 'Customer', default: null },
     customerName: { type: String, trim: true }, // snapshot for printing
     stayId: { type: Schema.Types.ObjectId, ref: 'Stay', default: null },
@@ -72,7 +72,7 @@ const billSchema = new Schema(
     grandTotal: money({ default: 0 }),
     amountPaid: money({ default: 0 }),
 
-    status: { type: String, enum: BILL_STATUS, default: 'OPEN' },
+    status: { type: String, enum: enumValues(BILL_STATUS), default: 'OPEN' },
     isActive: { type: Boolean, default: true }, // false when VOID (lets the unique index ignore voided bills)
     issuedAt: { type: Date, default: Date.now },
     paidAt: Date,

@@ -1,14 +1,15 @@
-const freeze =<T> (arr: T) => Object.freeze(arr);
+export enum CATEGORY { DINING = 'DINING', TOUR = 'TOUR', MASSAGE = 'MASSAGE' }
+export enum CUSTOMER_TYPE { WALK_IN = 'WALK_IN', RESIDENT = 'RESIDENT' }
+export enum STAY_STATUS { CHECKED_IN = 'CHECKED_IN', CHECKED_OUT = 'CHECKED_OUT', CANCELLED = 'CANCELLED' }
+export enum ORDER_STATUS { PENDING = 'PENDING', CONFIRMED = 'CONFIRMED', IN_PROGRESS = 'IN_PROGRESS', COMPLETED = 'COMPLETED', CANCELLED = 'CANCELLED' }
+export enum ORDER_ITEM_STATUS { ORDERED = 'ORDERED', PREPARING = 'PREPARING', SERVED = 'SERVED', CANCELLED = 'CANCELLED' }
+export enum BILLING_MODE { PAY_NOW = 'PAY_NOW', CHARGE_TO_ROOM = 'CHARGE_TO_ROOM' }
+export enum BILL_TYPE { SERVICE = 'SERVICE', STAY = 'STAY' }
+export enum BILL_STATUS { OPEN = 'OPEN', PARTIALLY_PAID = 'PARTIALLY_PAID', PAID = 'PAID', VOID = 'VOID' }
+export enum LINE_TYPE { ROOM = 'ROOM', SERVICE = 'SERVICE' }
+export enum PAYMENT_TYPE { ADVANCE = 'ADVANCE', BILL_PAYMENT = 'BILL_PAYMENT', REFUND = 'REFUND' }
+export enum PAYMENT_METHOD { CASH = 'CASH', CARD = 'CARD', BANK_TRANSFER = 'BANK_TRANSFER', ONLINE = 'ONLINE', OTHER = 'OTHER' }
+export enum DISH_TYPE { STARTER = 'STARTER', MAIN = 'MAIN', DESSERT = 'DESSERT', BEVERAGE = 'BEVERAGE', SNACK = 'SNACK' }
 
-export const CATEGORY = freeze(['DINING', 'TOUR', 'MASSAGE']);
-export const CUSTOMER_TYPE = freeze(['WALK_IN', 'RESIDENT']);
-export const STAY_STATUS = freeze(['CHECKED_IN', 'CHECKED_OUT', 'CANCELLED']);
-export const ORDER_STATUS = freeze(['PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']);
-export const ORDER_ITEM_STATUS = freeze(['ORDERED', 'PREPARING', 'SERVED', 'CANCELLED']);
-export const BILLING_MODE = freeze(['PAY_NOW', 'CHARGE_TO_ROOM']);
-export const BILL_TYPE = freeze(['SERVICE', 'STAY']);
-export const BILL_STATUS = freeze(['OPEN', 'PARTIALLY_PAID', 'PAID', 'VOID']);
-export const LINE_TYPE = freeze(['ROOM', 'SERVICE']);
-export const PAYMENT_TYPE = freeze(['ADVANCE', 'BILL_PAYMENT', 'REFUND']);
-export const PAYMENT_METHOD = freeze(['CASH', 'CARD', 'BANK_TRANSFER', 'ONLINE', 'OTHER']);
-export const DISH_TYPE = freeze(['STARTER', 'MAIN', 'DESSERT', 'BEVERAGE', 'SNACK']);
+// Mongoose `enum` validators expect an array of allowed values.
+export const enumValues = <T extends Record<string, string>>(e: T): string[] => Object.values(e);

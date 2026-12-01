@@ -1,11 +1,11 @@
 import { Schema } from 'mongoose';
 import { defineModel, money, num, round2, schemaOptions, subOptions } from '@models/common';
-import { STAY_STATUS, PAYMENT_METHOD } from '@models/enums';
+import { STAY_STATUS, PAYMENT_METHOD, enumValues } from '@models/enums';
 
 // Advance deposit taken while the guest is in-house. Copied onto the STAY bill at checkout.
 const advancePaymentSchema = new Schema(
   {
-    method: { type: String, enum: PAYMENT_METHOD, required: true },
+    method: { type: String, enum: enumValues(PAYMENT_METHOD), required: true },
     amount: money({ required: true }),
     referenceNo: { type: String, trim: true },
     paidAt: { type: Date, default: Date.now },
@@ -37,7 +37,7 @@ const staySchema = new Schema(
 
     // TOTAL room charge, typed in by the owner/receptionist, editable during the stay.
     roomChargeTotal: money({ required: true, default: 0 }),
-    status: { type: String, enum: STAY_STATUS, default: 'CHECKED_IN' },
+    status: { type: String, enum: enumValues(STAY_STATUS), default: 'CHECKED_IN' },
     notes: { type: String, trim: true },
 
     roomChargeHistory: { type: [roomChargeChangeSchema], default: [] },

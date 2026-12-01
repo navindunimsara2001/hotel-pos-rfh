@@ -1,6 +1,6 @@
 import { Schema} from 'mongoose';
 import { defineModel, money, schemaOptions } from '@models/common';
-import { DISH_TYPE } from '@models/enums';
+import { DISH_TYPE, enumValues } from '@models/enums';
 
 // One collection for everything that can be sold. `category` is the discriminator key:
 //   DINING  -> Dish      TOUR -> Tour      MASSAGE -> Massage
@@ -19,14 +19,15 @@ const catalogItemSchema = new Schema(
 
 catalogItemSchema.index({ category: 1, active: 1 });
 
+export const CatalogItem = defineModel('CatalogItem', catalogItemSchema);
 
 const jsonOpts = { toJSON: { getters: true, versionKey: false }, toObject: { getters: true } };
 
-export const Dish = catalogItemSchema.discriminator(
+export const Dish = CatalogItem.discriminator(
   'Dish',
   new Schema(
     {
-      dishType: { type: String, enum: DISH_TYPE, required: true },
+      dishType: { type: String, enum: enumValues(DISH_TYPE), required: true },
       isVegetarian: { type: Boolean, default: false },
       spiceLevel: { type: Number, min: 0, max: 5 },
       prepTimeMinutes: { type: Number, min: 0 },
@@ -36,7 +37,7 @@ export const Dish = catalogItemSchema.discriminator(
   { value: 'DINING' }
 );
 
-export const Tour = catalogItemSchema.discriminator(
+export const Tour = CatalogItem.discriminator(
   'Tour',
   new Schema(
     {
@@ -50,7 +51,7 @@ export const Tour = catalogItemSchema.discriminator(
   { value: 'TOUR' }
 );
 
-export const Massage = catalogItemSchema.discriminator(
+export const Massage = CatalogItem.discriminator(
   'Massage',
   new Schema(
     {
@@ -61,5 +62,3 @@ export const Massage = catalogItemSchema.discriminator(
   ),
   { value: 'MASSAGE' }
 );
-
-export const CatalogItem = defineModel('CatalogItem', catalogItemSchema);

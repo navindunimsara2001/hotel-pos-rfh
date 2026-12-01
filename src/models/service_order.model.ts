@@ -1,6 +1,6 @@
 import { Schema } from 'mongoose';
 import { defineModel, money, num, round2, schemaOptions, subOptions } from '@models/common';
-import { CATEGORY, ORDER_STATUS, ORDER_ITEM_STATUS, BILLING_MODE } from '@models/enums';
+import { CATEGORY, ORDER_STATUS, ORDER_ITEM_STATUS, BILLING_MODE, enumValues } from '@models/enums';
 import { CatalogItem } from '@models/catalog_item.model';
 
 // Embedded: items are always read and written together with their order.
@@ -10,13 +10,13 @@ const orderItemSchema = new Schema(
     itemId: { type: Schema.Types.ObjectId, ref: 'CatalogItem', required: true },
     code: String,
     name: { type: String, required: true },
-    category: { type: String, enum: CATEGORY, required: true },
+    category: { type: String, enum: enumValues(CATEGORY), required: true },
     quantity: { type: Number, required: true, min: 1, validate: Number.isInteger },
     unitPrice: money({ required: true }),
     discountAmount: money({ default: 0 }),
     lineTotal: money({ required: true }), // quantity * unitPrice - discountAmount (set automatically)
     notes: { type: String, trim: true },
-    status: { type: String, enum: ORDER_ITEM_STATUS, default: 'ORDERED' },
+    status: { type: String, enum: enumValues(ORDER_ITEM_STATUS), default: 'ORDERED' },
   },
   subOptions({ _id: true })
 );
@@ -27,11 +27,11 @@ const orderItemSchema = new Schema(
 const serviceOrderSchema = new Schema(
   {
     orderNo: { type: String, required: true, unique: true },
-    category: { type: String, enum: CATEGORY, required: true },
+    category: { type: String, enum: enumValues(CATEGORY), required: true },
     customerId: { type: Schema.Types.ObjectId, ref: 'Customer', default: null },
     stayId: { type: Schema.Types.ObjectId, ref: 'Stay', default: null },
-    billingMode: { type: String, enum: BILLING_MODE, required: true },
-    status: { type: String, enum: ORDER_STATUS, default: 'PENDING' },
+    billingMode: { type: String, enum: enumValues(BILLING_MODE), required: true },
+    status: { type: String, enum: enumValues(ORDER_STATUS), default: 'PENDING' },
 
     scheduledStart: Date, // tour / massage appointments
     scheduledEnd: Date,
@@ -72,7 +72,7 @@ serviceOrderSchema.virtual('total').get(function () {
 
 // Build order items from catalog ids, snapshotting the current name / price.
 //   const items = await ServiceOrder.snapshotItems([{ itemId, quantity: 2 }]);
-serviceOrderSchema.statics.snapshotItems = async function (rawItems) {
+serviceOrderSchema.statics.snapshotItems = async function (rawItems: CatalogItem[]) {
   const found = await CatalogItem.find({ _id: { $in: rawItems.map((r) => r.itemId) }, active: true });
   const byId = new Map(found.map((d) => [String(d._id), d]));
   return rawItems.map((r) => {
