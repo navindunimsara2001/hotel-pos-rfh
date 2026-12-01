@@ -1,11 +1,11 @@
 import { Schema, type Document, type Model, type InferSchemaType } from 'mongoose';
 import { defineModel, money, num, round2, schemaOptions, subOptions } from '@models/common';
-import { STAY_STATUS, PAYMENT_METHOD, enumValues } from '@models/enums';
+import { StayStatus, PaymentMethod, enumValues } from '@models/enums';
 
 // Advance deposit taken while the guest is in-house. Copied onto the STAY bill at checkout.
 const advancePaymentSchema = new Schema(
   {
-    method: { type: String, enum: enumValues(PAYMENT_METHOD), required: true },
+    method: { type: String, enum: enumValues(PaymentMethod), required: true },
     amount: money({ required: true }),
     referenceNo: { type: String, trim: true },
     paidAt: { type: Date, default: Date.now },
@@ -37,7 +37,7 @@ const staySchema = new Schema(
 
     // TOTAL room charge, typed in by the owner/receptionist, editable during the stay.
     roomChargeTotal: money({ required: true, default: 0 }),
-    status: { type: String, enum: enumValues(STAY_STATUS), default: 'CHECKED_IN' },
+    status: { type: String, enum: enumValues(StayStatus), default: StayStatus.CHECKED_IN },
     notes: { type: String, trim: true },
 
     roomChargeHistory: { type: [roomChargeChangeSchema], default: [] },
@@ -63,7 +63,7 @@ staySchema.virtual('advanceTotal').get(function () {
 
 // Change the room charge and log it in the same save (atomic: one document).
 staySchema.methods.changeRoomCharge = async function (newAmount: number, reason: string, saveOptions = {}) {
-  if (this.status !== 'CHECKED_IN') {
+  if (this.status !== StayStatus.CHECKED_IN) {
     throw new Error('Room charge can only be changed while the guest is checked in');
   }
   const previous = num(this.roomChargeTotal);
@@ -76,7 +76,7 @@ staySchema.methods.changeRoomCharge = async function (newAmount: number, reason:
 // Only ONE active stay per room number at any time.
 staySchema.index(
   { roomNumber: 1 },
-  { unique: true, partialFilterExpression: { status: 'CHECKED_IN' }, name: 'uq_one_active_stay_per_room' }
+  { unique: true, partialFilterExpression: { status: StayStatus.CHECKED_IN }, name: 'uq_one_active_stay_per_room' }
 );
 staySchema.index({ status: 1, checkInAt: -1 });
 staySchema.index({ customerId: 1 });

@@ -4,7 +4,7 @@ import {
   type CustomerRequest,
   listCustomersParamsDto,
   type ListCustomersParams,
-} from "../dto/customer.dto";
+} from "@dto/customer.dto";
 import type { Paginated } from "@dto/paginated.dto";
 
 
@@ -51,7 +51,7 @@ export const getCustomerById = async (
   id: string,
 ): Promise<CustomerDocument | null> => {
   const docs = await Customer.find({ _id: id }).limit(1).lean();
-  return docs[0]?.toJSON();
+  return docs[0];
 };
 
 export const createCustomer = async (

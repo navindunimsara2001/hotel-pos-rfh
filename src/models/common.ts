@@ -1,21 +1,22 @@
 import mongoose, { model, Schema, type Document, type Model, Types } from "mongoose";
+import currency from "currency.js";
 
 type Decimal128 = Types.Decimal128;
 
 export const num = (v?: Decimal128 | null) =>
-  v === null || v === undefined ? 0 : parseFloat(v.toString());
+  v === null || v === undefined ? 0 : currency(v.toString()).value;
 export const round2 = (n: number) =>
-  Math.round((n + Number.EPSILON) * 100) / 100;
+  currency(n).value;
 
 // Money is stored as Decimal128 (exact decimal arithmetic in MongoDB).
 // Reading a field from a document gives a plain JS number through the getter.
 export const money = (opts = {}) => ({
   type: Schema.Types.Decimal128,
   get: (v: Decimal128) =>
-    v === null || v === undefined ? v : parseFloat(v.toString()),
+    v === null || v === undefined ? v : currency(v.toString()).value,
   validate: {
     validator: (v: Decimal128) =>
-      v === null || v === undefined || parseFloat(v.toString()) >= 0,
+      v === null || v === undefined || currency(v.toString()).value >= 0,
     message: "Amount cannot be negative",
   },
   ...opts,

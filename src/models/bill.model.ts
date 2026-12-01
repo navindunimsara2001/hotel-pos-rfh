@@ -1,22 +1,22 @@
 import { Schema, type Document, type Model, type InferSchemaType } from "mongoose";
 import { defineModel, money, num, round2, schemaOptions, subOptions } from '@models/common';
-import { CATEGORY, BILL_TYPE, BILL_STATUS, LINE_TYPE, PAYMENT_TYPE, PAYMENT_METHOD, enumValues } from '@models/enums';
+import { Category, BillType, BillStatus, LineType, PaymentType, PaymentMethod, enumValues } from '@models/enums';
 
 
 // Immutable snapshot of what was billed. Category / item name are stored on every
 // SERVICE line so monthly analytics only ever needs to read the bills collection.
 const billLineSchema = new Schema(
   {
-    lineType: { type: String, enum: enumValues(LINE_TYPE), required: true },
+    lineType: { type: String, enum: enumValues(LineType), required: true },
     category: {
       type: String,
-      enum: enumValues(CATEGORY),
-      required: function(): boolean { return this.lineType === 'SERVICE'; },
+      enum: enumValues(Category),
+      required: function (this: { lineType?: string }): boolean { return this.lineType === LineType.SERVICE; },
     },
     itemId: {
       type: Schema.Types.ObjectId,
       ref: 'CatalogItem',
-      required: function () { return this.lineType === 'SERVICE'; },
+      required: function (this: { lineType?: string }): boolean { return this.lineType === LineType.SERVICE; },
     },
     itemName: String,
     orderId: { type: Schema.Types.ObjectId, ref: 'ServiceOrder' },
@@ -33,8 +33,8 @@ const billLineSchema = new Schema(
 
 const paymentSchema = new Schema(
   {
-    paymentType: { type: String, enum: enumValues(PAYMENT_TYPE), default: 'BILL_PAYMENT' },
-    method: { type: String, enum: enumValues(PAYMENT_METHOD), required: true },
+    paymentType: { type: String, enum: enumValues(PaymentType), default: PaymentType.BILL_PAYMENT },
+    method: { type: String, enum: enumValues(PaymentMethod), required: true },
     amount: money({ required: true }),
     referenceNo: { type: String, trim: true },
     paidAt: { type: Date, default: Date.now },
@@ -59,7 +59,7 @@ const stayInfoSchema = new Schema(
 const billSchema = new Schema(
   {
     billNo: { type: String, required: true, unique: true },
-    billType: { type: String, enum: enumValues(BILL_TYPE), required: true },
+    billType: { type: String, enum: enumValues(BillType), required: true },
     customerId: { type: Schema.Types.ObjectId, ref: 'Customer', default: null },
     customerName: { type: String, trim: true }, // snapshot for printing
     stayId: { type: Schema.Types.ObjectId, ref: 'Stay', default: null },
@@ -72,7 +72,7 @@ const billSchema = new Schema(
     grandTotal: money({ default: 0 }),
     amountPaid: money({ default: 0 }),
 
-    status: { type: String, enum: enumValues(BILL_STATUS), default: 'OPEN' },
+    status: { type: String, enum: enumValues(BillStatus), default: BillStatus.OPEN },
     isActive: { type: Boolean, default: true }, // false when VOID (lets the unique index ignore voided bills)
     issuedAt: { type: Date, default: Date.now },
     paidAt: Date,
@@ -87,28 +87,28 @@ const billSchema = new Schema(
   schemaOptions()
 );
 
-billSchema.pre('validate', function () {
-  if (this.billType === 'STAY' && !this.stayId) {
+billSchema.pre('validate', function (this: any) {
+  if (this.billType === BillType.STAY && !this.stayId) {
     this.invalidate('stayId', 'stayId is required for STAY bills');
   }
-  if (this.billType === 'SERVICE' && this.lines.some((l) => l.lineType === 'ROOM')) {
+  if (this.billType === BillType.SERVICE && this.lines.some((l: any) => l.lineType === LineType.ROOM)) {
     this.invalidate('lines', 'SERVICE bills cannot contain ROOM lines');
   }
 
-  this.isActive = this.status !== 'VOID';
-  if (this.status === 'VOID') return;
+  this.isActive = this.status !== BillStatus.VOID;
+  if (this.status === BillStatus.VOID) return;
 
   // Derive amountPaid / status from the embedded payments.
   const paid = round2(
-    this.payments.reduce((s, p) => s + (p.paymentType === 'REFUND' ? -num(p.amount) : num(p.amount)), 0)
+    this.payments.reduce((s: number, p: any) => s + (p.paymentType === PaymentType.REFUND ? -num(p.amount) : num(p.amount)), 0)
   );
-  this.amountPaid = paid;
+  this.amountPaid = paid as any;
   const total = num(this.grandTotal);
   if (paid >= total) {
-    this.status = 'PAID';
+    this.status = BillStatus.PAID;
     if (!this.paidAt) this.paidAt = new Date();
   } else {
-    this.status = paid > 0 ? 'PARTIALLY_PAID' : 'OPEN';
+    this.status = paid > 0 ? BillStatus.PARTIALLY_PAID : BillStatus.OPEN;
     this.paidAt = undefined;
   }
 });
@@ -116,7 +116,7 @@ billSchema.pre('validate', function () {
 // Recalculate totals from the lines. Service charge and tax are applied to everything
 // (room + services); adjust here if the service charge should only apply to services.
 billSchema.methods.applyCharges = function ({ serviceChargePercent = 0, taxPercent = 0 } = {}) {
-  const subtotal = round2(this.lines.reduce((s, l) => s + num(l.lineTotal), 0));
+  const subtotal = round2(this.lines.reduce((s: number, l: any) => s + num(l.lineTotal), 0));
   const base = Math.max(subtotal - num(this.discountAmount), 0);
   const serviceCharge = round2((base * serviceChargePercent) / 100);
   const tax = round2(((base + serviceCharge) * taxPercent) / 100);
@@ -136,7 +136,7 @@ billSchema.index(
   { stayId: 1 },
   {
     unique: true,
-    partialFilterExpression: { billType: 'STAY', isActive: true },
+    partialFilterExpression: { billType: BillType.STAY, isActive: true },
     name: 'uq_one_active_bill_per_stay',
   }
 );

@@ -1,6 +1,6 @@
 import { Schema, type Document, type Model, type InferSchemaType } from 'mongoose';
 import { defineModel, money, num, round2, schemaOptions, subOptions } from '@models/common';
-import { CATEGORY, ORDER_STATUS, ORDER_ITEM_STATUS, BILLING_MODE, enumValues } from '@models/enums';
+import { Category, OrderStatus, OrderItemStatus, BillingMode, enumValues } from '@models/enums';
 import { CatalogItem } from '@models';
 
 // Embedded: items are always read and written together with their order.
@@ -10,13 +10,13 @@ const orderItemSchema = new Schema(
     itemId: { type: Schema.Types.ObjectId, ref: 'CatalogItem', required: true },
     code: String,
     name: { type: String, required: true },
-    category: { type: String, enum: enumValues(CATEGORY), required: true },
+    category: { type: String, enum: enumValues(Category), required: true },
     quantity: { type: Number, required: true, min: 1, validate: Number.isInteger },
     unitPrice: money({ required: true }),
     discountAmount: money({ default: 0 }),
     lineTotal: money({ required: true }), // quantity * unitPrice - discountAmount (set automatically)
     notes: { type: String, trim: true },
-    status: { type: String, enum: enumValues(ORDER_ITEM_STATUS), default: 'ORDERED' },
+    status: { type: String, enum: enumValues(OrderItemStatus), default: OrderItemStatus.ORDERED },
   },
   subOptions({ _id: true })
 );
@@ -27,11 +27,11 @@ const orderItemSchema = new Schema(
 const serviceOrderSchema = new Schema(
   {
     orderNo: { type: String, required: true, unique: true },
-    category: { type: String, enum: enumValues(CATEGORY), required: true },
+    category: { type: String, enum: enumValues(Category), required: true },
     customerId: { type: Schema.Types.ObjectId, ref: 'Customer', default: null },
     stayId: { type: Schema.Types.ObjectId, ref: 'Stay', default: null },
-    billingMode: { type: String, enum: enumValues(BILLING_MODE), required: true },
-    status: { type: String, enum: enumValues(ORDER_STATUS), default: 'PENDING' },
+    billingMode: { type: String, enum: enumValues(BillingMode), required: true },
+    status: { type: String, enum: enumValues(OrderStatus), default: OrderStatus.PENDING },
 
     scheduledStart: Date, // tour / massage appointments
     scheduledEnd: Date,
@@ -49,30 +49,30 @@ const serviceOrderSchema = new Schema(
   schemaOptions()
 );
 
-serviceOrderSchema.pre('validate', function () {
-  if (this.billingMode === 'CHARGE_TO_ROOM' && !this.stayId) {
+serviceOrderSchema.pre('validate', function (this: any) {
+  if (this.billingMode === BillingMode.CHARGE_TO_ROOM && !this.stayId) {
     this.invalidate('stayId', 'stayId is required when billingMode is CHARGE_TO_ROOM');
   }
-  this.items.forEach((item, i) => {
+  this.items.forEach((item: any, i: number) => {
     if (item.category !== this.category) {
       this.invalidate(`items.${i}.category`, `Item category ${item.category} does not match order category ${this.category}`);
     }
     const total = round2(item.quantity * num(item.unitPrice) - num(item.discountAmount));
     if (total < 0) this.invalidate(`items.${i}.discountAmount`, 'Discount cannot exceed the line amount');
-    item.lineTotal = total;
+    item.lineTotal = total as any;
   });
 });
 
 // Order value excluding cancelled items
-serviceOrderSchema.virtual('total').get(function () {
+serviceOrderSchema.virtual('total').get(function (this: any) {
   return round2(
-    this.items.filter((i) => i.status !== 'CANCELLED').reduce((s, i) => s + num(i.lineTotal), 0)
+    this.items.filter((i: any) => i.status !== OrderItemStatus.CANCELLED).reduce((s: number, i: any) => s + num(i.lineTotal), 0)
   );
 });
 
 // Build order items from catalog ids, snapshotting the current name / price.
 //   const items = await ServiceOrder.snapshotItems([{ itemId, quantity: 2 }]);
-serviceOrderSchema.statics.snapshotItems = async function (rawItems: {itemId: string, quantity: number}[]) {
+serviceOrderSchema.statics.snapshotItems = async function (rawItems: { itemId: string; quantity: number; discountAmount?: number; notes?: string }[]) {
   const found = await CatalogItem.find({ _id: { $in: rawItems.map((r) => r.itemId) }, active: true });
   const byId = new Map(found.map((d) => [String(d._id), d]));
   return rawItems.map((r) => {
@@ -82,7 +82,7 @@ serviceOrderSchema.statics.snapshotItems = async function (rawItems: {itemId: st
       itemId: it._id,
       code: it.code,
       name: it.name,
-      category: it.category,
+      category: (it as any).category,
       quantity: r.quantity ?? 1,
       unitPrice: it.price,
       discountAmount: r.discountAmount ?? 0,

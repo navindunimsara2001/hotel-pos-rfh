@@ -1,6 +1,6 @@
 import { Schema, type Document, type Model, type InferSchemaType } from 'mongoose';
 import { defineModel, money, schemaOptions } from '@models/common';
-import { DISH_TYPE, enumValues } from '@models/enums';
+import { Category, DishType, enumValues } from '@models/enums';
 
 // One collection for everything that can be sold. `category` is the discriminator key:
 //   DINING  -> Dish      TOUR -> Tour      MASSAGE -> Massage
@@ -28,7 +28,7 @@ const jsonOpts = { toJSON: { getters: true, versionKey: false }, toObject: { get
 
 const dishSchema = new Schema(
   {
-    dishType: { type: String, enum: enumValues(DISH_TYPE), required: true },
+    dishType: { type: String, enum: enumValues(DishType), required: true },
     isVegetarian: { type: Boolean, default: false },
     spiceLevel: { type: Number, min: 0, max: 5 },
     prepTimeMinutes: { type: Number, min: 0 },
@@ -36,7 +36,7 @@ const dishSchema = new Schema(
   jsonOpts
 );
 
-export const Dish = CatalogItem.discriminator('Dish', dishSchema, { value: 'DINING' });
+export const Dish = CatalogItem.discriminator('Dish', dishSchema, { value: Category.DINING });
 
 export type DishDocument = InferSchemaType<typeof dishSchema> & CatalogItemDocument;
 export type DishModel = Model<DishDocument>;
@@ -51,7 +51,7 @@ const tourSchema = new Schema(
   jsonOpts
 );
 
-export const Tour = CatalogItem.discriminator('Tour', tourSchema, { value: 'TOUR' });
+export const Tour = CatalogItem.discriminator('Tour', tourSchema, { value: Category.TOUR });
 
 export type TourDocument = InferSchemaType<typeof tourSchema> & CatalogItemDocument;
 export type TourModel = Model<TourDocument>;
@@ -64,7 +64,7 @@ const massageSchema = new Schema(
   jsonOpts
 );
 
-export const Massage = CatalogItem.discriminator('Massage', massageSchema, { value: 'MASSAGE' });
+export const Massage = CatalogItem.discriminator('Massage', massageSchema, { value: Category.MASSAGE });
 
 export type MassageDocument = InferSchemaType<typeof massageSchema> & CatalogItemDocument;
 export type MassageModel = Model<MassageDocument>;

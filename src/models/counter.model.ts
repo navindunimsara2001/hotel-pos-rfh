@@ -22,16 +22,16 @@ export type CounterModel = Model<CounterDocument>;
 
 export const Counter = defineModel<CounterDocument>('Counter', counterSchema);
 
-export async function nextNumber(prefix: string, { session } = {session: mongodb.ClientSession}) {
+export async function nextNumber(prefix: string, { session }: { session?: mongodb.ClientSession } = {}) {
   const key = `${prefix}-${localDateKey()}`;
   const run = () =>
-    Counter.findOneAndUpdate({ _id: key }, { $inc: { seq: 1 } }, { new: true, upsert: true, session });
+    Counter.findOneAndUpdate({ _id: key } as any, { $inc: { seq: 1 } }, { new: true, upsert: true, session });
   let doc;
   try {
     doc = await run();
   } catch (err) {
-    if (err.code !== 11000) throw err; // two first-of-the-day upserts raced: retry once
+    if ((err as any).code !== 11000) throw err; // two first-of-the-day upserts raced: retry once
     doc = await run();
   }
-  return `${key}-${String(doc.seq).padStart(4, '0')}`;
+  return `${key}-${String(doc!.seq).padStart(4, '0')}`;
 }
