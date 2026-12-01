@@ -1,5 +1,5 @@
-import { model, Schema } from "mongoose";
-import { money, num, round2, schemaOptions, subOptions } from './common';
+import { Schema } from "mongoose";
+import { defineModel, money, num, round2, schemaOptions, subOptions } from './common';
 import { CATEGORY, BILL_TYPE, BILL_STATUS, LINE_TYPE, PAYMENT_TYPE, PAYMENT_METHOD } from './enums';
 
 
@@ -144,4 +144,4 @@ billSchema.index({ status: 1, issuedAt: -1 }); // monthly reports
 billSchema.index({ billType: 1, issuedAt: -1 });
 billSchema.index({ customerId: 1 });
 
-export const Bill = model('Bill', billSchema);
+export const Bill =  defineModel('Bill', billSchema);

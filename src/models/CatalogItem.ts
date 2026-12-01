@@ -1,5 +1,5 @@
-import {model, Schema} from 'mongoose';
-import { money, schemaOptions } from './common';
+import { Schema} from 'mongoose';
+import { defineModel, money, schemaOptions } from './common';
 import { DISH_TYPE } from './enums';
 
 // One collection for everything that can be sold. `category` is the discriminator key:
@@ -19,11 +19,10 @@ const catalogItemSchema = new Schema(
 
 catalogItemSchema.index({ category: 1, active: 1 });
 
-export const CatalogItem = model('CatalogItem', catalogItemSchema);
 
 const jsonOpts = { toJSON: { getters: true, versionKey: false }, toObject: { getters: true } };
 
-export const Dish = CatalogItem.discriminator(
+export const Dish = catalogItemSchema.discriminator(
   'Dish',
   new Schema(
     {
@@ -37,7 +36,7 @@ export const Dish = CatalogItem.discriminator(
   { value: 'DINING' }
 );
 
-export const Tour = CatalogItem.discriminator(
+export const Tour = catalogItemSchema.discriminator(
   'Tour',
   new Schema(
     {
@@ -51,7 +50,7 @@ export const Tour = CatalogItem.discriminator(
   { value: 'TOUR' }
 );
 
-export const Massage = CatalogItem.discriminator(
+export const Massage = catalogItemSchema.discriminator(
   'Massage',
   new Schema(
     {
@@ -62,3 +61,5 @@ export const Massage = CatalogItem.discriminator(
   ),
   { value: 'MASSAGE' }
 );
+
+export const CatalogItem = defineModel('CatalogItem', catalogItemSchema);

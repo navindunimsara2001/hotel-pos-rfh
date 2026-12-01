@@ -1,5 +1,5 @@
-import { model, Schema } from 'mongoose';
-import { money, num, round2, schemaOptions, subOptions } from './common';
+import { Schema } from 'mongoose';
+import { defineModel, money, num, round2, schemaOptions, subOptions } from './common';
 import { STAY_STATUS, PAYMENT_METHOD } from './enums';
 
 // Advance deposit taken while the guest is in-house. Copied onto the STAY bill at checkout.
@@ -82,4 +82,4 @@ staySchema.index({ status: 1, checkInAt: -1 });
 staySchema.index({ customerId: 1 });
 staySchema.index({ externalReservationRef: 1 }, { sparse: true });
 
-export const Stay = model('Stay', staySchema);
+export const Stay = defineModel('Stay', staySchema);

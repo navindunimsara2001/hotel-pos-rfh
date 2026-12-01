@@ -1,18 +1,22 @@
-import { Schema, Types } from 'mongoose';
+import mongoose, { model, Schema, Types } from "mongoose";
 
 type Decimal128 = Types.Decimal128;
 
-export const num = (v?: Decimal128 | null) => (v === null || v === undefined ? 0 : parseFloat(v.toString()));
-export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+export const num = (v?: Decimal128 | null) =>
+  v === null || v === undefined ? 0 : parseFloat(v.toString());
+export const round2 = (n: number) =>
+  Math.round((n + Number.EPSILON) * 100) / 100;
 
 // Money is stored as Decimal128 (exact decimal arithmetic in MongoDB).
 // Reading a field from a document gives a plain JS number through the getter.
 export const money = (opts = {}) => ({
   type: Schema.Types.Decimal128,
-  get: (v: Decimal128) => (v === null || v === undefined ? v : parseFloat(v.toString())),
+  get: (v: Decimal128) =>
+    v === null || v === undefined ? v : parseFloat(v.toString()),
   validate: {
-    validator: (v: Decimal128) => v === null || v === undefined || parseFloat(v.toString()) >= 0,
-    message: 'Amount cannot be negative',
+    validator: (v: Decimal128) =>
+      v === null || v === undefined || parseFloat(v.toString()) >= 0,
+    message: "Amount cannot be negative",
   },
   ...opts,
 });
@@ -25,4 +29,12 @@ export const schemaOptions = (extra = {}) => ({
 });
 
 // Options for embedded sub-documents that do not need their own _id / timestamps
-export const subOptions = (extra = {}) => schemaOptions({ _id: false, timestamps: false, ...extra });
+export const subOptions = (extra = {}) =>
+  schemaOptions({ _id: false, timestamps: false, ...extra });
+
+export const defineModel = <T extends Schema = any>(
+  name: string,
+  schema: T,
+) => {
+  return mongoose.models[name] ? model(name) : model(name, schema);
+};

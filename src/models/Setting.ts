@@ -1,4 +1,5 @@
-import {model, Schema} from 'mongoose';
+import {Schema} from 'mongoose';
+import { defineModel } from './common';
 
 // Key/value configuration: SERVICE_CHARGE_PERCENT, TAX_PERCENT, CURRENCY, ...
 const settingSchema = new Schema(
@@ -16,4 +17,4 @@ settingSchema.statics.getNumber = async function (key, fallback = 0) {
   return Number.isFinite(n) ? n : fallback;
 };
 
-export const Setting = model('Setting', settingSchema);
+export const Setting = defineModel('Setting', settingSchema);

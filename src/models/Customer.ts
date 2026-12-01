@@ -1,5 +1,5 @@
-import { model, Schema} from 'mongoose';
-import { schemaOptions } from './common';
+import {  Schema} from 'mongoose';
+import { defineModel, schemaOptions } from './common';
 import { CUSTOMER_TYPE } from './enums';
 
 // Reusable guest / customer record. Anonymous walk-ins do not need one:
@@ -21,4 +21,4 @@ customerSchema.index({ phone: 1 });
 customerSchema.index({ nicPassport: 1 });
 customerSchema.index({ fullName: 1 });
 
-export const Customer = model('Customer', customerSchema);
+export const Customer = defineModel('Customer', customerSchema);

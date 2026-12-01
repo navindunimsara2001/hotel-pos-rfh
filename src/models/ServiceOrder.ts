@@ -1,5 +1,5 @@
-import { model, Schema } from 'mongoose';
-import { money, num, round2, schemaOptions, subOptions } from './common';
+import { Schema } from 'mongoose';
+import { defineModel, money, num, round2, schemaOptions, subOptions } from './common';
 import { CATEGORY, ORDER_STATUS, ORDER_ITEM_STATUS, BILLING_MODE } from './enums';
 import { CatalogItem } from './CatalogItem';
 
@@ -96,4 +96,4 @@ serviceOrderSchema.index({ createdAt: -1 });
 serviceOrderSchema.index({ category: 1, status: 1 });
 serviceOrderSchema.index({ status: 1 });
 
-export const ServiceOrder =  mongoose.model('ServiceOrder', serviceOrderSchema);
+export const ServiceOrder =  defineModel('ServiceOrder', serviceOrderSchema);

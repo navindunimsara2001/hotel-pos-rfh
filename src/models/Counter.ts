@@ -1,5 +1,6 @@
-import { Schema, model } from 'mongoose';
+import { Schema } from 'mongoose';
 import mongodb from "mongodb"
+import { defineModel } from './common';
 
 const localDateKey = () => {
   const date = new Date();
@@ -16,7 +17,7 @@ const counterSchema = new Schema(
   { versionKey: false }
 );
 
-export const Counter = model('Counter', counterSchema);
+export const Counter = defineModel('Counter', counterSchema);
 
 export async function nextNumber(prefix: string, { session } = {session: mongodb.ClientSession}) {
   const key = `${prefix}-${localDateKey()}`;
