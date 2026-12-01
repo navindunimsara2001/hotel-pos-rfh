@@ -1,4 +1,4 @@
-import { Schema} from 'mongoose';
+import { Schema, type Document, type Model, type InferSchemaType } from 'mongoose';
 import { defineModel, money, schemaOptions } from '@models/common';
 import { DISH_TYPE, enumValues } from '@models/enums';
 
@@ -19,46 +19,52 @@ const catalogItemSchema = new Schema(
 
 catalogItemSchema.index({ category: 1, active: 1 });
 
-export const CatalogItem = defineModel('CatalogItem', catalogItemSchema);
+export type CatalogItemDocument = InferSchemaType<typeof catalogItemSchema> & Document;
+export type CatalogItemModel = Model<CatalogItemDocument>;
+
+export const CatalogItem = defineModel<CatalogItemDocument>('CatalogItem', catalogItemSchema);
 
 const jsonOpts = { toJSON: { getters: true, versionKey: false }, toObject: { getters: true } };
 
-export const Dish = CatalogItem.discriminator(
-  'Dish',
-  new Schema(
-    {
-      dishType: { type: String, enum: enumValues(DISH_TYPE), required: true },
-      isVegetarian: { type: Boolean, default: false },
-      spiceLevel: { type: Number, min: 0, max: 5 },
-      prepTimeMinutes: { type: Number, min: 0 },
-    },
-    jsonOpts
-  ),
-  { value: 'DINING' }
+const dishSchema = new Schema(
+  {
+    dishType: { type: String, enum: enumValues(DISH_TYPE), required: true },
+    isVegetarian: { type: Boolean, default: false },
+    spiceLevel: { type: Number, min: 0, max: 5 },
+    prepTimeMinutes: { type: Number, min: 0 },
+  },
+  jsonOpts
 );
 
-export const Tour = CatalogItem.discriminator(
-  'Tour',
-  new Schema(
-    {
-      durationHours: { type: Number, required: true, min: 0 },
-      maxParticipants: { type: Number, min: 1 },
-      pickupIncluded: { type: Boolean, default: false },
-      meetingPoint: { type: String, trim: true },
-    },
-    jsonOpts
-  ),
-  { value: 'TOUR' }
+export const Dish = CatalogItem.discriminator('Dish', dishSchema, { value: 'DINING' });
+
+export type DishDocument = InferSchemaType<typeof dishSchema> & CatalogItemDocument;
+export type DishModel = Model<DishDocument>;
+
+const tourSchema = new Schema(
+  {
+    durationHours: { type: Number, required: true, min: 0 },
+    maxParticipants: { type: Number, min: 1 },
+    pickupIncluded: { type: Boolean, default: false },
+    meetingPoint: { type: String, trim: true },
+  },
+  jsonOpts
 );
 
-export const Massage = CatalogItem.discriminator(
-  'Massage',
-  new Schema(
-    {
-      durationMinutes: { type: Number, required: true, min: 1 },
-      therapyType: { type: String, trim: true },
-    },
-    jsonOpts
-  ),
-  { value: 'MASSAGE' }
+export const Tour = CatalogItem.discriminator('Tour', tourSchema, { value: 'TOUR' });
+
+export type TourDocument = InferSchemaType<typeof tourSchema> & CatalogItemDocument;
+export type TourModel = Model<TourDocument>;
+
+const massageSchema = new Schema(
+  {
+    durationMinutes: { type: Number, required: true, min: 1 },
+    therapyType: { type: String, trim: true },
+  },
+  jsonOpts
 );
+
+export const Massage = CatalogItem.discriminator('Massage', massageSchema, { value: 'MASSAGE' });
+
+export type MassageDocument = InferSchemaType<typeof massageSchema> & CatalogItemDocument;
+export type MassageModel = Model<MassageDocument>;

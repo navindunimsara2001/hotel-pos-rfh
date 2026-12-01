@@ -1,4 +1,4 @@
-import { Schema } from 'mongoose';
+import { Schema, type Document, type Model, type InferSchemaType } from 'mongoose';
 import { defineModel, money, num, round2, schemaOptions, subOptions } from '@models/common';
 import { STAY_STATUS, PAYMENT_METHOD, enumValues } from '@models/enums';
 
@@ -82,4 +82,7 @@ staySchema.index({ status: 1, checkInAt: -1 });
 staySchema.index({ customerId: 1 });
 staySchema.index({ externalReservationRef: 1 }, { sparse: true });
 
-export const Stay = defineModel('Stay', staySchema);
+export type StayDocument = InferSchemaType<typeof staySchema> & Document;
+export type StayModel = Model<StayDocument>;
+
+export const Stay = defineModel<StayDocument>('Stay', staySchema);

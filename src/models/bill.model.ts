@@ -1,4 +1,4 @@
-import { Schema } from "mongoose";
+import { Schema, type Document, type Model, type InferSchemaType } from "mongoose";
 import { defineModel, money, num, round2, schemaOptions, subOptions } from '@models/common';
 import { CATEGORY, BILL_TYPE, BILL_STATUS, LINE_TYPE, PAYMENT_TYPE, PAYMENT_METHOD, enumValues } from '@models/enums';
 
@@ -144,4 +144,7 @@ billSchema.index({ status: 1, issuedAt: -1 }); // monthly reports
 billSchema.index({ billType: 1, issuedAt: -1 });
 billSchema.index({ customerId: 1 });
 
-export const Bill =  defineModel('Bill', billSchema);
+export type BillDocument = InferSchemaType<typeof billSchema> & Document;
+export type BillModel = Model<BillDocument>;
+
+export const Bill = defineModel<BillDocument>('Bill', billSchema);

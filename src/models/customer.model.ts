@@ -1,4 +1,4 @@
-import {  Schema} from 'mongoose';
+import { Schema, type Document, type Model } from 'mongoose';
 import { defineModel, schemaOptions } from '@models/common';
 import { CUSTOMER_TYPE, enumValues } from '@models/enums';
 
@@ -21,4 +21,18 @@ customerSchema.index({ phone: 1 });
 customerSchema.index({ nicPassport: 1 });
 customerSchema.index({ fullName: 1 });
 
-export const Customer = defineModel('Customer', customerSchema);
+export type CustomerDocument = Document & {
+  fullName: string;
+  phone: string;
+  email: string;
+  nicPassport: string;
+  nationality: string;
+  address: string;
+  customerType: "WALK_IN" | "RESIDENT";
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type CustomerModel = Model<CustomerDocument>;
+
+export const Customer = defineModel<CustomerDocument>('Customer', customerSchema);

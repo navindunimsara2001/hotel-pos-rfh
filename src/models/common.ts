@@ -1,4 +1,4 @@
-import mongoose, { model, Schema, Types } from "mongoose";
+import mongoose, { model, Schema, type Document, type Model, Types } from "mongoose";
 
 type Decimal128 = Types.Decimal128;
 
@@ -32,9 +32,9 @@ export const schemaOptions = (extra = {}) => ({
 export const subOptions = (extra = {}) =>
   schemaOptions({ _id: false, timestamps: false, ...extra });
 
-export const defineModel = <T extends Schema = any>(
+export const defineModel = <TDocument = any, T extends Schema = any>(
   name: string,
   schema: T,
 ) => {
-  return mongoose.models[name] ? model(name) : model(name, schema);
+  return (mongoose.models[name] ? model(name) : model(name, schema)) as Model<TDocument>;
 };

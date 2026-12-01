@@ -1,7 +1,7 @@
-import { Schema } from 'mongoose';
+import { Schema, type Document, type Model, type InferSchemaType } from 'mongoose';
 import { defineModel, money, num, round2, schemaOptions, subOptions } from '@models/common';
 import { CATEGORY, ORDER_STATUS, ORDER_ITEM_STATUS, BILLING_MODE, enumValues } from '@models/enums';
-import { CatalogItem } from '@models/catalog_item.model';
+import { CatalogItem } from '@models';
 
 // Embedded: items are always read and written together with their order.
 // name / category / unitPrice are SNAPSHOTS so later menu edits never change old orders.
@@ -72,7 +72,7 @@ serviceOrderSchema.virtual('total').get(function () {
 
 // Build order items from catalog ids, snapshotting the current name / price.
 //   const items = await ServiceOrder.snapshotItems([{ itemId, quantity: 2 }]);
-serviceOrderSchema.statics.snapshotItems = async function (rawItems: CatalogItem[]) {
+serviceOrderSchema.statics.snapshotItems = async function (rawItems: {itemId: string, quantity: number}[]) {
   const found = await CatalogItem.find({ _id: { $in: rawItems.map((r) => r.itemId) }, active: true });
   const byId = new Map(found.map((d) => [String(d._id), d]));
   return rawItems.map((r) => {
@@ -96,4 +96,7 @@ serviceOrderSchema.index({ createdAt: -1 });
 serviceOrderSchema.index({ category: 1, status: 1 });
 serviceOrderSchema.index({ status: 1 });
 
-export const ServiceOrder =  defineModel('ServiceOrder', serviceOrderSchema);
+export type ServiceOrderDocument = InferSchemaType<typeof serviceOrderSchema> & Document;
+export type ServiceOrderModel = Model<ServiceOrderDocument>;
+
+export const ServiceOrder = defineModel<ServiceOrderDocument>('ServiceOrder', serviceOrderSchema);
