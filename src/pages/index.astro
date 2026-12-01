@@ -1,5 +1,7 @@
 ---
+import "../styles/global.css";
 import { getAllCustomers } from "@services/customer.service";
+import { Button } from "../components/ui/button";
 
 const customers = await getAllCustomers();
 ---
@@ -13,10 +15,10 @@ const customers = await getAllCustomers();
         <meta name="generator" content={Astro.generator} />
         <title>Astro</title>
     </head>
-    <body>
+    <body class="dark">
         <h1>Astro</h1>
         {JSON.stringify(customers)}
-        <button>Get greeting</button>
+        <Button>Get greeting</Button>
     </body>
 </html>
 
