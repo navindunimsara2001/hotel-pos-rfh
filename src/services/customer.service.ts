@@ -27,12 +27,12 @@ export const getCustomers = async (
   const sort: Record<string, 1 | -1> = { [params.sortBy]: sortOrder };
 
   const [rawCustomers, total] = await Promise.all([
-    Customer.find(filter).sort(sort).skip(skip).limit(limit).lean(),
+    Customer.find(filter).sort(sort).skip(skip).limit(limit),
     Customer.countDocuments(filter),
   ]);
 
   return {
-    data: rawCustomers,
+    data: rawCustomers.map(v => v.toJSON({flattenObjectIds: true, flattenMaps: true})),
     total,
     page,
     limit,
@@ -55,17 +55,18 @@ export const getCustomerById = async (
 export const createCustomer = async (
   input: CustomerRequest,
 ): Promise<CustomerDocument> => {
-  return (await Customer.create(input)).toJSON();
+  return (await Customer.create(input)).toJSON({flattenObjectIds: true, flattenMaps: true});
 };
 
 export const updateCustomer = async (
   id: string,
   input: Partial<CustomerRequest>,
-): Promise<CustomerDocument | null> => {
+): Promise<CustomerDocument | null| undefined> => {
   const customer = await Customer.findByIdAndUpdate(id, input, {
-    new: true,
-  }).lean();
-  return customer?.toJSON();
+    returnDocument: 'after'
+  });
+
+  return customer?.toJSON({flattenObjectIds: true, flattenMaps: true});
 };
 
 export const deleteCustomer = async (id: string): Promise<boolean> => {

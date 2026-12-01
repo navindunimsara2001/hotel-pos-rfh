@@ -1,33 +1,7 @@
 ---
-import "../styles/global.css";
-import { getAllCustomers } from "@services/customer.service";
-import { Button } from "../components/ui/button";
-
-const customers = await getAllCustomers();
+import MainLayout from "@layouts/MainLayout.astro";
 ---
 
-<html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="icon" href="/favicon.ico" />
-        <meta name="viewport" content="width=device-width" />
-        <meta name="generator" content={Astro.generator} />
-        <title>Astro</title>
-    </head>
-    <body class="dark">
-        <h1>Astro</h1>
-        {JSON.stringify(customers)}
-        <Button>Get greeting</Button>
-    </body>
-</html>
-
-<script>
-    import { actions } from "astro:actions";
-
-    const button = document.querySelector("button");
-    button?.addEventListener("click", async () => {
-        const { data, error } = await actions.getGreeting({ name: "Houston" });
-        if (!error) alert(data);
-    });
-</script>
+<MainLayout title={"Home"}>
+    <a href="/customers">Customers</a>
+</MainLayout>

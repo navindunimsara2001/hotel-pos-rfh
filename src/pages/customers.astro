@@ -1,0 +1,19 @@
+---
+import { getCustomers } from "@services/customer.service";
+import type { Paginated } from "@dto/paginated.dto";
+import type { CustomerDocument } from "@models/customer.model";
+import { CustomerTable } from "@components/customers/customer-table";
+import MainLayout from "@layouts/MainLayout.astro";
+
+const customers = await getCustomers({ page: 1, limit: 10 });
+const paginated = customers as Paginated<CustomerDocument>;
+---
+
+<MainLayout title={"Customers"}>
+    <h1 class="text-2xl font-bold mb-6">Customers</h1>
+    <CustomerTable
+        initialData={paginated.data}
+        initialTotal={paginated.total}
+        client:load
+    />
+</MainLayout>

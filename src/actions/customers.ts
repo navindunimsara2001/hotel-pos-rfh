@@ -1,9 +1,28 @@
 import { defineAction } from "astro:actions";
 import { z } from "astro/zod";
-import { createCustomer, updateCustomer, deleteCustomer } from "@services/customer.service";
-import { CustomerDto } from "@dto/customer.dto";
+import {
+  getCustomers,
+  createCustomer,
+  updateCustomer,
+  deleteCustomer,
+} from "@services/customer.service";
+import {
+  CustomerDto,
+  listCustomersParamsDto,
+  type ListCustomersParams,
+} from "@dto/customer.dto";
+import type { Paginated } from "@dto/paginated.dto";
+import type { CustomerDocument } from "@models/customer.model";
 
- const server = {
+const server = {
+  getCustomers: defineAction({
+    accept: "json",
+    input: listCustomersParamsDto,
+    handler: async (input) => {
+      return await getCustomers(input)
+    },
+  }),
+
   createCustomer: defineAction({
     accept: "form",
     input: CustomerDto,
@@ -14,7 +33,7 @@ import { CustomerDto } from "@dto/customer.dto";
 
   updateCustomer: defineAction({
     accept: "form",
-    input: CustomerDto.extend({id: z.string()}),
+    input: CustomerDto.extend({ id: z.string() }),
     handler: async (input) => {
       const { id, ...data } = input;
       return await updateCustomer(id, data);
@@ -30,6 +49,8 @@ import { CustomerDto } from "@dto/customer.dto";
       return await deleteCustomer(input.id);
     },
   }),
- };
+};
 
 export default server;
+
+export type { Paginated, CustomerDocument, ListCustomersParams };
