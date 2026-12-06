@@ -1,7 +1,7 @@
 import * as React from "react"
 import { actions } from "astro:actions"
 import { toast } from "sonner"
-import { DataTable } from "@components/data-table"
+import { DataTable } from "@components/custom/data-table"
 import { CustomerForm } from "./customer-form"
 import type { CustomerDocument } from "@models/customer.model"
 import type { Paginated, ListCustomersParams } from "@actions/customers"
@@ -72,10 +72,7 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
   const handleDelete = async (id: string) => {
     if (!window.confirm("Are you sure you want to delete this customer?")) return
 
-    const formData = new FormData()
-    formData.append("id", id)
-
-    const result = await actions.deleteCustomer(formData)
+    const result = await actions.deleteCustomer({id: id})
     if (result.error) {
       toast.error(result.error.message)
       return

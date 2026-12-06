@@ -3,24 +3,10 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { actions } from "astro:actions"
 import { toast } from "sonner"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@components/ui/dialog"
-import { Button } from "@components/ui/button"
-import { Input } from "@components/ui/input"
-import { Label } from "@components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@components/ui/select"
+import { FormDialog } from "@components/custom/form-dialog"
+import { TextFormField } from "@components/custom/form/text-form-field"
+import { SelectFormField } from "@components/custom/form/select-form-field"
+import { SelectItem } from "@components/ui/select"
 import { CustomerType } from "@models/enums"
 import type { CustomerDocument } from "@models/customer.model"
 
@@ -66,26 +52,15 @@ export function CustomerForm({
 
   const onSubmit = async (values: CustomerFormValues) => {
     try {
-      const formData = new FormData()
-      formData.append("fullName", values.fullName)
-      formData.append("phone", values.phone ?? "")
-      formData.append("email", values.email ?? "")
-      formData.append("nicPassport", values.nicPassport ?? "")
-      formData.append("nationality", values.nationality ?? "")
-      formData.append("address", values.address ?? "")
-      formData.append("customerType", values.customerType)
-
       if (isEdit && customer) {
-        formData.append("id", customer._id.toString())
-
-        const result = await actions.updateCustomer(formData)
+        const result = await actions.updateCustomer({id: customer._id.toString(), ...values})
         if (result.error) {
           toast.error(result.error.message)
           return
         }
         toast.success("Customer updated successfully")
       } else {
-        const result = await actions.createCustomer(formData)
+        const result = await actions.createCustomer(values)
         if (result.error) {
           toast.error(result.error.message)
           return
@@ -103,80 +78,62 @@ export function CustomerForm({
   const { register, handleSubmit, watch, formState: { errors } } = form
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{isEdit ? "Edit Customer" : "Add Customer"}</DialogTitle>
-            <DialogDescription>
-              {isEdit
-                ? "Update the customer's details below."
-                : "Enter the customer's details below."}
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-2">
-              <Label>Full Name</Label>
-              <Input {...register("fullName")} />
-              {errors.fullName && (
-                <p className="text-xs text-destructive">{errors.fullName.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Phone</Label>
-              <Input {...register("phone")} placeholder="e.g. +1 234 567 8900" />
-            </div>
-            <div className="space-y-2">
-              <Label>Email</Label>
-              <Input {...register("email")} type="email" placeholder="e.g. john@example.com" />
-              {errors.email && (
-                <p className="text-xs text-destructive">{errors.email.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>NIC / Passport</Label>
-              <Input {...register("nicPassport")} />
-            </div>
-            <div className="space-y-2">
-              <Label>Nationality</Label>
-              <Input {...register("nationality")} />
-            </div>
-            <div className="space-y-2">
-              <Label>Address</Label>
-              <Input {...register("address")} />
-            </div>
-            <div className="space-y-2">
-              <Label>Customer Type</Label>
-              <Select
-                value={watch("customerType") ?? undefined}
-                onValueChange={(value) => form.setValue("customerType", value as CustomerType)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select customer type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.values(CustomerType).map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.customerType && (
-                <p className="text-xs text-destructive">{errors.customerType.message}</p>
-              )}
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose}>
-                Cancel
-              </Button>
-              <Button type="submit">
-                {isEdit ? "Save Changes" : "Create Customer"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-    </>
+    <FormDialog
+      open={open}
+      onClose={onClose}
+      isEdit={isEdit}
+      what={"Customer"}
+      isValid={!!errors}
+      onSubmit={handleSubmit(onSubmit)}
+    >
+        <TextFormField
+          label="Full Name"
+          error={errors.fullName?.message}
+          {...register("fullName")}
+        />
+        <TextFormField
+          label="Phone"
+          error={errors.phone?.message}
+          {...register("phone")}
+          placeholder="e.g. +1 234 567 8900"
+        />
+        <TextFormField
+          label="Email"
+          error={errors.email?.message}
+          {...register("email")}
+          type="email"
+          placeholder="e.g. john@example.com"
+        />
+        <TextFormField
+          label="NIC / Passport"
+          error={errors.nicPassport?.message}
+          {...register("nicPassport")}
+        />
+        <TextFormField
+          label="Nationality"
+          error={errors.nationality?.message}
+          {...register("nationality")}
+        />
+        <TextFormField
+          label="Address"
+          error={errors.address?.message}
+          {...register("address")}
+        />
+        <SelectFormField
+          label="Customer Type"
+          error={errors.customerType?.message}
+          value={watch("customerType") ?? undefined}
+          onValueChange={(value) =>
+            form.setValue("customerType", value as CustomerType)
+          }
+          placeholder="Select customer type"
+        >
+          {Object.values(CustomerType).map((type) => (
+            <SelectItem key={type} value={type}>
+              {type}
+            </SelectItem>
+          ))}
+        </SelectFormField>
+    </FormDialog>
   )
 }

@@ -24,7 +24,7 @@ const server = {
   }),
 
   createCustomer: defineAction({
-    accept: "form",
+    accept: "json",
     input: CustomerDto,
     handler: async (input) => {
       return await createCustomer(input);
@@ -32,7 +32,7 @@ const server = {
   }),
 
   updateCustomer: defineAction({
-    accept: "form",
+    accept: "json",
     input: CustomerDto.extend({ id: z.string() }),
     handler: async (input) => {
       const { id, ...data } = input;
@@ -41,7 +41,7 @@ const server = {
   }),
 
   deleteCustomer: defineAction({
-    accept: "form",
+    accept: "json",
     input: z.object({
       id: z.string(),
     }),

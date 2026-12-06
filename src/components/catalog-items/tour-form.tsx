@@ -1,37 +1,23 @@
-import * as React from "react"
-import { useForm, type Resolver } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { actions } from "astro:actions"
-import { toast } from "sonner"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@components/ui/dialog"
-import { Button } from "@components/ui/button"
-import { Input } from "@components/ui/input"
-import { Label } from "@components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@components/ui/select"
-import { tourInputSchema, type TourCreateRequest } from "@dto/catalog-item.dto"
-import { Category } from "@models/enums"
-import type { TourDocument } from "@models/catalog_item.model"
+import * as React from "react";
+import { useForm, type Resolver } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { actions } from "astro:actions";
+import { toast } from "sonner";
+import { FormDialog } from "@components/custom/form-dialog";
+import { TextFormField } from "@components/custom/form/text-form-field";
+import { NumberFormField } from "@components/custom/form/number-form-field";
+import { CheckboxFormField } from "@components/custom/form/checkbox-form-field";
+import { tourInputSchema, type TourCreateRequest } from "@dto/catalog-item.dto";
+import { Category } from "@models/enums";
+import type { TourDocument } from "@models/catalog_item.model";
 
-type TourFormValues = TourCreateRequest
+type TourFormValues = TourCreateRequest;
 
 interface TourFormProps {
-  open: boolean
-  onClose: () => void
-  onSuccess: () => void
-  item?: TourDocument
+  open: boolean;
+  onClose: () => void;
+  onSuccess: () => void;
+  item?: TourDocument;
 }
 
 const defaultTourValues = (item?: TourDocument): TourFormValues => ({
@@ -44,18 +30,18 @@ const defaultTourValues = (item?: TourDocument): TourFormValues => ({
   maxParticipants: item?.maxParticipants ?? undefined,
   pickupIncluded: item?.pickupIncluded ?? false,
   meetingPoint: item?.meetingPoint ?? "",
-})
+});
 
 export function TourForm({ open, onClose, onSuccess, item }: TourFormProps) {
-  const isEdit = !!item
+  const isEdit = !!item;
   const form = useForm<TourFormValues>({
     resolver: zodResolver(tourInputSchema) as Resolver<TourFormValues>,
     defaultValues: defaultTourValues(item),
-  })
+  });
 
   React.useEffect(() => {
-    form.reset(defaultTourValues(item))
-  }, [item, form])
+    form.reset(defaultTourValues(item));
+  }, [item, form]);
 
   const onSubmit = async (values: TourFormValues) => {
     try {
@@ -63,120 +49,93 @@ export function TourForm({ open, onClose, onSuccess, item }: TourFormProps) {
         const result = await actions.updateCatalogItem({
           id: item._id.toString(),
           ...values,
-        })
+        });
         if (result.error) {
-          toast.error(result.error.message)
-          return
+          toast.error(result.error.message);
+          return;
         }
-        toast.success("Tour updated successfully")
+        toast.success("Tour updated successfully");
       } else {
-        const result = await actions.createCatalogItem(values)
+        const result = await actions.createCatalogItem(values);
         if (result.error) {
-          toast.error(result.error.message)
-          return
+          toast.error(result.error.message);
+          return;
         }
-        toast.success("Tour created successfully")
+        toast.success("Tour created successfully");
       }
 
-      onSuccess()
-      onClose()
+      onSuccess();
+      onClose();
     } catch (_error) {
-      toast.error("An unexpected error occurred")
+      toast.error("An unexpected error occurred");
     }
-  }
+  };
 
-  const { register, handleSubmit, watch, formState: { errors } } = form
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = form;
+
+  console.log(errors);
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{isEdit ? "Edit Tour" : "Add Tour"}</DialogTitle>
-            <DialogDescription>
-              {isEdit
-                ? "Update the tour details below."
-                : "Enter the tour details below."}
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-2">
-              <Label>Name</Label>
-              <Input {...register("name")} />
-              {errors.name && (
-                <p className="text-xs text-destructive">{errors.name.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Description</Label>
-              <Input {...register("description")} />
-            </div>
-            <div className="space-y-2">
-              <Label>Price</Label>
-              <Input {...register("price")} type="number" step="0.01" min="0" />
-              {errors.price && (
-                <p className="text-xs text-destructive">{errors.price.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Active</Label>
-              <Select
-                value={String(watch("active"))}
-                onValueChange={(v) => form.setValue("active", v === "true")}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Active" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="true">Yes</SelectItem>
-                  <SelectItem value="false">No</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Duration (hours)</Label>
-              <Input {...register("durationHours")} type="number" step="0.5" min="0" />
-              {errors.durationHours && (
-                <p className="text-xs text-destructive">{errors.durationHours.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Max Participants</Label>
-              <Input {...register("maxParticipants")} type="number" min="1" />
-              {errors.maxParticipants && (
-                <p className="text-xs text-destructive">{errors.maxParticipants.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Pickup Included</Label>
-              <Select
-                value={String(watch("pickupIncluded"))}
-                onValueChange={(v) => form.setValue("pickupIncluded", v === "true")}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Pickup included" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="true">Yes</SelectItem>
-                  <SelectItem value="false">No</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Meeting Point</Label>
-              <Input {...register("meetingPoint")} />
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose}>
-                Cancel
-              </Button>
-              <Button type="submit">
-                {isEdit ? "Save Changes" : "Create Tour"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-    </>
-  )
+    <FormDialog
+      open={open}
+      onClose={onClose}
+      isEdit={isEdit}
+      what={"Tour"}
+      isValid={!!errors}
+      onSubmit={handleSubmit(onSubmit)}
+    >
+      <TextFormField
+        label="Name"
+        error={errors.name?.message}
+        {...register("name")}
+      />
+      <TextFormField
+        label="Description"
+        error={errors.description?.message}
+        {...register("description")}
+      />
+      <NumberFormField
+        label="Price"
+        error={errors.price?.message}
+        {...register("price")}
+        step="0.01"
+        min="0"
+      />
+      <CheckboxFormField
+        label="Active"
+        error={errors.active?.message}
+        checked={watch("active") === true}
+        onCheckedChange={(v) => form.setValue("active", v)}
+      />
+      <NumberFormField
+        label="Duration (hours)"
+        error={errors.durationHours?.message}
+        {...register("durationHours")}
+        step="0.5"
+        min="0"
+      />
+      <NumberFormField
+        label="Max Participants"
+        error={errors.maxParticipants?.message}
+        {...register("maxParticipants")}
+        min="1"
+      />
+      <CheckboxFormField
+        label="Pickup Included"
+        error={errors.pickupIncluded?.message}
+        checked={watch("pickupIncluded") === true}
+        onCheckedChange={(v) => form.setValue("pickupIncluded", v)}
+      />
+      <TextFormField
+        label="Meeting Point"
+        error={errors.meetingPoint?.message}
+        {...register("meetingPoint")}
+      />
+    </FormDialog>
+  );
 }

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { actions } from "astro:actions"
 import { toast } from "sonner"
-import { DataTable } from "@components/data-table"
+import { DataTable } from "@components/custom/data-table"
 import { DishForm } from "./dish-form"
 import { TourForm } from "./tour-form"
 import { MassageForm } from "./massage-form"

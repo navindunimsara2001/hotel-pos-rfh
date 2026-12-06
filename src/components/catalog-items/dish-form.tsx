@@ -1,37 +1,25 @@
-import * as React from "react"
-import { useForm, type Resolver } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { actions } from "astro:actions"
-import { toast } from "sonner"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@components/ui/dialog"
-import { Button } from "@components/ui/button"
-import { Input } from "@components/ui/input"
-import { Label } from "@components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@components/ui/select"
-import { dishInputSchema, type DishCreateRequest } from "@dto/catalog-item.dto"
-import { Category, DishType } from "@models/enums"
-import type { DishDocument } from "@models/catalog_item.model"
+import * as React from "react";
+import { useForm, type Resolver } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { actions } from "astro:actions";
+import { toast } from "sonner";
+import { FormDialog } from "@components/custom/form-dialog";
+import { TextFormField } from "@components/custom/form/text-form-field";
+import { NumberFormField } from "@components/custom/form/number-form-field";
+import { SelectFormField } from "@components/custom/form/select-form-field";
+import { CheckboxFormField } from "@components/custom/form/checkbox-form-field";
+import { SelectItem } from "@components/ui/select";
+import { dishInputSchema, type DishCreateRequest } from "@dto/catalog-item.dto";
+import { Category, DishType } from "@models/enums";
+import type { DishDocument } from "@models/catalog_item.model";
 
-type DishFormValues = DishCreateRequest
+type DishFormValues = DishCreateRequest;
 
 interface DishFormProps {
-  open: boolean
-  onClose: () => void
-  onSuccess: () => void
-  item?: DishDocument
+  open: boolean;
+  onClose: () => void;
+  onSuccess: () => void;
+  item?: DishDocument;
 }
 
 const defaultDishValues = (item?: DishDocument): DishFormValues => ({
@@ -44,18 +32,18 @@ const defaultDishValues = (item?: DishDocument): DishFormValues => ({
   isVegetarian: item?.isVegetarian ?? false,
   spiceLevel: item?.spiceLevel ?? 0,
   prepTimeMinutes: item?.prepTimeMinutes ?? 0,
-})
+});
 
 export function DishForm({ open, onClose, onSuccess, item }: DishFormProps) {
-  const isEdit = !!item
+  const isEdit = !!item;
   const form = useForm<DishFormValues>({
     resolver: zodResolver(dishInputSchema) as Resolver<DishFormValues>,
     defaultValues: defaultDishValues(item),
-  })
+  });
 
   React.useEffect(() => {
-    form.reset(defaultDishValues(item))
-  }, [item, form])
+    form.reset(defaultDishValues(item));
+  }, [item, form]);
 
   const onSubmit = async (values: DishFormValues) => {
     try {
@@ -63,137 +51,101 @@ export function DishForm({ open, onClose, onSuccess, item }: DishFormProps) {
         const result = await actions.updateCatalogItem({
           id: item._id.toString(),
           ...values,
-        })
+        });
         if (result.error) {
-          toast.error(result.error.message)
-          return
+          toast.error(result.error.message);
+          return;
         }
-        toast.success("Dish updated successfully")
+        toast.success("Dish updated successfully");
       } else {
-        const result = await actions.createCatalogItem(values)
+        const result = await actions.createCatalogItem(values);
         if (result.error) {
-          toast.error(result.error.message)
-          return
+          toast.error(result.error.message);
+          return;
         }
-        toast.success("Dish created successfully")
+        toast.success("Dish created successfully");
       }
 
-      onSuccess()
-      onClose()
+      onSuccess();
+      onClose();
     } catch (_error) {
-      toast.error("An unexpected error occurred")
+      toast.error("An unexpected error occurred");
     }
-  }
+  };
 
-  const { register, handleSubmit, watch, formState: { errors } } = form
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = form;
+
+  console.log(errors);
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{isEdit ? "Edit Dish" : "Add Dish"}</DialogTitle>
-            <DialogDescription>
-              {isEdit
-                ? "Update the dish details below."
-                : "Enter the dish details below."}
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-2">
-              <Label>Name</Label>
-              <Input {...register("name")} />
-              {errors.name && (
-                <p className="text-xs text-destructive">{errors.name.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Description</Label>
-              <Input {...register("description")} />
-            </div>
-            <div className="space-y-2">
-              <Label>Price</Label>
-              <Input {...register("price")} type="number" step="0.01" min="0" />
-              {errors.price && (
-                <p className="text-xs text-destructive">{errors.price.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Active</Label>
-              <Select
-                value={String(watch("active"))}
-                onValueChange={(v) => form.setValue("active", v === "true")}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Active" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="true">Yes</SelectItem>
-                  <SelectItem value="false">No</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Dish Type</Label>
-              <Select
-                value={watch("dishType") ?? undefined}
-                onValueChange={(v) => form.setValue("dishType", v as DishType)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select dish type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.values(DishType).map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.dishType && (
-                <p className="text-xs text-destructive">{errors.dishType.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Vegetarian</Label>
-              <Select
-                value={String(watch("isVegetarian"))}
-                onValueChange={(v) => form.setValue("isVegetarian", v === "true")}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Vegetarian" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="true">Yes</SelectItem>
-                  <SelectItem value="false">No</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Spice Level (0-5)</Label>
-              <Input {...register("spiceLevel")} type="number" min="0" max="5" />
-              {errors.spiceLevel && (
-                <p className="text-xs text-destructive">{errors.spiceLevel.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Prep Time (minutes)</Label>
-              <Input {...register("prepTimeMinutes")} type="number" min="0" />
-              {errors.prepTimeMinutes && (
-                <p className="text-xs text-destructive">{errors.prepTimeMinutes.message}</p>
-              )}
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose}>
-                Cancel
-              </Button>
-              <Button type="submit">
-                {isEdit ? "Save Changes" : "Create Dish"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-    </>
-  )
+    <FormDialog
+      open={open}
+      onClose={onClose}
+      isEdit={isEdit}
+      what={"Dish"}
+      isValid={!!errors}
+      onSubmit={handleSubmit(onSubmit)}
+    >
+      <TextFormField
+        label="Name"
+        error={errors.name?.message}
+        {...register("name")}
+      />
+      <TextFormField
+        label="Description"
+        error={errors.description?.message}
+        {...register("description")}
+      />
+      <NumberFormField
+        label="Price"
+        error={errors.price?.message}
+        {...register("price")}
+        step="0.01"
+        min="0"
+      />
+      <CheckboxFormField
+        label="Active"
+        error={errors.active?.message}
+        checked={watch("active") === true}
+        onCheckedChange={(v) => form.setValue("active", v)}
+      />
+      <SelectFormField
+        label="Dish Type"
+        error={errors.dishType?.message}
+        value={watch("dishType") ?? undefined}
+        onValueChange={(v) => form.setValue("dishType", v as DishType)}
+        placeholder="Select dish type"
+      >
+        {Object.values(DishType).map((type) => (
+          <SelectItem key={type} value={type}>
+            {type}
+          </SelectItem>
+        ))}
+      </SelectFormField>
+      <CheckboxFormField
+        label="Vegetarian"
+        error={errors.isVegetarian?.message}
+        checked={watch("isVegetarian") === true}
+        onCheckedChange={(v) => form.setValue("isVegetarian", v)}
+      />
+      <NumberFormField
+        label="Spice Level (0-5)"
+        error={errors.spiceLevel?.message}
+        {...register("spiceLevel")}
+        min="0"
+        max="5"
+      />
+      <NumberFormField
+        label="Prep Time (minutes)"
+        error={errors.prepTimeMinutes?.message}
+        {...register("prepTimeMinutes")}
+        min="0"
+      />
+    </FormDialog>
+  );
 }
