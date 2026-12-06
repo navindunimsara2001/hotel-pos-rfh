@@ -1,9 +1,11 @@
 import { defineAction } from 'astro:actions';
 import greetingDto from '@dto/greeting.dto';
 import customerActions from "@actions/customers";
+import catalogItemActions from "@actions/catalog-items";
 
-export const server = {
+ export const server = {
   ...customerActions,
+  ...catalogItemActions,
   getGreeting: defineAction({
     input: greetingDto,
     handler: async (input) => {

@@ -1,5 +1,5 @@
 import { Schema, type Document, type Model, type InferSchemaType } from 'mongoose';
-import { defineModel, money, schemaOptions } from '@models/common';
+import { defineModel, schemaOptions } from '@models/common';
 import { Category, DishType, enumValues } from '@models/enums';
 
 // One collection for everything that can be sold. `category` is the discriminator key:
@@ -10,8 +10,7 @@ const catalogItemSchema = new Schema(
     code: { type: String, required: true, unique: true, trim: true, uppercase: true },
     name: { type: String, required: true, trim: true },
     description: { type: String, trim: true },
-    price: money({ required: true }),
-    imageUrl: { type: String, trim: true },
+    price: { type: Number, required: true, min: 0 },
     active: { type: Boolean, default: true },
   },
   {...schemaOptions, discriminatorKey: 'category' }
