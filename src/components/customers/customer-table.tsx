@@ -63,9 +63,7 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
   const [openEdit, setOpenEdit] = React.useState(false)
   const [editingCustomer, setEditingCustomer] = React.useState<CustomerDocument | undefined>(undefined)
 
-  const debounceTimer = React.useRef<NodeJS.Timeout | null>(null)
-
-  const fetchCustomers = async (params: ListCustomersParams) => {
+  const fetchCustomers = React.useCallback(async (params: ListCustomersParams) => {
     const result = await actions.getCustomers(params)
     if (result.error) {
       toast({
@@ -78,24 +76,15 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
     const paginated = result.data as Paginated<CustomerDocument>
     setData(paginated.data)
     setTotalCount(paginated.total)
-  }
+  }, [toast, setData, setTotalCount]);
 
   React.useEffect(() => {
     fetchCustomers({ page, limit: pageSize, search, sortBy, sortOrder })
-  }, [page, pageSize, sortBy, sortOrder, search])
-
-  React.useEffect(() => {
-    return () => {
-      if (debounceTimer.current) clearTimeout(debounceTimer.current)
-    }
-  }, [])
+  }, [fetchCustomers, page, pageSize, sortBy, sortOrder, search])
 
   const handleSearchChange = (value: string) => {
-    if (debounceTimer.current) clearTimeout(debounceTimer.current)
-    debounceTimer.current = setTimeout(() => {
       setPage(1)
       setSearch(value)
-    }, 300)
   }
 
   const handleDelete = async (id: string) => {

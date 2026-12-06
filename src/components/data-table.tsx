@@ -1,4 +1,6 @@
 import * as React from "react"
+import { useDebouncedCallback } from '@tanstack/react-pacer'
+
 import {
   Table,
   TableBody,
@@ -66,7 +68,7 @@ export interface RowAction<T> {
 
 const PAGE_SIZES = [10, 25, 50, 100]
 
-export function DataTable<T>({
+export function DataTable<T extends {_id: object}>({
   data,
   columns,
   totalCount,
@@ -79,13 +81,17 @@ export function DataTable<T>({
   sortBy,
   sortOrder,
   search,
-  isLoading = false,
   rowActions,
   addAction,
 }: DataTableProps<T>) {
   const canGoBack = page > 1
   const totalPages = Math.ceil(totalCount / pageSize)
   const canGoForward = page < totalPages
+
+  const searchCallback = useDebouncedCallback(
+    (query: string) => onSearchChange(query),
+    { wait: 250},
+  )
 
   return (
     <div className="space-y-4">
@@ -106,8 +112,7 @@ export function DataTable<T>({
             <Input
               type="search"
               placeholder="Search..."
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
+              onChange={(e) => searchCallback(e.target.value)}
               className="w-64"
             />
           </div>
@@ -179,8 +184,8 @@ export function DataTable<T>({
             </tr>
           </TableHeader>
           <TableBody>
-            {data.map((row, index) => (
-              <TableRow key={index}>
+            {data.map((row) => (
+              <TableRow key={row._id.toString()}>
                 {columns.map((column) => (
                   <TableCell key={column.key} className={column.className}>
                     {column.cell(row)}
