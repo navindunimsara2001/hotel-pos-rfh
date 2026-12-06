@@ -17,15 +17,13 @@ import {
   type ListCatalogItemsParams,
 } from "@dto/catalog-item.dto"
 import type { Paginated } from "@dto/paginated.dto"
+import { paginate } from "@lib/pagination"
+import { toJSON } from "@lib/util"
 
 export const getCatalogItems = async (
   rawParams: Partial<ListCatalogItemsParams> = {},
 ): Promise<Paginated<CatalogItemDocument>> => {
   const params = listCatalogItemsParamsDto.parse(rawParams)
-
-  const page = params.page
-  const limit = params.limit
-  const skip = (page - 1) * limit
 
   const search = params.search?.trim()
   const filter: QueryFilter<CatalogItemDocument> = {}
@@ -40,19 +38,11 @@ export const getCatalogItems = async (
   const sortOrder = params.sortOrder === "desc" ? -1 : 1
   const sort: Record<string, 1 | -1> = { [params.sortBy]: sortOrder }
 
-  const [rawItems, total] = await Promise.all([
-    CatalogItem.find(filter).sort(sort).skip(skip).limit(limit),
-    CatalogItem.countDocuments(filter),
-  ])
+  const paginated = await paginate(CatalogItem, params, filter, sort)
 
   return {
-    data: rawItems.map((v) =>
-      v.toJSON({ flattenObjectIds: true, flattenMaps: true }),
-    ),
-    total,
-    page,
-    limit,
-    totalPages: Math.ceil(total / limit),
+    ...paginated,
+    data: toJSON(paginated.data)
   }
 }
 
@@ -66,7 +56,6 @@ export const getCatalogItemById = async (
 export const createCatalogItem = async (
   input: CatalogItemCreateRequest,
 ): Promise<CatalogItemDocument> => {
-  // Generate the item code server-side using the Counter model.
   const code = await nextNumber(input.category.charAt(0), {withDate: false})
   const payload = { ...input, code }
 
@@ -86,7 +75,7 @@ export const createCatalogItem = async (
         `Unknown catalog item category: ${(input as { category: string }).category}`,
       )
   }
-  return doc.toJSON({ flattenObjectIds: true, flattenMaps: true })
+  return toJSON(doc)
 }
 
 export const updateCatalogItem = async (
@@ -121,7 +110,7 @@ export const updateCatalogItem = async (
         `Unknown catalog item category: ${(input as { category: string }).category}`,
       )
   }
-  return doc?.toJSON({ flattenObjectIds: true, flattenMaps: true })
+  return toJSON(doc)
 }
 
 export const deleteCatalogItem = async (id: string): Promise<boolean> => {

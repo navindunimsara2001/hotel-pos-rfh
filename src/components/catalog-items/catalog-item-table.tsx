@@ -12,18 +12,10 @@ import type {
   TourDocument,
 } from "@models/catalog_item.model"
 import type { Paginated, ListCatalogItemsParams } from "@actions/catalog-items"
+import type { PaginationParams } from "@dto/paginated.dto"
 import { Category } from "@models/enums"
 import { DeleteIcon, Edit3Icon } from "lucide-react"
 import { Button } from "@components/ui/button"
-
-type SortBy =
-  | "code"
-  | "name"
-  | "category"
-  | "price"
-  | "active"
-  | "createdAt"
-  | "updatedAt"
 
 // `category` is the Mongoose discriminator key and is not declared on the base
 // `CatalogItemDocument` type, so rows are read through this narrower type.
@@ -80,14 +72,6 @@ export function CatalogItemTable({
 }: CatalogItemTableProps) {
   const { toast } = useToast()
 
-  const [data, setData] = React.useState<CatalogItemDocument[]>(initialData)
-  const [totalCount, setTotalCount] = React.useState(initialTotal)
-  const [page, setPage] = React.useState(1)
-  const [pageSize, setPageSize] = React.useState(10)
-  const [sortBy, setSortBy] = React.useState<SortBy>("code")
-  const [sortOrder, setSortOrder] = React.useState<"asc" | "desc">("asc")
-  const [search, setSearch] = React.useState("")
-
   const [openAddDish, setOpenAddDish] = React.useState(false)
   const [openAddTour, setOpenAddTour] = React.useState(false)
   const [openAddMassage, setOpenAddMassage] = React.useState(false)
@@ -96,32 +80,26 @@ export function CatalogItemTable({
     CatalogItemDocument | undefined
   >(undefined)
 
-  const fetchCatalogItems = React.useCallback(
-    async (params: ListCatalogItemsParams) => {
-      const result = await actions.getCatalogItems(params)
+  // Forces the DataTable to re-run its loader after a mutation.
+  const [reloadKey, setReloadKey] = React.useState(0)
+
+  const loader = React.useCallback(
+    async (params: PaginationParams): Promise<Paginated<CatalogItemDocument>> => {
+      const result = await actions.getCatalogItems(
+        params as ListCatalogItemsParams,
+      )
       if (result.error) {
         toast({
           title: "Error",
           description: result.error.message,
           type: "error",
         })
-        return
+        return { data: [], total: 0, page: 1, limit: 10, totalPages: 0 }
       }
-      const paginated = result.data as Paginated<CatalogItemDocument>
-      setData(paginated.data)
-      setTotalCount(paginated.total)
+      return result.data as Paginated<CatalogItemDocument>
     },
     [toast],
   )
-
-  React.useEffect(() => {
-    fetchCatalogItems({ page, limit: pageSize, search, sortBy, sortOrder })
-  }, [fetchCatalogItems, page, pageSize, sortBy, sortOrder, search])
-
-  const handleSearchChange = (value: string) => {
-    setPage(1)
-    setSearch(value)
-  }
 
   const handleDelete = async (id: string) => {
     if (
@@ -146,17 +124,17 @@ export function CatalogItemTable({
       type: "success",
     })
 
-    fetchCatalogItems({ page, limit: pageSize, search, sortBy, sortOrder })
+    setReloadKey((prev) => prev + 1)
   }
 
   const handleAddSuccess = () => {
-    fetchCatalogItems({ page, limit: pageSize, search, sortBy, sortOrder })
+    setReloadKey((prev) => prev + 1)
   }
 
   const handleEditSuccess = () => {
     setOpenEdit(false)
     setEditingItem(undefined)
-    fetchCatalogItems({ page, limit: pageSize, search, sortBy, sortOrder })
+    setReloadKey((prev) => prev + 1)
   }
 
   const rowActions = [
@@ -173,7 +151,8 @@ export function CatalogItemTable({
       label: "Delete",
       icon: <DeleteIcon />,
       variant: "destructive" as const,
-      onClick: (row: CatalogItemDocument) => handleDelete(row._id.toString()),
+      onClick: (row: CatalogItemDocument) =>
+        handleDelete(row._id.toString()),
     },
   ]
 
@@ -231,28 +210,15 @@ export function CatalogItemTable({
       )}
 
       <DataTable
-        data={data}
         columns={
           CATALOG_ITEM_COLUMNS as unknown as React.ComponentProps<
             typeof DataTable<CatalogItemDocument>
           >["columns"]
         }
-        totalCount={totalCount}
-        page={page}
-        pageSize={pageSize}
-        onPageChange={setPage}
-        onPageSizeChange={setPageSize}
-        onSortChange={
-          ((newSortBy: string, newSortOrder: "asc" | "desc") => {
-            setSortBy(newSortBy as SortBy)
-            setSortOrder(newSortOrder)
-            setPage(1)
-          }) as (sortBy: string, sortOrder: "asc" | "desc") => void
-        }
-        onSearchChange={handleSearchChange}
-        sortBy={sortBy}
-        sortOrder={sortOrder}
-        search={search}
+        initialData={initialData}
+        initialTotal={initialTotal}
+        loader={loader}
+        reloadKey={reloadKey}
         rowActions={rowActions}
       />
     </div>

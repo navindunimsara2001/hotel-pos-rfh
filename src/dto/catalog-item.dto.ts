@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { Category, DishType } from "@models/enums"
+import { paginationParamsSchema } from "@dto/paginated.dto"
 
 export const baseCatalogItemInputSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
@@ -77,16 +78,12 @@ export type DishCreateRequest = z.infer<typeof dishInputSchema>
 export type TourCreateRequest = z.infer<typeof tourInputSchema>
 export type MassageCreateRequest = z.infer<typeof massageInputSchema>
 
-export const listCatalogItemsParamsDto = z.object({
-  page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(100).default(10).catch(100),
-  search: z.string().trim().optional(),
+export const listCatalogItemsParamsDto = paginationParamsSchema.extend({
   category: z.nativeEnum(Category).optional(),
   sortBy: z
     .enum(["code", "name", "category", "price", "active", "createdAt", "updatedAt"])
     .optional()
     .default("code"),
-  sortOrder: z.enum(["asc", "desc"]).optional().default("asc"),
 })
 
 export type ListCatalogItemsParams = z.infer<typeof listCatalogItemsParamsDto>

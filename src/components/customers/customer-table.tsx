@@ -5,9 +5,8 @@ import { DataTable } from "@components/data-table"
 import { CustomerForm } from "./customer-form"
 import type { CustomerDocument } from "@models/customer.model"
 import type { Paginated, ListCustomersParams } from "@actions/customers"
+import type { PaginationParams } from "@dto/paginated.dto"
 import { DeleteIcon, Edit3Icon } from "lucide-react"
-
-type SortBy = "fullName" | "phone" | "email" | "customerType" | "createdAt" | "updatedAt"
 
 const CUSTOMER_COLUMNS = [
   {
@@ -51,41 +50,30 @@ interface CustomerTableProps {
 export function CustomerTable({ initialData, initialTotal }: CustomerTableProps) {
   const { toast } = useToast()
 
-  const [data, setData] = React.useState<CustomerDocument[]>(initialData)
-  const [totalCount, setTotalCount] = React.useState(initialTotal)
-  const [page, setPage] = React.useState(1)
-  const [pageSize, setPageSize] = React.useState(10)
-  const [sortBy, setSortBy] = React.useState<SortBy>("fullName")
-  const [sortOrder, setSortOrder] = React.useState<"asc" | "desc">("asc")
-  const [search, setSearch] = React.useState("")
-
   const [openAdd, setOpenAdd] = React.useState(false)
   const [openEdit, setOpenEdit] = React.useState(false)
-  const [editingCustomer, setEditingCustomer] = React.useState<CustomerDocument | undefined>(undefined)
+  const [editingCustomer, setEditingCustomer] = React.useState<
+    CustomerDocument | undefined
+  >(undefined)
 
-  const fetchCustomers = React.useCallback(async (params: ListCustomersParams) => {
-    const result = await actions.getCustomers(params)
-    if (result.error) {
-      toast({
-        title: "Error",
-        description: result.error.message,
-        type: "error",
-      })
-      return
-    }
-    const paginated = result.data as Paginated<CustomerDocument>
-    setData(paginated.data)
-    setTotalCount(paginated.total)
-  }, [toast, setData, setTotalCount]);
+  // Forces the DataTable to re-run its loader after a mutation.
+  const [reloadKey, setReloadKey] = React.useState(0)
 
-  React.useEffect(() => {
-    fetchCustomers({ page, limit: pageSize, search, sortBy, sortOrder })
-  }, [fetchCustomers, page, pageSize, sortBy, sortOrder, search])
-
-  const handleSearchChange = (value: string) => {
-      setPage(1)
-      setSearch(value)
-  }
+  const loader = React.useCallback(
+    async (params: PaginationParams): Promise<Paginated<CustomerDocument>> => {
+      const result = await actions.getCustomers(params as ListCustomersParams)
+      if (result.error) {
+        toast({
+          title: "Error",
+          description: result.error.message,
+          type: "error",
+        })
+        return { data: [], total: 0, page: 1, limit: 10, totalPages: 0 }
+      }
+      return result.data as Paginated<CustomerDocument>
+    },
+    [toast],
+  )
 
   const handleDelete = async (id: string) => {
     if (!window.confirm("Are you sure you want to delete this customer?")) return
@@ -109,19 +97,18 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
       type: "success",
     })
 
-    // Refresh current page
-    fetchCustomers({ page, limit: pageSize, search, sortBy, sortOrder })
+    setReloadKey((prev) => prev + 1)
   }
 
   const handleAddSuccess = () => {
     setOpenAdd(false)
-    fetchCustomers({ page, limit: pageSize, search, sortBy, sortOrder })
+    setReloadKey((prev) => prev + 1)
   }
 
   const handleEditSuccess = () => {
     setOpenEdit(false)
     setEditingCustomer(undefined)
-    fetchCustomers({ page, limit: pageSize, search, sortBy, sortOrder })
+    setReloadKey((prev) => prev + 1)
   }
 
   const rowActions = [
@@ -162,22 +149,11 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
       />
 
       <DataTable
-        data={data}
         columns={CUSTOMER_COLUMNS as unknown as React.ComponentProps<typeof DataTable<CustomerDocument>>["columns"]}
-        totalCount={totalCount}
-        page={page}
-        pageSize={pageSize}
-        onPageChange={setPage}
-        onPageSizeChange={setPageSize}
-        onSortChange={((newSortBy: string, newSortOrder: "asc" | "desc") => {
-          setSortBy(newSortBy as SortBy)
-          setSortOrder(newSortOrder)
-          setPage(1)
-        }) as (sortBy: string, sortOrder: "asc" | "desc") => void}
-        onSearchChange={handleSearchChange}
-        sortBy={sortBy}
-        sortOrder={sortOrder}
-        search={search}
+        initialData={initialData}
+        initialTotal={initialTotal}
+        loader={loader}
+        reloadKey={reloadKey}
         rowActions={rowActions}
         addAction={{
           label: "Add Customer",

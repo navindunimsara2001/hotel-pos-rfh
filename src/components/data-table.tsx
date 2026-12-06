@@ -27,20 +27,14 @@ import {
   Search,
   Plus,
 } from "lucide-react"
+import type { Paginated, PaginationParams } from "@dto/paginated.dto"
 
 export interface DataTableProps<T> {
-  data: T[]
   columns: ColumnDef<T>[]
-  totalCount: number
-  page: number
-  pageSize: number
-  onPageChange: (page: number) => void
-  onPageSizeChange: (pageSize: number) => void
-  onSortChange: (sortBy: string, sortOrder: "asc" | "desc") => void
-  onSearchChange: (search: string) => void
-  sortBy: string
-  sortOrder: "asc" | "desc"
-  search: string
+  initialData: T[]
+  initialTotal: number
+  loader: (params: PaginationParams) => Promise<Paginated<T>>
+  reloadKey?: number
   isLoading?: boolean
   rowActions?: RowAction<T>[]
   addAction?: {
@@ -69,29 +63,43 @@ export interface RowAction<T> {
 const PAGE_SIZES = [10, 25, 50, 100]
 
 export function DataTable<T extends {_id: object}>({
-  data,
   columns,
-  totalCount,
-  page,
-  pageSize,
-  onPageChange,
-  onPageSizeChange,
-  onSortChange,
-  onSearchChange,
-  sortBy,
-  sortOrder,
-  search,
+  initialData,
+  initialTotal,
+  loader,
+  reloadKey = 0,
   rowActions,
   addAction,
 }: DataTableProps<T>) {
+  const [page, setPage] = React.useState(1)
+  const [pageSize, setPageSize] = React.useState(10)
+  const [sortBy, setSortBy] = React.useState<string>(
+    columns[0]?.key ?? "",
+  )
+  const [sortOrder, setSortOrder] = React.useState<"asc" | "desc">("asc")
+  const [search, setSearch] = React.useState("")
+
+  const [data, setData] = React.useState<T[]>(initialData)
+  const [totalCount, setTotalCount] = React.useState(initialTotal)
+
   const canGoBack = page > 1
   const totalPages = Math.ceil(totalCount / pageSize)
   const canGoForward = page < totalPages
 
   const searchCallback = useDebouncedCallback(
-    (query: string) => onSearchChange(query),
-    { wait: 250},
+    (query: string) => {
+      setSearch(query)
+      setPage(1)
+    },
+    { wait: 250 },
   )
+
+  React.useEffect(() => {
+    loader({ page, limit: pageSize, search, sortBy, sortOrder }).then((result) => {
+      setData(result.data)
+      setTotalCount(result.total)
+    })
+  }, [loader, reloadKey, page, pageSize, search, sortBy, sortOrder])
 
   return (
     <div className="space-y-4">
@@ -121,7 +129,10 @@ export function DataTable<T extends {_id: object}>({
             <Label htmlFor="page-size">Rows per page</Label>
             <Select
               value={pageSize.toString()}
-              onValueChange={(value) => onPageSizeChange(Number(value))}
+              onValueChange={(value) => {
+                setPageSize(Number(value))
+                setPage(1)
+              }}
             >
               <SelectTrigger className="w-20">
                 <SelectValue placeholder={pageSize.toString()} />
@@ -158,7 +169,9 @@ export function DataTable<T extends {_id: object}>({
                             sortBy === column.key && sortOrder === "asc"
                               ? "desc"
                               : "asc"
-                          onSortChange(column.key, newOrder)
+                          setSortBy(column.key)
+                          setSortOrder(newOrder)
+                          setPage(1)
                         }
                       : undefined
                   }
@@ -214,7 +227,7 @@ export function DataTable<T extends {_id: object}>({
                   colSpan={columns.length + (rowActions ? 1 : 0)}
                   className="h-24 text-center text-muted-foreground"
                 >
-                  No customers found
+                  No results found
                 </TableCell>
               </tr>
             )}
@@ -238,7 +251,7 @@ export function DataTable<T extends {_id: object}>({
             variant="outline"
             size="sm"
             disabled={!canGoBack}
-            onClick={() => onPageChange(page - 1)}
+            onClick={() => setPage((prev) => prev - 1)}
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -246,7 +259,7 @@ export function DataTable<T extends {_id: object}>({
             variant="outline"
             size="sm"
             disabled={!canGoForward}
-            onClick={() => onPageChange(page + 1)}
+            onClick={() => setPage((prev) => prev + 1)}
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
