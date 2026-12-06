@@ -1,6 +1,6 @@
 import * as React from "react"
 import { actions } from "astro:actions"
-import { useToast } from "@components/hooks/use-toast"
+import { toast } from "sonner"
 import { DataTable } from "@components/data-table"
 import { CustomerForm } from "./customer-form"
 import type { CustomerDocument } from "@models/customer.model"
@@ -48,8 +48,6 @@ interface CustomerTableProps {
 }
 
 export function CustomerTable({ initialData, initialTotal }: CustomerTableProps) {
-  const { toast } = useToast()
-
   const [openAdd, setOpenAdd] = React.useState(false)
   const [openEdit, setOpenEdit] = React.useState(false)
   const [editingCustomer, setEditingCustomer] = React.useState<
@@ -63,16 +61,12 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
     async (params: PaginationParams): Promise<Paginated<CustomerDocument>> => {
       const result = await actions.getCustomers(params as ListCustomersParams)
       if (result.error) {
-        toast({
-          title: "Error",
-          description: result.error.message,
-          type: "error",
-        })
+        toast.error(result.error.message)
         return { data: [], total: 0, page: 1, limit: 10, totalPages: 0 }
       }
       return result.data as Paginated<CustomerDocument>
     },
-    [toast],
+    [],
   )
 
   const handleDelete = async (id: string) => {
@@ -83,19 +77,11 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
 
     const result = await actions.deleteCustomer(formData)
     if (result.error) {
-      toast({
-        title: "Error",
-        description: result.error.message,
-        type: "error",
-      })
+      toast.error(result.error.message)
       return
     }
 
-    toast({
-      title: "Success",
-      description: "Customer deleted successfully",
-      type: "success",
-    })
+    toast.success("Customer deleted successfully")
 
     setReloadKey((prev) => prev + 1)
   }

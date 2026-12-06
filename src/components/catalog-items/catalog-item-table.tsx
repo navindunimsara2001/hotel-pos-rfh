@@ -1,6 +1,6 @@
 import * as React from "react"
 import { actions } from "astro:actions"
-import { useToast } from "@components/hooks/use-toast"
+import { toast } from "sonner"
 import { DataTable } from "@components/data-table"
 import { DishForm } from "./dish-form"
 import { TourForm } from "./tour-form"
@@ -70,8 +70,6 @@ export function CatalogItemTable({
   initialData,
   initialTotal,
 }: CatalogItemTableProps) {
-  const { toast } = useToast()
-
   const [openAddDish, setOpenAddDish] = React.useState(false)
   const [openAddTour, setOpenAddTour] = React.useState(false)
   const [openAddMassage, setOpenAddMassage] = React.useState(false)
@@ -89,16 +87,12 @@ export function CatalogItemTable({
         params as ListCatalogItemsParams,
       )
       if (result.error) {
-        toast({
-          title: "Error",
-          description: result.error.message,
-          type: "error",
-        })
+        toast.error(result.error.message)
         return { data: [], total: 0, page: 1, limit: 10, totalPages: 0 }
       }
       return result.data as Paginated<CatalogItemDocument>
     },
-    [toast],
+    [],
   )
 
   const handleDelete = async (id: string) => {
@@ -110,19 +104,11 @@ export function CatalogItemTable({
 
     const result = await actions.deleteCatalogItem({ id })
     if (result.error) {
-      toast({
-        title: "Error",
-        description: result.error.message,
-        type: "error",
-      })
+      toast.error(result.error.message)
       return
     }
 
-    toast({
-      title: "Success",
-      description: "Catalog item deleted successfully",
-      type: "success",
-    })
+    toast.success("Catalog item deleted successfully")
 
     setReloadKey((prev) => prev + 1)
   }
@@ -210,11 +196,7 @@ export function CatalogItemTable({
       )}
 
       <DataTable
-        columns={
-          CATALOG_ITEM_COLUMNS as unknown as React.ComponentProps<
-            typeof DataTable<CatalogItemDocument>
-          >["columns"]
-        }
+        columns={CATALOG_ITEM_COLUMNS}
         initialData={initialData}
         initialTotal={initialTotal}
         loader={loader}

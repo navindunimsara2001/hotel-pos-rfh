@@ -2,8 +2,7 @@ import * as React from "react"
 import { useForm, type Resolver } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { actions } from "astro:actions"
-import { useToast } from "@components/hooks/use-toast"
-import { Toaster } from "@components/ui/sonner"
+import { toast } from "sonner"
 import {
   Dialog,
   DialogContent,
@@ -46,7 +45,6 @@ const defaultMassageValues = (item?: MassageDocument): MassageFormValues => ({
 })
 
 export function MassageForm({ open, onClose, onSuccess, item }: MassageFormProps) {
-  const { toast } = useToast()
   const isEdit = !!item
   const form = useForm<MassageFormValues>({
     resolver: zodResolver(massageInputSchema) as Resolver<MassageFormValues>,
@@ -65,43 +63,23 @@ export function MassageForm({ open, onClose, onSuccess, item }: MassageFormProps
           ...values,
         })
         if (result.error) {
-          toast({
-            title: "Error",
-            description: result.error.message,
-            type: "error",
-          })
+          toast.error(result.error.message)
           return
         }
-        toast({
-          title: "Success",
-          description: "Massage updated successfully",
-          type: "success",
-        })
+        toast.success("Massage updated successfully")
       } else {
         const result = await actions.createCatalogItem(values)
         if (result.error) {
-          toast({
-            title: "Error",
-            description: result.error.message,
-            type: "error",
-          })
+          toast.error(result.error.message)
           return
         }
-        toast({
-          title: "Success",
-          description: "Massage created successfully",
-          type: "success",
-        })
+        toast.success("Massage created successfully")
       }
 
       onSuccess()
       onClose()
     } catch (_error) {
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred",
-        type: "error",
-      })
+      toast.error("An unexpected error occurred")
     }
   }
 
@@ -109,7 +87,6 @@ export function MassageForm({ open, onClose, onSuccess, item }: MassageFormProps
 
   return (
     <>
-      <Toaster />
       <Dialog open={open} onOpenChange={onClose}>
         <DialogContent>
           <DialogHeader>

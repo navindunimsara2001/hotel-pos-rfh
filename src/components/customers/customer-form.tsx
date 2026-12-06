@@ -2,8 +2,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { actions } from "astro:actions"
-import { useToast } from "@components/hooks/use-toast"
-import { Toaster } from "@components/ui/sonner"
+import { toast } from "sonner"
 import {
   Dialog,
   DialogContent,
@@ -50,7 +49,6 @@ export function CustomerForm({
   onSuccess,
   customer,
 }: CustomerFormProps) {
-  const { toast } = useToast()
   const isEdit = !!customer
 
   const form = useForm<CustomerFormValues>({
@@ -82,43 +80,23 @@ export function CustomerForm({
 
         const result = await actions.updateCustomer(formData)
         if (result.error) {
-          toast({
-            title: "Error",
-            description: result.error.message,
-            type: "error",
-          })
+          toast.error(result.error.message)
           return
         }
-        toast({
-          title: "Success",
-          description: "Customer updated successfully",
-          type: "success",
-        })
+        toast.success("Customer updated successfully")
       } else {
         const result = await actions.createCustomer(formData)
         if (result.error) {
-          toast({
-            title: "Error",
-            description: result.error.message,
-            type: "error",
-          })
+          toast.error(result.error.message)
           return
         }
-        toast({
-          title: "Success",
-          description: "Customer created successfully",
-          type: "success",
-        })
+        toast.success("Customer created successfully")
       }
 
       onSuccess()
       onClose()
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred",
-        type: "error",
-      })
+    } catch (_error) {
+      toast.error("An unexpected error occurred")
     }
   }
 
@@ -126,7 +104,6 @@ export function CustomerForm({
 
   return (
     <>
-      <Toaster />
       <Dialog open={open} onOpenChange={onClose}>
         <DialogContent>
           <DialogHeader>

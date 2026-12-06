@@ -2,8 +2,7 @@ import * as React from "react"
 import { useForm, type Resolver } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { actions } from "astro:actions"
-import { useToast } from "@components/hooks/use-toast"
-import { Toaster } from "@components/ui/sonner"
+import { toast } from "sonner"
 import {
   Dialog,
   DialogContent,
@@ -48,7 +47,6 @@ const defaultDishValues = (item?: DishDocument): DishFormValues => ({
 })
 
 export function DishForm({ open, onClose, onSuccess, item }: DishFormProps) {
-  const { toast } = useToast()
   const isEdit = !!item
   const form = useForm<DishFormValues>({
     resolver: zodResolver(dishInputSchema) as Resolver<DishFormValues>,
@@ -67,43 +65,23 @@ export function DishForm({ open, onClose, onSuccess, item }: DishFormProps) {
           ...values,
         })
         if (result.error) {
-          toast({
-            title: "Error",
-            description: result.error.message,
-            type: "error",
-          })
+          toast.error(result.error.message)
           return
         }
-        toast({
-          title: "Success",
-          description: "Dish updated successfully",
-          type: "success",
-        })
+        toast.success("Dish updated successfully")
       } else {
         const result = await actions.createCatalogItem(values)
         if (result.error) {
-          toast({
-            title: "Error",
-            description: result.error.message,
-            type: "error",
-          })
+          toast.error(result.error.message)
           return
         }
-        toast({
-          title: "Success",
-          description: "Dish created successfully",
-          type: "success",
-        })
+        toast.success("Dish created successfully")
       }
 
       onSuccess()
       onClose()
     } catch (_error) {
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred",
-        type: "error",
-      })
+      toast.error("An unexpected error occurred")
     }
   }
 
@@ -111,7 +89,6 @@ export function DishForm({ open, onClose, onSuccess, item }: DishFormProps) {
 
   return (
     <>
-      <Toaster />
       <Dialog open={open} onOpenChange={onClose}>
         <DialogContent>
           <DialogHeader>
