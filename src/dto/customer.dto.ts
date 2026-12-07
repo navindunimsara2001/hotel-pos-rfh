@@ -1,5 +1,5 @@
 import { paginationParamsSchema } from "@dto/paginated.dto";
-import { CustomerType } from "@types";
+import { CustomerSortBy, CustomerType } from "@types";
 import { z } from "zod";
 
 export const CustomerDto = z.object({
@@ -9,16 +9,13 @@ export const CustomerDto = z.object({
 	nicPassport: z.string().trim(),
 	nationality: z.string().trim(),
 	address: z.string().trim(),
-	customerType: z.enum([CustomerType.WALK_IN, CustomerType.RESIDENT]),
+	customerType: z.enum(CustomerType),
 });
 
 export type CustomerRequest = z.infer<typeof CustomerDto>;
 
 export const listCustomersParamsDto = paginationParamsSchema.extend({
-	sortBy: z
-		.enum(["fullName", "phone", "email", "customerType", "createdAt", "updatedAt"])
-		.optional()
-		.default("fullName"),
+	sortBy: z.enum(CustomerSortBy).optional().default(CustomerSortBy.FULL_NAME),
 });
 
 export type ListCustomersParams = z.infer<typeof listCustomersParamsDto>;

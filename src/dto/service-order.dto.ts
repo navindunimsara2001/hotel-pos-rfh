@@ -1,5 +1,5 @@
 import { paginationParamsSchema } from "@dto/paginated.dto";
-import { BillingMode, Category, OrderStatus } from "@types";
+import { BillingMode, Category, OrderStatus, ServiceOrderSortBy } from "@types";
 import { z } from "zod";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id");
@@ -14,10 +14,10 @@ export type ServiceOrderItemInput = z.infer<typeof serviceOrderItemInputSchema>;
 
 export const createServiceOrderDto = z
 	.object({
-		category: z.nativeEnum(Category),
+		category: z.enum(Category),
 		customerId: objectId.optional(),
 		stayId: objectId.optional(),
-		billingMode: z.nativeEnum(BillingMode),
+		billingMode: z.enum(BillingMode),
 		scheduledStart: z.coerce.date().optional(),
 		scheduledEnd: z.coerce.date().optional(),
 		guestsCount: z.coerce.number().int().min(1).optional(),
@@ -31,7 +31,7 @@ export const createServiceOrderDto = z
 export type CreateServiceOrderRequest = z.infer<typeof createServiceOrderDto>;
 
 export const updateServiceOrderDto = z.object({
-	status: z.nativeEnum(OrderStatus).optional(),
+	status: z.enum(OrderStatus).optional(),
 	scheduledStart: z.coerce.date().optional(),
 	scheduledEnd: z.coerce.date().optional(),
 	guestsCount: z.coerce.number().int().min(1).optional(),
@@ -49,14 +49,13 @@ export const cancelOrderItemDto = z.object({
 export type CancelOrderItemRequest = z.infer<typeof cancelOrderItemDto>;
 
 export const listServiceOrdersParamsDto = paginationParamsSchema.extend({
-	category: z.nativeEnum(Category).optional(),
-	status: z.nativeEnum(OrderStatus).optional(),
-	billingMode: z.nativeEnum(BillingMode).optional(),
-	customerId: objectId.optional(),
-	stayId: objectId.optional(),
-	sortBy: z
-		.enum(["orderNo", "category", "status", "billingMode", "createdAt", "updatedAt"])
-		.optional()
-		.default("createdAt"),
+	where: z.object({
+		category: z.enum(Category).optional(),
+		status: z.enum(OrderStatus).optional(),
+		billingMode: z.enum(BillingMode).optional(),
+		customerId: objectId.optional(),
+		stayId: objectId.optional(),
+	}).optional().default({}),
+	sortBy: z.enum(ServiceOrderSortBy).optional().default(ServiceOrderSortBy.CREATED_AT),
 });
 export type ListServiceOrdersParams = z.infer<typeof listServiceOrdersParamsDto>;

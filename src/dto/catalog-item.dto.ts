@@ -1,5 +1,5 @@
 import { paginationParamsSchema } from "@dto/paginated.dto";
-import { Category, DishType } from "@types";
+import { CatalogItemSortBy, Category, DishType } from "@types";
 import { z } from "zod";
 
 export const baseCatalogItemInputSchema = z.object({
@@ -15,7 +15,7 @@ export const baseCatalogItemSchema = baseCatalogItemInputSchema.extend({
 
 export const dishInputSchema = baseCatalogItemInputSchema.extend({
 	category: z.literal(Category.DINING),
-	dishType: z.nativeEnum(DishType),
+	dishType: z.enum(DishType),
 	isVegetarian: z.boolean().default(false),
 	spiceLevel: z.coerce.number().min(0).max(5).optional().default(0),
 	prepTimeMinutes: z.coerce.number().min(0).optional().default(0),
@@ -43,7 +43,7 @@ export const CatalogItemCreateDto = z.discriminatedUnion("category", [
 
 export const dishSchema = baseCatalogItemSchema.extend({
 	category: z.literal(Category.DINING),
-	dishType: z.nativeEnum(DishType),
+	dishType: z.enum(DishType),
 	isVegetarian: z.boolean().default(false),
 	spiceLevel: z.coerce.number().min(0).max(5).optional().default(0),
 	prepTimeMinutes: z.coerce.number().min(0).optional().default(0),
@@ -75,8 +75,10 @@ export type TourCreateRequest = z.infer<typeof tourInputSchema>;
 export type MassageCreateRequest = z.infer<typeof massageInputSchema>;
 
 export const listCatalogItemsParamsDto = paginationParamsSchema.extend({
-	category: z.nativeEnum(Category).optional(),
-	sortBy: z.enum(["code", "name", "category", "price", "active", "createdAt", "updatedAt"]).optional().default("code"),
+	where: z.object({
+		category: z.enum(Category).optional(),
+	}).optional().default({}),
+	sortBy: z.enum(CatalogItemSortBy).optional().default(CatalogItemSortBy.CODE),
 });
 
 export type ListCatalogItemsParams = z.infer<typeof listCatalogItemsParamsDto>;

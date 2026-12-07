@@ -34,15 +34,15 @@ const createServiceOrderSchema = z
 	.object({
 		customerId: z.string().optional(),
 		stayId: z.string().optional(),
-		billingMode: z.enum(["PAY_NOW", "CHARGE_TO_ROOM"]),
-		category: z.enum(["DINING", "TOUR", "MASSAGE"]),
+		billingMode: z.enum(BillingMode),
+		category: z.enum(Category),
 		scheduledStart: z.coerce.date().optional(),
 		scheduledEnd: z.coerce.date().optional(),
 		guestsCount: z.coerce.number().int().min(1).optional(),
 		notes: z.string().max(500).optional(),
 		items: z.array(itemSchema).min(1, "An order needs at least one item"),
 	})
-	.refine((data) => data.billingMode !== "CHARGE_TO_ROOM" || !!data.stayId, {
+	.refine((data) => data.billingMode !== BillingMode.CHARGE_TO_ROOM || !!data.stayId, {
 		message: "Stay is required when charging to a room",
 		path: ["stayId"],
 	});
@@ -65,8 +65,8 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 		defaultValues: {
 			customerId: "",
 			stayId: "",
-			billingMode: "PAY_NOW",
-			category: "DINING",
+			billingMode: BillingMode.PAY_NOW,
+			category: Category.DINING,
 			items: [{ itemId: "", quantity: 1, discountAmount: 0, notes: "" }],
 		},
 	});
@@ -86,7 +86,7 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 		const result = await actions.getStays({
 			page: 1,
 			limit: 100,
-			status: StayStatus.CHECKED_IN,
+			where: { status: StayStatus.CHECKED_IN },
 		});
 		if (result.error) return;
 		const data = result.data as Paginated<StayDocument>;
@@ -104,7 +104,7 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 			page: 1,
 			limit: 100,
 			search: "",
-			category: form.getValues("category") as Category,
+			where: { category: form.getValues("category") as Category },
 		});
 		if (result.error) return;
 		const data = result.data as Paginated<CatalogItemDocument>;
@@ -119,8 +119,8 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 			form.reset({
 				customerId: "",
 				stayId: "",
-				billingMode: "PAY_NOW",
-				category: "DINING",
+				billingMode: BillingMode.PAY_NOW,
+				category: Category.DINING,
 				items: [{ itemId: "", quantity: 1, discountAmount: 0, notes: "" }],
 			});
 			loadCustomers();
@@ -134,15 +134,15 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 
 	const handleBillingModeChange = (value: string | null) => {
 		if (value === null) return;
-		form.setValue("billingMode", value as "PAY_NOW" | "CHARGE_TO_ROOM");
-		if (value !== "CHARGE_TO_ROOM") {
+		form.setValue("billingMode", value as BillingMode);
+		if (value !== BillingMode.CHARGE_TO_ROOM) {
 			form.setValue("stayId", "");
 		}
 	};
 
 	const handleCategoryChange = (value: string | null) => {
 		if (value === null) return;
-		form.setValue("category", value as "DINING" | "TOUR" | "MASSAGE");
+		form.setValue("category", value as Category);
 		loadCatalogItems();
 	};
 

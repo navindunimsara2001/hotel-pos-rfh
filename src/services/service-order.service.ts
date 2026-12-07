@@ -10,7 +10,7 @@ import { toJSON } from "@lib/util";
 import { nextNumber } from "@models/counter.model";
 import Customer from "@models/customer.model";
 import { ServiceOrder, type ServiceOrderDocument } from "@models/service_order.model";
-import Stay from "@models/stay.model";
+import { Stay } from "@models/stay.model";
 import { OrderItemStatus, OrderStatus } from "@types";
 import type { QueryFilter } from "mongoose";
 
@@ -41,11 +41,7 @@ export const getServiceOrders = async (
 ): Promise<Paginated<ServiceOrderDocument>> => {
 	const params = listServiceOrdersParamsDto.parse(rawParams);
 
-	const filter: QueryFilter<ServiceOrderDocument> = {};
-	if (params.category) filter.category = params.category;
-	if (params.status) filter.status = params.status;
-	if (params.customerId) filter.customerId = params.customerId;
-	if (params.stayId) filter.stayId = params.stayId;
+	const filter: QueryFilter<ServiceOrderDocument> = params.where;
 
 	const search = params.search?.trim();
 	if (search) {
@@ -53,15 +49,8 @@ export const getServiceOrders = async (
 		filter.$or = [{ orderNo: regex }, { notes: regex }];
 	}
 
-	const sortOrder = params.sortOrder === "desc" ? -1 : 1;
-	const sort: Record<string, 1 | -1> = { [params.sortBy]: sortOrder };
-
-	const paginated = await paginate(ServiceOrder, params, filter, sort);
-
-	return {
-		...paginated,
-		data: toJSON(paginated.data),
-	};
+	const sort = { [params.sortBy]: params.sortOrder };
+	return await paginate(ServiceOrder, params, filter, sort);
 };
 
 export const getServiceOrderById = async (id: string): Promise<ServiceOrderDocument | null> => {

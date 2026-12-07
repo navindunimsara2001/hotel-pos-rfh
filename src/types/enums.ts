@@ -74,4 +74,53 @@ export enum DishType {
 	SNACK = "SNACK",
 }
 
+export enum BillSortBy {
+	BILL_NO = "billNo",
+	BILL_TYPE = "billType",
+	STATUS = "status",
+	GRAND_TOTAL = "grandTotal",
+	ISSUED_AT = "issuedAt",
+	UPDATED_AT = "updatedAt",
+}
+
+export enum CatalogItemSortBy {
+	CODE = "code",
+	NAME = "name",
+	CATEGORY = "category",
+	PRICE = "price",
+	ACTIVE = "active",
+	CREATED_AT = "createdAt",
+	UPDATED_AT = "updatedAt",
+}
+
+export enum CustomerSortBy {
+	FULL_NAME = "fullName",
+	PHONE = "phone",
+	EMAIL = "email",
+	CUSTOMER_TYPE = "customerType",
+	CREATED_AT = "createdAt",
+	UPDATED_AT = "updatedAt",
+}
+
+export enum ServiceOrderSortBy {
+	ORDER_NO = "orderNo",
+	CATEGORY = "category",
+	STATUS = "status",
+	BILLING_MODE = "billingMode",
+	CREATED_AT = "createdAt",
+	UPDATED_AT = "updatedAt",
+}
+
+export enum StaySortBy {
+	CHECK_IN_AT = "checkInAt",
+	ROOM_NUMBER = "roomNumber",
+	ROOM_CHARGE_TOTAL = "roomChargeTotal",
+	CREATED_AT = "createdAt",
+}
+
+export enum SortOrder {
+	Asc = "asc",
+	Desc = "desc",
+}
+
 export const enumValues = <T extends Record<string, string>>(e: T): string[] => Object.values(e);

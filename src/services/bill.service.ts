@@ -19,27 +19,15 @@ type BillConstructorArgs = ConstructorParameters<typeof Bill>[0];
 export const getBills = async (rawParams: Partial<ListBillsParams> = {}): Promise<Paginated<BillDocument>> => {
 	const params = listBillsParamsDto.parse(rawParams);
 
-	const filter: QueryFilter<BillDocument> = {};
-	if (params.billType) filter.billType = params.billType;
-	if (params.status) filter.status = params.status;
-	if (params.customerId) filter.customerId = params.customerId;
-	if (params.stayId) filter.stayId = params.stayId;
-
+	const filter: QueryFilter<BillDocument> = params.where;
 	const search = params.search?.trim();
 	if (search) {
 		const regex = { $regex: new RegExp(search, "i") };
 		filter.$or = [{ billNo: regex }, { customerName: regex }, { notes: regex }];
 	}
 
-	const sortOrder = params.sortOrder === "desc" ? -1 : 1;
-	const sort: Record<string, 1 | -1> = { [params.sortBy]: sortOrder };
-
-	const paginated = await paginate(Bill, params, filter, sort);
-
-	return {
-		...paginated,
-		data: toJSON(paginated.data),
-	};
+	const sort = { [params.sortBy]: params.sortOrder };
+	return await paginate(Bill, params, filter, sort);
 };
 
 export const getBillById = async (id: string): Promise<BillDocument | null> => {

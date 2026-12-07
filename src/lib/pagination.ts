@@ -1,11 +1,13 @@
 import type { Paginated, PaginationParams } from "@dto/paginated.dto";
-import type { Model, QueryFilter } from "mongoose";
+import type { SortOrder } from "@types";
+import type { Document, Model, QueryFilter } from "mongoose";
+import { toJSON } from "./util";
 
-export async function paginate<T>(
+export async function paginate<T, D extends Document<T>>(
 	model: Model<T>,
 	params: PaginationParams,
 	filter: QueryFilter<T>,
-	sort: Record<string, 1 | -1>,
+	sort: Record<string, SortOrder>,
 ): Promise<Paginated<T>> {
 	const page = params.page ?? 1;
 	const limit = params.limit ?? 10;
@@ -17,7 +19,7 @@ export async function paginate<T>(
 	]);
 
 	return {
-		data: rawItems,
+		data: toJSON<T>(rawItems as D[]),
 		total,
 		page,
 		limit,

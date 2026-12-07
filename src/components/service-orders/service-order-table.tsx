@@ -2,7 +2,7 @@ import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import type { ListServiceOrdersParams } from "@dto/service-order.dto";
 import type { ServiceOrderDocument } from "@types";
-import { OrderStatus } from "@types";
+import { OrderStatus, ServiceOrderSortBy } from "@types";
 import { CheckCircle2, Trash2 } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
@@ -17,13 +17,13 @@ const STATUS_VARIANTS: Record<string, string> = {
 
 const SERVICE_ORDER_COLUMNS = [
 	{
-		key: "orderNo",
+		key: ServiceOrderSortBy.ORDER_NO,
 		header: "Order No.",
 		sortable: true,
 		cell: (row: ServiceOrderDocument) => row.orderNo,
 	},
 	{
-		key: "category",
+		key: ServiceOrderSortBy.CATEGORY,
 		header: "Category",
 		sortable: true,
 		cell: (row: ServiceOrderDocument) => <span className="text-xs capitalize">{row.category}</span>,
@@ -35,13 +35,13 @@ const SERVICE_ORDER_COLUMNS = [
 		cell: (row: ServiceOrderDocument) => row.customerId?.toString() || "-",
 	},
 	{
-		key: "billingMode",
+		key: ServiceOrderSortBy.BILLING_MODE,
 		header: "Billing",
 		sortable: true,
 		cell: (row: ServiceOrderDocument) => <span className="text-xs capitalize">{row.billingMode}</span>,
 	},
 	{
-		key: "status",
+		key: ServiceOrderSortBy.STATUS,
 		header: "Status",
 		sortable: true,
 		cell: (row: ServiceOrderDocument) => {

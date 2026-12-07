@@ -3,7 +3,7 @@ import type { ListCatalogItemsParams } from "@actions/catalog-items";
 import { DataTable } from "@components/custom/data-table";
 import { Button } from "@components/ui/button";
 import type { CatalogItemDocument, DishDocument, MassageDocument, TourDocument } from "@types";
-import { Category } from "@types";
+import { CatalogItemSortBy, Category } from "@types";
 import { DeleteIcon, Edit3Icon } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
@@ -17,37 +17,37 @@ type CatalogItemRow = CatalogItemDocument & { category: Category };
 
 const CATALOG_ITEM_COLUMNS = [
 	{
-		key: "code" as const,
+		key: CatalogItemSortBy.CODE,
 		header: "Code",
 		sortable: true,
 		cell: (row: CatalogItemDocument) => row.code,
 	},
 	{
-		key: "name" as const,
+		key: CatalogItemSortBy.NAME,
 		header: "Name",
 		sortable: true,
 		cell: (row: CatalogItemDocument) => row.name,
 	},
 	{
-		key: "category" as const,
+		key: CatalogItemSortBy.CATEGORY,
 		header: "Category",
 		sortable: true,
 		cell: (row: CatalogItemDocument) => (row as CatalogItemRow).category,
 	},
 	{
-		key: "price" as const,
+		key: CatalogItemSortBy.PRICE,
 		header: "Price",
 		sortable: true,
 		cell: (row: CatalogItemDocument) => `LKR ${Number(row.price ?? 0).toFixed(2)}`,
 	},
 	{
-		key: "active" as const,
+		key: CatalogItemSortBy.ACTIVE,
 		header: "Active",
 		sortable: true,
 		cell: (row: CatalogItemDocument) => (row.active ? "Yes" : "No"),
 	},
 	{
-		key: "createdAt" as const,
+		key: CatalogItemSortBy.CREATED_AT,
 		header: "Created",
 		sortable: true,
 		cell: (row: CatalogItemDocument) => new Date(row.createdAt).toLocaleDateString(),

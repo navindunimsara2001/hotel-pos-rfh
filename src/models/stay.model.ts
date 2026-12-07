@@ -1,5 +1,13 @@
 import { enumValues, PaymentMethod, StayStatus } from "@types";
-import { type Document, type HydratedDocument, type Model, model, Schema, type Types } from "mongoose";
+import {
+	type Document,
+	type HydratedDocument,
+	type InferSchemaType,
+	type Model,
+	model,
+	Schema,
+	type Types,
+} from "mongoose";
 
 // toPrecision(15) strips float noise first (2500.555 * 100 = 250055.49999999997) so half-cents round up.
 const round2 = (n: number): number => Math.round(Number((n * 100).toPrecision(15))) / 100;
@@ -45,11 +53,10 @@ export interface IStay extends Document {
 }
 
 export interface StayMethods {
-	changeRoomCharge(newAmount: number, reason?: string): Promise<StayDocument>;
+	changeRoomCharge(newAmount: number, reason?: string): Promise<StayDoc>;
 }
 
-export type StayDocument = HydratedDocument<IStay, StayMethods>;
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+type StayDoc = HydratedDocument<IStay, StayMethods>;
 type StayModel = Model<IStay, Record<string, never>, StayMethods>;
 
 const advancePaymentSchema = new Schema<IAdvancePayment>({
@@ -112,10 +119,10 @@ staySchema.pre("validate", function () {
 
 // Changes the room charge AND logs it in the same save (one document = atomic).
 staySchema.methods.changeRoomCharge = async function (
-	this: StayDocument,
+	this: StayDoc,
 	newAmount: number,
 	reason?: string,
-): Promise<StayDocument> {
+): Promise<StayDoc> {
 	if (this.status !== StayStatus.CHECKED_IN) {
 		throw new Error("Room charge can only be changed while the guest is checked in");
 	}
@@ -145,4 +152,5 @@ staySchema.index({ status: 1, checkInAt: -1 });
 staySchema.index({ customerId: 1 });
 staySchema.index({ externalReservationRef: 1 }, { sparse: true });
 
-export default model<IStay, StayModel>("Stay", staySchema);
+export const Stay = model<IStay, StayModel>("Stay", staySchema);
+export type StayDocument = InferSchemaType<typeof staySchema>;

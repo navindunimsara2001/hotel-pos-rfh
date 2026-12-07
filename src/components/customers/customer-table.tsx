@@ -2,6 +2,7 @@ import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import type { ListCustomersParams } from "@dto/customer.dto";
 import type { CustomerDocument } from "@types";
+import { CustomerSortBy } from "@types";
 import { DeleteIcon, Edit3Icon } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
@@ -9,31 +10,31 @@ import { CustomerForm } from "./customer-form";
 
 const CUSTOMER_COLUMNS = [
 	{
-		key: "fullName" as const,
+		key: CustomerSortBy.FULL_NAME,
 		header: "Full Name",
 		sortable: true,
 		cell: (row: CustomerDocument) => row.fullName,
 	},
 	{
-		key: "phone" as const,
+		key: CustomerSortBy.PHONE,
 		header: "Phone",
 		sortable: true,
 		cell: (row: CustomerDocument) => row.phone ?? "-",
 	},
 	{
-		key: "email" as const,
+		key: CustomerSortBy.EMAIL,
 		header: "Email",
 		sortable: true,
 		cell: (row: CustomerDocument) => row.email ?? "-",
 	},
 	{
-		key: "customerType" as const,
+		key: CustomerSortBy.CUSTOMER_TYPE,
 		header: "Type",
 		sortable: true,
 		cell: (row: CustomerDocument) => row.customerType,
 	},
 	{
-		key: "createdAt" as const,
+		key: CustomerSortBy.CREATED_AT,
 		header: "Created",
 		sortable: true,
 		cell: (row: CustomerDocument) => new Date(row.createdAt).toLocaleDateString(),

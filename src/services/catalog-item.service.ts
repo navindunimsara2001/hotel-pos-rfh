@@ -26,24 +26,14 @@ export const getCatalogItems = async (
 	const params = listCatalogItemsParamsDto.parse(rawParams);
 
 	const search = params.search?.trim();
-	const filter: QueryFilter<CatalogItemDocument> = {};
+	const filter: QueryFilter<CatalogItemDocument> = params.where;
 	if (search) {
 		const regex = { $regex: new RegExp(search, "i") };
 		filter.$or = [{ code: regex }, { name: regex }, { description: regex }];
 	}
-	if (params.category) {
-		filter.category = params.category;
-	}
 
-	const sortOrder = params.sortOrder === "desc" ? -1 : 1;
-	const sort: Record<string, 1 | -1> = { [params.sortBy]: sortOrder };
-
-	const paginated = await paginate(CatalogItem, params, filter, sort);
-
-	return {
-		...paginated,
-		data: toJSON(paginated.data),
-	};
+	const sort = { [params.sortBy]: params.sortOrder };
+	return await paginate(CatalogItem, params, filter, sort);
 };
 
 export const getCatalogItemById = async (id: string): Promise<CatalogItemDocument | null> => {

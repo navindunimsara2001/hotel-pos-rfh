@@ -1,5 +1,6 @@
-import { PaymentMethod, StayStatus } from "@types";
+import { PaymentMethod, StaySortBy, StayStatus } from "@types";
 import { z } from "zod";
+import { paginationParamsSchema } from "./paginated.dto";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id");
 
@@ -41,7 +42,7 @@ export type ChangeRoomChargeRequest = z.infer<typeof changeRoomChargeRequestDto>
 
 // POST /stays/:id/advance-payments
 export const advancePaymentRequestDto = z.object({
-	method: z.nativeEnum(PaymentMethod),
+	method: z.enum(PaymentMethod),
 	amount: z.coerce.number().positive(),
 	referenceNo: z.string().trim().max(60).optional(),
 	paidAt: z.coerce.date().optional(),
@@ -49,16 +50,15 @@ export const advancePaymentRequestDto = z.object({
 export type AdvancePaymentRequest = z.infer<typeof advancePaymentRequestDto>;
 
 // GET /stays
-export const listStaysParamsDto = z.object({
-	page: z.coerce.number().int().min(1).default(1),
-	limit: z.coerce.number().int().min(1).max(100).default(20),
-	search: z.string().default(""), // guest name, room number or reservation ref
-	status: z.nativeEnum(StayStatus).optional(),
-	roomNumber: z.string().trim().optional(), // exact match
-	customerId: objectId.optional(),
-	checkInFrom: z.coerce.date().optional(),
-	checkInTo: z.coerce.date().optional(),
-	sortBy: z.enum(["checkInAt", "roomNumber", "roomChargeTotal", "createdAt"]).default("checkInAt"),
-	sortOrder: z.enum(["asc", "desc"]).default("desc"),
+export const listStaysParamsDto = paginationParamsSchema.extend({
+	where: z.object({
+		status: z.enum(StayStatus).optional(),
+		roomNumber: z.string().trim().optional(), // exact match
+		customerId: objectId.optional(),
+		checkInFrom: z.coerce.date().optional(),
+		checkInTo: z.coerce.date().optional(),
+	}).optional().default({}),
+	sortBy: z.enum(StaySortBy).default(StaySortBy.CHECK_IN_AT),
 });
+
 export type ListStaysParams = z.infer<typeof listStaysParamsDto>;

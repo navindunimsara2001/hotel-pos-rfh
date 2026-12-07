@@ -2,7 +2,7 @@ import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import type { ListStaysParams } from "@dto/stay.dto";
 import type { StayDocument } from "@types";
-import { StayStatus } from "@types";
+import { StaySortBy, StayStatus } from "@types";
 import { DollarSign } from "lucide-react";
 
 const STAY_COLUMNS = [
@@ -13,7 +13,7 @@ const STAY_COLUMNS = [
 		cell: (row: StayDocument) => row.guestName,
 	},
 	{
-		key: "roomNumber",
+		key: StaySortBy.ROOM_NUMBER,
 		header: "Room",
 		sortable: true,
 		cell: (row: StayDocument) => row.roomNumber,
@@ -37,7 +37,7 @@ const STAY_COLUMNS = [
 		},
 	},
 	{
-		key: "checkInAt",
+		key: StaySortBy.CHECK_IN_AT,
 		header: "Check In",
 		sortable: true,
 		cell: (row: StayDocument) => new Date(row.checkInAt).toLocaleString(),
@@ -50,7 +50,7 @@ const STAY_COLUMNS = [
 			row.expectedCheckOutDate ? new Date(row.expectedCheckOutDate).toLocaleDateString() : "-",
 	},
 	{
-		key: "roomChargeTotal",
+		key: StaySortBy.ROOM_CHARGE_TOTAL,
 		header: "Room Charge",
 		sortable: true,
 		cell: (row: StayDocument) => row.roomChargeTotal.toFixed(2),

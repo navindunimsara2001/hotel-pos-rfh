@@ -17,15 +17,8 @@ export const getCustomers = async (
 		filter.$or = [{ fullName: regex }, { phone: regex }, { email: regex }];
 	}
 
-	const sortOrder = params.sortOrder === "desc" ? -1 : 1;
-	const sort: Record<string, 1 | -1> = { [params.sortBy]: sortOrder };
-
-	const paginated = await paginate(Customer, params, filter, sort);
-
-	return {
-		...paginated,
-		data: toJSON(paginated.data),
-	};
+	const sort = { [params.sortBy]: params.sortOrder };
+	return await paginate(Customer, params, filter, sort);
 };
 
 export const getCustomerById = async (id: string): Promise<CustomerDocument | null> => {

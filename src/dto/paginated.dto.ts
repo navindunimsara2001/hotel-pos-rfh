@@ -1,3 +1,4 @@
+import { SortOrder } from "@types";
 import { z } from "zod";
 
 export interface Paginated<T> {
@@ -13,7 +14,7 @@ export const paginationParamsSchema = z.object({
 	limit: z.coerce.number().int().positive().max(100).default(10),
 	search: z.string().trim().default(""),
 	sortBy: z.string().optional(),
-	sortOrder: z.enum(["asc", "desc"]).optional().default("asc"),
+	sortOrder: z.enum(SortOrder).optional().default(SortOrder.Asc),
 });
 
 export type PaginationParams = z.infer<typeof paginationParamsSchema>;

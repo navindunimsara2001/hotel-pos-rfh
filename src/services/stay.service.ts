@@ -10,7 +10,7 @@ import {
 import { paginate } from "@lib/pagination";
 import { toJSON } from "@lib/util";
 import Customer from "@models/customer.model";
-import Stay, { type IRoomChargeChange, type StayDocument } from "@models/stay.model";
+import { type IRoomChargeChange, Stay, type StayDocument } from "@models/stay.model";
 import { StayStatus } from "@types";
 import type { QueryFilter } from "mongoose";
 
@@ -36,14 +36,11 @@ const rethrowSaveError = (err: unknown, roomNumber?: string): never => {
 export const getStays = async (rawParams: Partial<ListStaysParams> = {}): Promise<Paginated<StayDocument>> => {
 	const params = listStaysParamsDto.parse(rawParams);
 
-	const filter: QueryFilter<StayDocument> = {};
-	if (params.status) filter.status = params.status;
-	if (params.roomNumber) filter.roomNumber = params.roomNumber;
-	if (params.customerId) filter.customerId = params.customerId;
-	if (params.checkInFrom || params.checkInTo) {
+	const filter: QueryFilter<StayDocument> = { ...params.where, checkInFrom: undefined, checkInTo: undefined };
+	if (params.where?.checkInFrom || params.where?.checkInTo) {
 		filter.checkInAt = {
-			...(params.checkInFrom && { $gte: params.checkInFrom }),
-			...(params.checkInTo && { $lte: params.checkInTo }),
+			...(params.where?.checkInFrom && { $gte: params.where.checkInFrom }),
+			...(params.where?.checkInTo && { $lte: params.where.checkInTo }),
 		};
 	}
 
@@ -53,15 +50,8 @@ export const getStays = async (rawParams: Partial<ListStaysParams> = {}): Promis
 		filter.$or = [{ guestName: regex }, { roomNumber: regex }, { externalReservationRef: regex }];
 	}
 
-	const sortOrder = params.sortOrder === "desc" ? -1 : 1;
-	const sort: Record<string, 1 | -1> = { [params.sortBy]: sortOrder };
-
-	const paginated = await paginate(Stay, params, filter, sort);
-
-	return {
-		...paginated,
-		data: toJSON(paginated.data),
-	};
+	const sort = { [params.sortBy]: params.sortOrder };
+	return await paginate(Stay, params, filter, sort);
 };
 
 export const getStayById = async (id: string): Promise<StayDocument | null> => {

@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@components/ui/table";
 import type { Paginated, PaginationParams } from "@dto/paginated.dto";
 import { useDebouncedCallback } from "@tanstack/react-pacer";
+import { SortOrder } from "@types";
 import { cn } from "cn";
 import { ArrowUpDown, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import * as React from "react";
@@ -56,7 +57,7 @@ export function DataTable<L extends PaginationParams, T extends { _id: object }>
 	const [page, setPage] = React.useState(1);
 	const [pageSize, setPageSize] = React.useState(10);
 	const [sortBy, setSortBy] = React.useState<string>(columns[0]?.key ?? "");
-	const [sortOrder, setSortOrder] = React.useState<"asc" | "desc">("asc");
+	const [sortOrder, setSortOrder] = React.useState<SortOrder>(SortOrder.Asc);
 	const [search, setSearch] = React.useState("");
 
 	const [data, setData] = React.useState<T[]>(initialData);
@@ -150,7 +151,8 @@ export function DataTable<L extends PaginationParams, T extends { _id: object }>
 									onClick={
 										column.sortable
 											? () => {
-													const newOrder = sortBy === column.key && sortOrder === "asc" ? "desc" : "asc";
+													const newOrder =
+														sortBy === column.key && sortOrder === SortOrder.Asc ? SortOrder.Desc : SortOrder.Asc;
 													setSortBy(column.key);
 													setSortOrder(newOrder);
 													setPage(1);
@@ -164,7 +166,7 @@ export function DataTable<L extends PaginationParams, T extends { _id: object }>
 											<ArrowUpDown
 												className={cn(
 													"h-4 w-4 opacity-50",
-													sortBy === column.key ? (sortOrder === "asc" ? "rotate-180" : "") : "opacity-20",
+													sortBy === column.key ? (sortOrder === SortOrder.Asc ? "rotate-180" : "") : "opacity-20",
 												)}
 											/>
 										)}
