@@ -1,4 +1,3 @@
-
 import { defineAction } from "astro:actions";
 
 import {
@@ -17,14 +16,10 @@ import {
     changeRoomChargeRequestDto,
     advancePaymentRequestDto,
     listStaysParamsDto,
-    type ListStaysParams,
+    updateStayRequestDto,
 } from "@dto/stay.dto";
+import { z } from "astro/zod";
 
-import type { Paginated } from "@dto/paginated.dto";
-import type {
-    StayDocument,
-    IRoomChargeChange,
-} from "@models/stay.model";
 
 const server = {
     getStays: defineAction({
@@ -53,16 +48,7 @@ const server = {
 
     updateStay: defineAction({
         accept: "json",
-        input: stayRequestDto
-            .pick({
-                roomNumber: true,
-                expectedCheckOutDate: true,
-                externalReservationRef: true,
-                notes: true,
-            })
-            .extend({
-                id: stayIdParamDto.shape.id,
-            }),
+        input: updateStayRequestDto.extend({ id: z.string() }),
         handler: async (input) => {
             const { id, ...data } = input;
             return await updateStay(id, data);
@@ -71,9 +57,7 @@ const server = {
 
     changeRoomCharge: defineAction({
         accept: "json",
-        input: changeRoomChargeRequestDto.extend({
-            id: stayIdParamDto.shape.id,
-        }),
+        input: changeRoomChargeRequestDto.extend({ id: z.string() }),
         handler: async (input) => {
             const { id, ...data } = input;
             return await changeRoomCharge(id, data);
@@ -90,9 +74,7 @@ const server = {
 
     addAdvancePayment: defineAction({
         accept: "json",
-        input: advancePaymentRequestDto.extend({
-            id: stayIdParamDto.shape.id,
-        }),
+        input: advancePaymentRequestDto.extend({ id: z.string() }),
         handler: async (input) => {
             const { id, ...data } = input;
             return await addAdvancePayment(id, data);
@@ -101,10 +83,3 @@ const server = {
 };
 
 export default server;
-
-export type {
-    Paginated,
-    StayDocument,
-    IRoomChargeChange,
-    ListStaysParams,
-};
