@@ -4,6 +4,7 @@ import type { Paginated } from "@dto/paginated.dto";
 import type { StayDocument } from "@models/stay.model";
 import { StayTable } from "@components/stays/stay-table";
 import { StayCheckinDialog } from "@components/stays/stay-checkin-dialog";
+import { StayCheckoutDialog } from "@components/stays/stay-checkout-dialog";
 import MainLayout from "@layouts/MainLayout.astro";
 
 const stays = await getStays({ page: 1, limit: 10 });
@@ -34,6 +35,17 @@ const paginated = stays as Paginated<StayDocument>;
     <StayTable
         initialData={paginated.data}
         initialTotal={paginated.total}
+        onCheckout={(stayId) => {
+            window.dispatchEvent(
+                new CustomEvent("open-checkout-dialog", { detail: stayId }),
+            );
+        }}
+        client:load
+    />
+    <StayCheckoutDialog
+        onComplete={() => {
+            window.dispatchEvent(new CustomEvent("reload-stays"));
+        }}
         client:load
     />
 </MainLayout>

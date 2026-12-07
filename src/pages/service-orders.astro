@@ -1,0 +1,41 @@
+---
+import { getServiceOrders } from "@services/service-order.service";
+import type { Paginated } from "@dto/paginated.dto";
+import type { ServiceOrderDocument } from "@models/service_order.model";
+import { ServiceOrderTable } from "@components/service-orders/service-order-table";
+import { ServiceOrderFormDialog } from "@components/service-orders/service-order-form-dialog";
+import MainLayout from "@layouts/MainLayout.astro";
+
+const orders = await getServiceOrders({ page: 1, limit: 10 });
+const paginated = orders as Paginated<ServiceOrderDocument>;
+---
+
+<MainLayout title="Service Orders">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold">Service Orders</h1>
+        <p class="text-muted-foreground text-sm">
+            Manage dining, tour, and massage orders
+        </p>
+    </div>
+    <button
+        id="open-service-order-dialog"
+        class="inline-flex items-center gap-2 mb-6 rounded-md border border-input bg-input/20 px-3 py-2 text-sm font-medium hover:bg-input/50 transition-colors"
+    >
+        New Service Order
+    </button>
+    <ServiceOrderFormDialog client:load />
+    <script>
+        document
+            .getElementById("open-service-order-dialog")
+            ?.addEventListener("click", () => {
+                window.dispatchEvent(
+                    new CustomEvent("open-service-order-dialog"),
+                );
+            });
+    </script>
+    <ServiceOrderTable
+        initialData={paginated.data}
+        initialTotal={paginated.total}
+        client:load
+    />
+</MainLayout>

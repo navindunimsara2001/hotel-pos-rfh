@@ -3,6 +3,7 @@ import { DataTable } from "@components/custom/data-table"
 import type { StayDocument } from "@models/stay.model"
 import { StayStatus } from "@models/enums"
 import type { ListStaysParams } from "@dto/stay.dto"
+import { DollarSign } from "lucide-react"
 
 const STAY_COLUMNS = [
   {
@@ -61,9 +62,16 @@ const STAY_COLUMNS = [
 interface StayTableProps {
   initialData: StayDocument[]
   initialTotal: number
+  onCheckout?: (stayId: string) => void
+  reloadKey?: number
 }
 
-export function StayTable({ initialData, initialTotal }: StayTableProps) {
+export function StayTable({
+  initialData,
+  initialTotal,
+  onCheckout,
+  reloadKey = 0,
+}: StayTableProps) {
   return (
     <div className="space-y-4">
       <DataTable
@@ -71,6 +79,15 @@ export function StayTable({ initialData, initialTotal }: StayTableProps) {
         initialData={initialData}
         initialTotal={initialTotal}
         loader={(v: ListStaysParams) => actions.getStays(v)}
+        reloadKey={reloadKey}
+        rowActions={[
+          {
+            label: "Checkout",
+            icon: DollarSign,
+            variant: "default",
+            onClick: (row) => onCheckout?.(row._id.toString()),
+          },
+        ]}
       />
     </div>
   )
