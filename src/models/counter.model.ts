@@ -13,7 +13,7 @@ export const Counter = defineModel<CounterDocument>("Counter", counterSchema);
 export async function nextNumber(prefix: string, { withDate }: { withDate?: boolean }) {
 	const key = withDate ? `${prefix}-${localDateKey()}` : prefix;
 
-	const run = () => Counter.findByIdAndUpdate(key, { $inc: { seq: 1 } }, { new: true, upsert: true });
+	const run = () => Counter.findByIdAndUpdate(key, { $inc: { seq: 1 } }, { returnDocument: "after", upsert: true });
 
 	let doc;
 	try {

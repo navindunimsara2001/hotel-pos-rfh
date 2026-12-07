@@ -55,7 +55,7 @@ export const getStays = async (rawParams: Partial<ListStaysParams> = {}): Promis
 };
 
 export const getStayById = async (id: string): Promise<StayDocument | null> => {
-	const docs = await Stay.find({ _id: id }).limit(1).lean();
+	const docs = await Stay.find({ _id: id }).limit(1);
 	return toJSON(docs[0]) ?? null;
 };
 

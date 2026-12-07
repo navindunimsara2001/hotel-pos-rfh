@@ -62,13 +62,16 @@ export type AdvancePaymentRequest = z.infer<typeof advancePaymentRequestDto>;
 
 // GET /stays
 export const listStaysParamsDto = paginationParamsSchema.extend({
-	where: z.object({
-		status: z.enum(StayStatus).optional(),
-		roomNumber: z.string().trim().optional(), // exact match
-		customerId: objectId.optional(),
-		checkInFrom: z.coerce.date().optional(),
-		checkInTo: z.coerce.date().optional(),
-	}).optional().default({}),
+	where: z
+		.object({
+			status: z.enum(StayStatus).optional(),
+			roomNumber: z.string().trim().optional(), // exact match
+			customerId: objectId.optional(),
+			checkInFrom: z.coerce.date().optional(),
+			checkInTo: z.coerce.date().optional(),
+		})
+		.optional()
+		.default({}),
 	sortBy: z.enum(StaySortBy).default(StaySortBy.CHECK_IN_AT),
 });
 

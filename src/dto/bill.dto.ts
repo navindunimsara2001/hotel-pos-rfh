@@ -40,12 +40,15 @@ export const billIdParamDto = z.object({ id: objectId });
 export type BillIdParam = z.infer<typeof billIdParamDto>;
 
 export const listBillsParamsDto = paginationParamsSchema.extend({
-	where: z.object({
-		billType: z.enum(BillType).optional(),
-		status: z.enum(BillStatus).optional(),
-		customerId: objectId.optional(),
-		stayId: objectId.optional(),
-	}).optional().default({}),
+	where: z
+		.object({
+			billType: z.enum(BillType).optional(),
+			status: z.enum(BillStatus).optional(),
+			customerId: objectId.optional(),
+			stayId: objectId.optional(),
+		})
+		.optional()
+		.default({}),
 	sortBy: z.enum(BillSortBy).optional().default(BillSortBy.ISSUED_AT),
 });
 export type ListBillsParams = z.infer<typeof listBillsParamsDto>;

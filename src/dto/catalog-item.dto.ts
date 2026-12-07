@@ -75,9 +75,12 @@ export type TourCreateRequest = z.infer<typeof tourInputSchema>;
 export type MassageCreateRequest = z.infer<typeof massageInputSchema>;
 
 export const listCatalogItemsParamsDto = paginationParamsSchema.extend({
-	where: z.object({
-		category: z.enum(Category).optional(),
-	}).optional().default({}),
+	where: z
+		.object({
+			category: z.enum(Category).optional(),
+		})
+		.optional()
+		.default({}),
 	sortBy: z.enum(CatalogItemSortBy).optional().default(CatalogItemSortBy.CODE),
 });
 

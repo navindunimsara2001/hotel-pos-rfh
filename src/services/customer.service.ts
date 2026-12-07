@@ -22,7 +22,7 @@ export const getCustomers = async (
 };
 
 export const getCustomerById = async (id: string): Promise<CustomerDocument | null> => {
-	const docs = await Customer.find({ _id: id }).limit(1).lean();
+	const docs = await Customer.find({ _id: id }).limit(1);
 	return toJSON(docs[0]);
 };
 

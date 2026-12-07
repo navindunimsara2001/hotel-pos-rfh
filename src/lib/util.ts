@@ -13,5 +13,5 @@ export const toJSON = <T>(v?: Document<T> | Document<T>[] | null) => {
 		return v.map((i) => i.toJSON({ flattenObjectIds: true, flattenMaps: true }));
 	}
 
-	return v?.toJSON({ flattenObjectIds: true, flattenMaps: true });
+	return v?.toJSON({ flattenObjectIds: true, flattenMaps: true }) ?? null;
 };

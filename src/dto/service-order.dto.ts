@@ -49,13 +49,16 @@ export const cancelOrderItemDto = z.object({
 export type CancelOrderItemRequest = z.infer<typeof cancelOrderItemDto>;
 
 export const listServiceOrdersParamsDto = paginationParamsSchema.extend({
-	where: z.object({
-		category: z.enum(Category).optional(),
-		status: z.enum(OrderStatus).optional(),
-		billingMode: z.enum(BillingMode).optional(),
-		customerId: objectId.optional(),
-		stayId: objectId.optional(),
-	}).optional().default({}),
+	where: z
+		.object({
+			category: z.enum(Category).optional(),
+			status: z.enum(OrderStatus).optional(),
+			billingMode: z.enum(BillingMode).optional(),
+			customerId: objectId.optional(),
+			stayId: objectId.optional(),
+		})
+		.optional()
+		.default({}),
 	sortBy: z.enum(ServiceOrderSortBy).optional().default(ServiceOrderSortBy.CREATED_AT),
 });
 export type ListServiceOrdersParams = z.infer<typeof listServiceOrdersParamsDto>;

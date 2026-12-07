@@ -37,7 +37,11 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 	const [catalogItems, setCatalogItems] = React.useState<CatalogItemDocument[]>([]);
 
 	const form = useForm<CreateServiceOrderRequest>({
-		resolver: zodResolver(createServiceOrderDto) as unknown as Resolver<CreateServiceOrderRequest, unknown, CreateServiceOrderRequest>,
+		resolver: zodResolver(createServiceOrderDto) as unknown as Resolver<
+			CreateServiceOrderRequest,
+			unknown,
+			CreateServiceOrderRequest
+		>,
 		defaultValues: {
 			customerId: undefined,
 			stayId: undefined,

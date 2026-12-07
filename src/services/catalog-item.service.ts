@@ -37,8 +37,8 @@ export const getCatalogItems = async (
 };
 
 export const getCatalogItemById = async (id: string): Promise<CatalogItemDocument | null> => {
-	const docs = await CatalogItem.find({ _id: id }).limit(1).lean();
-	return docs[0];
+	const docs = await CatalogItem.find({ _id: id }).limit(1);
+	return toJSON(docs[0]);
 };
 
 export const createCatalogItem = async (input: CatalogItemCreateRequest): Promise<CatalogItemDocument> => {
