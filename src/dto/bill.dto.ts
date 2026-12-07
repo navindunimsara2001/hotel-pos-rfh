@@ -9,10 +9,14 @@ export const createServiceBillDto = z.object({
 });
 export type CreateServiceBillRequest = z.infer<typeof createServiceBillDto>;
 
-export const createStayBillDto = z.object({
-	stayId: objectId,
+export const checkoutBillDto = z.object({
 	serviceChargePercent: z.coerce.number().min(0).max(100).default(0),
 	taxPercent: z.coerce.number().min(0).max(100).default(0),
+});
+export type CheckoutBillRequest = z.infer<typeof checkoutBillDto>;
+
+export const createStayBillDto = checkoutBillDto.extend({
+	stayId: objectId,
 	discountAmount: z.coerce.number().min(0).default(0),
 });
 export type CreateStayBillRequest = z.infer<typeof createStayBillDto>;

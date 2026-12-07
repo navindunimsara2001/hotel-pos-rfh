@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@components/ui/input";
 import { SelectItem } from "@components/ui/select";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
+import { type StayRoomEntry, stayRoomEntryDto } from "@dto/stay.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { CustomerDocument } from "@types";
 import { CustomerType } from "@types";
@@ -14,7 +15,6 @@ import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import * as React from "react";
 import { type Resolver, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
 
 type Step = 1 | 2 | 3;
 
@@ -85,19 +85,8 @@ export function StayCheckinWizard() {
 	};
 
 	/* ---------- Stage 3: room entry ---------- */
-	// stayRequestDto minus customerId (set from the selected customer).
-	// Defined explicitly because zod v4 .omit() infers unknown field types.
-	const stayFormSchema = z.object({
-		roomNumber: z.string().trim().min(1).max(10),
-		roomChargeTotal: z.coerce.number().min(0),
-		checkInAt: z.coerce.date().optional(),
-		expectedCheckOutDate: z.coerce.date().optional(),
-		externalReservationRef: z.string().trim().max(50).optional(),
-		notes: z.string().trim().max(500).optional(),
-	});
-
-	const stayForm = useForm<z.infer<typeof stayFormSchema>>({
-		resolver: zodResolver(stayFormSchema) as Resolver<z.infer<typeof stayFormSchema>>,
+	const stayForm = useForm<StayRoomEntry>({
+		resolver: zodResolver(stayRoomEntryDto) as Resolver<StayRoomEntry>,
 		defaultValues: {
 			roomNumber: "",
 			roomChargeTotal: 0,
@@ -107,7 +96,7 @@ export function StayCheckinWizard() {
 		},
 	});
 
-	const handleCheckIn = async (values: z.infer<typeof stayFormSchema>) => {
+	const handleCheckIn = async (values: StayRoomEntry) => {
 		if (!customer) return;
 
 		setSubmitting(true);

@@ -13,6 +13,7 @@ import { Input } from "@components/ui/input";
 import { Label } from "@components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@components/ui/select";
 import type { Paginated } from "@dto/paginated.dto";
+import { type CreateServiceOrderRequest, createServiceOrderDto } from "@dto/service-order.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { CatalogItemDocument, CustomerDocument, ServiceOrderDocument, StayDocument } from "@types";
 import { BillingMode, Category, StayStatus } from "@types";
@@ -21,33 +22,8 @@ import * as React from "react";
 import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
 
-const itemSchema = z.object({
-	itemId: z.string().min(1, "Item is required"),
-	quantity: z.coerce.number().int().min(1, "Quantity must be at least 1"),
-	discountAmount: z.coerce.number().min(0).default(0),
-	notes: z.string().optional(),
-});
-
-const createServiceOrderSchema = z
-	.object({
-		customerId: z.string().optional(),
-		stayId: z.string().optional(),
-		billingMode: z.enum(BillingMode),
-		category: z.enum(Category),
-		scheduledStart: z.coerce.date().optional(),
-		scheduledEnd: z.coerce.date().optional(),
-		guestsCount: z.coerce.number().int().min(1).optional(),
-		notes: z.string().max(500).optional(),
-		items: z.array(itemSchema).min(1, "An order needs at least one item"),
-	})
-	.refine((data) => data.billingMode !== BillingMode.CHARGE_TO_ROOM || !!data.stayId, {
-		message: "Stay is required when charging to a room",
-		path: ["stayId"],
-	});
-
-type FormValues = z.infer<typeof createServiceOrderSchema>;
+type FormValues = CreateServiceOrderRequest;
 
 type ServiceOrderDialogProps = {
 	onComplete: (order: ServiceOrderDocument) => void;
@@ -60,11 +36,11 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 	const [stays, setStays] = React.useState<Array<{ _id: string; roomNumber: string; guestName: string }>>([]);
 	const [catalogItems, setCatalogItems] = React.useState<CatalogItemDocument[]>([]);
 
-	const form = useForm<FormValues>({
-		resolver: zodResolver(createServiceOrderSchema) as unknown as Resolver<FormValues, unknown, FormValues>,
+	const form = useForm<CreateServiceOrderRequest>({
+		resolver: zodResolver(createServiceOrderDto) as unknown as Resolver<CreateServiceOrderRequest, unknown, CreateServiceOrderRequest>,
 		defaultValues: {
-			customerId: "",
-			stayId: "",
+			customerId: undefined,
+			stayId: undefined,
 			billingMode: BillingMode.PAY_NOW,
 			category: Category.DINING,
 			items: [{ itemId: "", quantity: 1, discountAmount: 0, notes: "" }],
@@ -117,8 +93,8 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 			setStays([]);
 			setCatalogItems([]);
 			form.reset({
-				customerId: "",
-				stayId: "",
+				customerId: undefined,
+				stayId: undefined,
 				billingMode: BillingMode.PAY_NOW,
 				category: Category.DINING,
 				items: [{ itemId: "", quantity: 1, discountAmount: 0, notes: "" }],
@@ -159,19 +135,7 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 
 	const handleSubmit = async (values: FormValues) => {
 		setSubmitting(true);
-		const result = await actions.createServiceOrder({
-			...values,
-			customerId: values.customerId || undefined,
-			stayId: values.stayId || undefined,
-			category: values.category as Category,
-			billingMode: values.billingMode as BillingMode,
-			items: values.items.map((item) => ({
-				itemId: item.itemId,
-				quantity: item.quantity,
-				discountAmount: item.discountAmount,
-				notes: item.notes || undefined,
-			})),
-		});
+		const result = await actions.createServiceOrder(values);
 		setSubmitting(false);
 
 		if (result.error) {

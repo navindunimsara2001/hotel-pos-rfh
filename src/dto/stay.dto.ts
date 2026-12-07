@@ -6,6 +6,17 @@ const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id");
 
 export const stayIdParamDto = z.object({ id: objectId });
 
+// Room entry fields (stayRequestDto without customerId, which is set from the selected customer).
+export const stayRoomEntryDto = z.object({
+	roomNumber: z.string().trim().min(1).max(10),
+	roomChargeTotal: z.coerce.number().min(0),
+	checkInAt: z.coerce.date().optional(),
+	expectedCheckOutDate: z.coerce.date().optional(),
+	externalReservationRef: z.string().trim().max(50).optional(),
+	notes: z.string().trim().max(500).optional(),
+});
+export type StayRoomEntry = z.infer<typeof stayRoomEntryDto>;
+
 // POST /stays  (check-in)
 export const stayRequestDto = z
 	.object({

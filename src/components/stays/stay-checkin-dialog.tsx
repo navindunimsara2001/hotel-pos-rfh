@@ -1,6 +1,7 @@
 import { actions } from "astro:actions";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@components/ui/dialog";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
+import { type StayRoomEntry, stayRoomEntryDto } from "@dto/stay.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { CustomerDocument } from "@types";
 import { CustomerType } from "@types";
@@ -9,22 +10,12 @@ import * as React from "react";
 import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
 import { CustomerCreateStep } from "./steps/customer-create";
 import { CustomerDetailsStep } from "./steps/customer-details";
 import { CustomerSearchStep } from "./steps/customer-search";
 import { RoomEntryStep } from "./steps/room-entry";
 
 type Step = 1 | 2 | 3;
-
-type RoomEntryValues = {
-	roomNumber: string;
-	roomChargeTotal: number;
-	checkInAt?: Date;
-	expectedCheckOutDate?: Date;
-	externalReservationRef?: string;
-	notes?: string;
-};
 
 export function StayCheckinDialog() {
 	const [open, setOpen] = React.useState(false);
@@ -48,17 +39,8 @@ export function StayCheckinDialog() {
 		},
 	});
 
-	const stayFormSchema = z.object({
-		roomNumber: z.string().trim().min(1).max(10),
-		roomChargeTotal: z.coerce.number().min(0),
-		checkInAt: z.coerce.date().optional(),
-		expectedCheckOutDate: z.coerce.date().optional(),
-		externalReservationRef: z.string().trim().max(50).optional(),
-		notes: z.string().trim().max(500).optional(),
-	});
-
-	const stayForm = useForm<RoomEntryValues>({
-		resolver: zodResolver(stayFormSchema) as unknown as Resolver<RoomEntryValues, unknown, RoomEntryValues>,
+	const stayForm = useForm<StayRoomEntry>({
+		resolver: zodResolver(stayRoomEntryDto) as unknown as Resolver<StayRoomEntry, unknown, StayRoomEntry>,
 		defaultValues: {
 			roomNumber: "",
 			roomChargeTotal: 0,
@@ -125,7 +107,7 @@ export function StayCheckinDialog() {
 		setStep(3);
 	};
 
-	const handleCheckIn = async (values: RoomEntryValues) => {
+	const handleCheckIn = async (values: StayRoomEntry) => {
 		if (!customer) return;
 
 		setSubmitting(true);

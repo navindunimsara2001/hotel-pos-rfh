@@ -11,18 +11,13 @@ import {
 import { FormMessage } from "@components/ui/form";
 import { Input } from "@components/ui/input";
 import { Label } from "@components/ui/label";
+import { type CheckoutBillRequest, checkoutBillDto } from "@dto/bill.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import * as React from "react";
 import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
-
-const checkoutSchema = z.object({
-	serviceChargePercent: z.coerce.number().min(0).max(100).default(0),
-	taxPercent: z.coerce.number().min(0).max(100).default(0),
-});
 
 type CheckoutDialogProps = {
 	onComplete: () => void;
@@ -33,12 +28,8 @@ export function StayCheckoutDialog({ onComplete }: CheckoutDialogProps) {
 	const [stayId, setStayId] = React.useState<string | null>(null);
 	const [submitting, setSubmitting] = React.useState(false);
 
-	const form = useForm<{ serviceChargePercent: number; taxPercent: number }>({
-		resolver: zodResolver(checkoutSchema) as unknown as Resolver<
-			{ serviceChargePercent: number; taxPercent: number },
-			unknown,
-			{ serviceChargePercent: number; taxPercent: number }
-		>,
+	const form = useForm<CheckoutBillRequest>({
+		resolver: zodResolver(checkoutBillDto) as unknown as Resolver<CheckoutBillRequest, unknown, CheckoutBillRequest>,
 		defaultValues: {
 			serviceChargePercent: 0,
 			taxPercent: 0,
@@ -55,7 +46,7 @@ export function StayCheckoutDialog({ onComplete }: CheckoutDialogProps) {
 		return () => window.removeEventListener("open-checkout-dialog", handler);
 	}, []);
 
-	const handleSubmit = async (values: { serviceChargePercent: number; taxPercent: number }) => {
+	const handleSubmit = async (values: CheckoutBillRequest) => {
 		if (!stayId) return;
 
 		setSubmitting(true);
