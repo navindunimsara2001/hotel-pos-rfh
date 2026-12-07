@@ -1,5 +1,5 @@
 import { paginationParamsSchema } from "@dto/paginated.dto";
-import { Category, DishType } from "@models/enums";
+import { Category, DishType } from "@types";
 import { z } from "zod";
 
 export const baseCatalogItemInputSchema = z.object({

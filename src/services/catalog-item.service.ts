@@ -17,7 +17,7 @@ import {
 	type TourDocument,
 } from "@models/catalog_item.model";
 import { nextNumber } from "@models/counter.model";
-import { Category } from "@models/enums";
+import { Category } from "@types";
 import type { QueryFilter } from "mongoose";
 
 export const getCatalogItems = async (

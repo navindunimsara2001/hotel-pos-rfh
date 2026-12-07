@@ -12,7 +12,7 @@
     "check": "tsc6 --noEmit",
     "astro": "astro",
     "lint": "biome check --max-diagnostics=100 && tsc6 --noEmit",
-    "fmt": "biome format --write"
+    "fmt": "biome check --write && biome format --write"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",

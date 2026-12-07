@@ -3,7 +3,7 @@ import { TextFormField } from "@components/custom/form/text-form-field";
 import { Button } from "@components/ui/button";
 import { SelectItem } from "@components/ui/select";
 import { type CustomerRequest } from "@dto/customer.dto";
-import { CustomerType } from "@models/enums";
+import { CustomerType } from "@types";
 import { type UseFormReturn } from "react-hook-form";
 
 interface CustomerCreateStepProps {

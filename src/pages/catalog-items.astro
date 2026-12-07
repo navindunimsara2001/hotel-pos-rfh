@@ -2,8 +2,8 @@
 import { CatalogItemTable } from "@components/catalog-items/catalog-item-table";
 import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
-import type { CatalogItemDocument } from "@models/catalog_item.model";
 import { getCatalogItems } from "@services/catalog-item.service";
+import type { CatalogItemDocument } from "@types";
 
 const catalogItems = await getCatalogItems({ page: 1, limit: 10 });
 const paginated = catalogItems as Paginated<CatalogItemDocument>;

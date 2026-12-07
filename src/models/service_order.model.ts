@@ -1,6 +1,6 @@
 import { CatalogItem } from "@models";
 import { defineModel, money, num, round2, schemaOptions, subOptions } from "@models/common";
-import { BillingMode, Category, enumValues, OrderItemStatus, OrderStatus } from "@models/enums";
+import { BillingMode, Category, enumValues, OrderItemStatus, OrderStatus } from "@types";
 import { type Document, type InferSchemaType, type Model, Schema, Types } from "mongoose";
 
 // Embedded: items are always read and written together with their order.

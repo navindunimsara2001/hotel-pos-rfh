@@ -1,8 +1,8 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import type { ListServiceOrdersParams } from "@dto/service-order.dto";
-import { OrderStatus } from "@models/enums";
-import type { ServiceOrderDocument } from "@models/service_order.model";
+import type { ServiceOrderDocument } from "@types";
+import { OrderStatus } from "@types";
 import { CheckCircle2, Trash2 } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";

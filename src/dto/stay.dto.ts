@@ -1,4 +1,4 @@
-import { PaymentMethod, StayStatus } from "@models/enums";
+import { PaymentMethod, StayStatus } from "@types";
 import { z } from "zod";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id");

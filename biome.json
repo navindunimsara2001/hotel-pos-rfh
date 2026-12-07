@@ -468,6 +468,29 @@
 					}
 				}
 			}
+		},
+		{
+			"includes": ["src/pages/**", "src/components/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "on",
+							"options": {
+								"patterns": [
+									{
+										"group": ["@models/*", "@models"]
+									}
+								],
+								"paths": {
+									"@models": { "message": "Use @types instead of @models for type imports." },
+									"@models/*": { "message": "Use @types instead of @models for type imports." }
+								}
+							}
+						}
+					}
+				}
+			}
 		}
 	],
 	"assist": {

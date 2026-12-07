@@ -1,5 +1,5 @@
 import { defineModel, schemaOptions } from "@models/common";
-import { Category, DishType, enumValues } from "@models/enums";
+import { Category, DishType, enumValues } from "@types";
 import { type Document, type InferSchemaType, type Model, Schema } from "mongoose";
 
 // One collection for everything that can be sold. `category` is the discriminator key:

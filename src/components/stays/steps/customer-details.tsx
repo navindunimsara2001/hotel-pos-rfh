@@ -1,5 +1,5 @@
 import { Button } from "@components/ui/button";
-import type { CustomerDocument } from "@models/customer.model";
+import type { CustomerDocument } from "@types";
 import { ArrowLeft } from "lucide-react";
 
 interface CustomerDetailsStepProps {

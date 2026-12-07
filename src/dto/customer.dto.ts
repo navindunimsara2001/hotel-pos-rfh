@@ -1,5 +1,5 @@
 import { paginationParamsSchema } from "@dto/paginated.dto";
-import { CustomerType } from "@models/enums";
+import { CustomerType } from "@types";
 import { z } from "zod";
 
 export const CustomerDto = z.object({

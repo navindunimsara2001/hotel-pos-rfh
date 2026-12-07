@@ -1,4 +1,4 @@
-import { enumValues, PaymentMethod, StayStatus } from "@models/enums";
+import { enumValues, PaymentMethod, StayStatus } from "@types";
 import { type Document, type HydratedDocument, type Model, model, Schema, type Types } from "mongoose";
 
 // toPrecision(15) strips float noise first (2500.555 * 100 = 250055.49999999997) so half-cents round up.

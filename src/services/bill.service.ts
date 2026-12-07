@@ -10,8 +10,8 @@ import { toJSON } from "@lib/util";
 import { Bill, type BillDocument } from "@models/bill.model";
 import { nextNumber } from "@models/counter.model";
 import Customer from "@models/customer.model";
-import { BillStatus, BillType, LineType, OrderStatus } from "@models/enums";
 import { ServiceOrder } from "@models/service_order.model";
+import { BillStatus, BillType, LineType, OrderStatus } from "@types";
 import type { QueryFilter } from "mongoose";
 
 type BillConstructorArgs = ConstructorParameters<typeof Bill>[0];

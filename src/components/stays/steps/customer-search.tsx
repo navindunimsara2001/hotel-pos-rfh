@@ -1,8 +1,8 @@
 import { actions } from "astro:actions";
 import { Button } from "@components/ui/button";
 import { Input } from "@components/ui/input";
-import type { CustomerDocument } from "@models/customer.model";
 import { useDebouncedCallback } from "@tanstack/react-pacer";
+import type { CustomerDocument } from "@types";
 import { Plus } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";

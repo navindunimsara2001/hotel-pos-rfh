@@ -2,9 +2,9 @@ import { toJSON } from "@lib/util";
 import { Bill, type BillDocument } from "@models/bill.model";
 import { nextNumber } from "@models/counter.model";
 import Customer from "@models/customer.model";
-import { BillType, LineType, OrderItemStatus, OrderStatus, PaymentType, StayStatus } from "@models/enums";
 import { ServiceOrder } from "@models/service_order.model";
 import Stay from "@models/stay.model";
+import { BillType, LineType, OrderItemStatus, OrderStatus, PaymentType, StayStatus } from "@types";
 
 export interface CheckoutResult {
 	bill: BillDocument;

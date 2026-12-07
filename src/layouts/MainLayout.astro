@@ -2,7 +2,7 @@
 import { Toaster } from "@components/ui/sonner";
 import "../styles/global.css";
 
-const { title: _title } = Astro.props;
+const { title } = Astro.props;
 ---
 
 <!doctype html>
@@ -12,7 +12,7 @@ const { title: _title } = Astro.props;
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="generator" content={Astro.generator} />
-        <title>{_title}</title>
+        <title>{title}</title>
     </head>
     <body class="dark max-w-screen">
         <div class="container mx-auto px-4 py-6">

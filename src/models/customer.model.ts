@@ -1,5 +1,5 @@
 import { defineModel, schemaOptions } from "@models/common";
-import { CustomerType, enumValues } from "@models/enums";
+import { CustomerType, enumValues } from "@types";
 import { type Document, type InferSchemaType, type Model, Schema } from "mongoose";
 
 // Reusable guest / customer record. Anonymous walk-ins do not need one:

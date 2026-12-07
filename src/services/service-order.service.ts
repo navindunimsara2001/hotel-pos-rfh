@@ -9,9 +9,9 @@ import { paginate } from "@lib/pagination";
 import { toJSON } from "@lib/util";
 import { nextNumber } from "@models/counter.model";
 import Customer from "@models/customer.model";
-import { OrderItemStatus, OrderStatus } from "@models/enums";
 import { ServiceOrder, type ServiceOrderDocument } from "@models/service_order.model";
 import Stay from "@models/stay.model";
+import { OrderItemStatus, OrderStatus } from "@types";
 import type { QueryFilter } from "mongoose";
 
 interface ServiceOrderModelWithStatics {

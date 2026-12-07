@@ -1,7 +1,7 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import type { ListCustomersParams } from "@dto/customer.dto";
-import type { CustomerDocument } from "@models/customer.model";
+import type { CustomerDocument } from "@types";
 import { DeleteIcon, Edit3Icon } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";

@@ -2,8 +2,8 @@
 import { CustomerTable } from "@components/customers/customer-table";
 import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
-import type { CustomerDocument } from "@models/customer.model";
 import { getCustomers } from "@services/customer.service";
+import type { CustomerDocument } from "@types";
 
 const customers = await getCustomers({ page: 1, limit: 10 });
 const paginated = customers as Paginated<CustomerDocument>;

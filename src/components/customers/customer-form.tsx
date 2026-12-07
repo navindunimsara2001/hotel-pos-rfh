@@ -5,8 +5,8 @@ import { FormDialog } from "@components/custom/form-dialog";
 import { SelectItem } from "@components/ui/select";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { CustomerDocument } from "@models/customer.model";
-import { CustomerType } from "@models/enums";
+import type { CustomerDocument } from "@types";
+import { CustomerType } from "@types";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 

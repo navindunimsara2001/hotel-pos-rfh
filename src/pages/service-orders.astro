@@ -3,8 +3,8 @@ import { ServiceOrderFormDialog } from "@components/service-orders/service-order
 import { ServiceOrderTable } from "@components/service-orders/service-order-table";
 import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
-import type { ServiceOrderDocument } from "@models/service_order.model";
 import { getServiceOrders } from "@services/service-order.service";
+import type { ServiceOrderDocument } from "@types";
 
 const orders = await getServiceOrders({ page: 1, limit: 10 });
 const paginated = orders as Paginated<ServiceOrderDocument>;

@@ -21,6 +21,7 @@
       "@services/*": ["./src/services/*"],
       "@components/*": ["./src/components/*"],
       "@layouts/*": ["./src/layouts/*"],
+      "@types": ["./src/types"],
     },
   },
 }

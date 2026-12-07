@@ -10,8 +10,8 @@ import {
 import { paginate } from "@lib/pagination";
 import { toJSON } from "@lib/util";
 import Customer from "@models/customer.model";
-import { StayStatus } from "@models/enums";
 import Stay, { type IRoomChargeChange, type StayDocument } from "@models/stay.model";
+import { StayStatus } from "@types";
 import type { QueryFilter } from "mongoose";
 
 // Escape user input before building a RegExp (otherwise "(" or "[" would throw).

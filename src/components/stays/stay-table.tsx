@@ -1,8 +1,8 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import type { ListStaysParams } from "@dto/stay.dto";
-import { StayStatus } from "@models/enums";
-import type { StayDocument } from "@models/stay.model";
+import type { StayDocument } from "@types";
+import { StayStatus } from "@types";
 import { DollarSign } from "lucide-react";
 
 const STAY_COLUMNS = [
