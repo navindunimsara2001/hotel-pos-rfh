@@ -28,12 +28,14 @@ import {
   Plus,
 } from "lucide-react"
 import type { Paginated, PaginationParams } from "@dto/paginated.dto"
+import type { ActionError, SafeResult } from "astro:actions"
+import { toast } from "sonner"
 
-export interface DataTableProps<T> {
+export interface DataTableProps<L, T> {
   columns: ColumnDef<T>[]
   initialData: T[]
   initialTotal: number
-  loader: (params: PaginationParams) => Promise<Paginated<T>>
+  loader: (params: L) => Promise<SafeResult<ActionError, Paginated<T>>>
   reloadKey?: number
   isLoading?: boolean
   rowActions?: RowAction<T>[]
@@ -54,7 +56,7 @@ export interface ColumnDef<T> {
 
 export interface RowAction<T> {
   label: string
-  icon: React.ReactNode
+  icon: React.FC
   variant?: "default" | "destructive" | "outline" | "ghost"
   onClick: (row: T) => void
   className?: string
@@ -62,7 +64,7 @@ export interface RowAction<T> {
 
 const PAGE_SIZES = [10, 25, 50, 100]
 
-export function DataTable<T extends {_id: object}>({
+export function DataTable<L extends PaginationParams, T extends {_id: object}>({
   columns,
   initialData,
   initialTotal,
@@ -70,7 +72,7 @@ export function DataTable<T extends {_id: object}>({
   reloadKey = 0,
   rowActions,
   addAction,
-}: DataTableProps<T>) {
+}: DataTableProps<L, T>) {
   const [page, setPage] = React.useState(1)
   const [pageSize, setPageSize] = React.useState(10)
   const [sortBy, setSortBy] = React.useState<string>(
@@ -95,9 +97,14 @@ export function DataTable<T extends {_id: object}>({
   )
 
   React.useEffect(() => {
-    loader({ page, limit: pageSize, search, sortBy, sortOrder }).then((result) => {
-      setData(result.data)
-      setTotalCount(result.total)
+    loader({ page, limit: pageSize, search, sortBy, sortOrder } as L).then((result) => {
+      if (result.error) {
+        toast.error(result.error.message)
+        return { data: [], total: 0, page: 1, limit: 10, totalPages: 0 }
+      }
+
+      setData(result.data.data)
+      setTotalCount(result.data.total)
     })
   }, [loader, reloadKey, page, pageSize, search, sortBy, sortOrder])
 
@@ -214,7 +221,7 @@ export function DataTable<T extends {_id: object}>({
                         onClick={() => action.onClick(row)}
                         className={cn("p-1", action.className)}
                       >
-                        {action.icon}
+                        <action.icon/>
                       </Button>
                     ))}
                   </TableCell>

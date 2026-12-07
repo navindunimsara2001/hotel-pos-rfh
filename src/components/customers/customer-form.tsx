@@ -1,6 +1,5 @@
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
 import { actions } from "astro:actions"
 import { toast } from "sonner"
 import { FormDialog } from "@components/custom/form-dialog"
@@ -9,18 +8,8 @@ import { SelectFormField } from "@components/custom/form/select-form-field"
 import { SelectItem } from "@components/ui/select"
 import { CustomerType } from "@models/enums"
 import type { CustomerDocument } from "@models/customer.model"
+import { CustomerDto, type CustomerRequest } from "@dto/customer.dto"
 
-const customerFormSchema = z.object({
-  fullName: z.string().min(1, "Full name is required"),
-  phone: z.string().optional(),
-  email: z.string().email("Invalid email").optional().or(z.literal("")),
-  nicPassport: z.string().optional(),
-  nationality: z.string().optional(),
-  address: z.string().optional(),
-  customerType: z.nativeEnum(CustomerType),
-})
-
-type CustomerFormValues = z.infer<typeof customerFormSchema>
 
 interface CustomerFormProps {
   open: boolean
@@ -37,8 +26,8 @@ export function CustomerForm({
 }: CustomerFormProps) {
   const isEdit = !!customer
 
-  const form = useForm<CustomerFormValues>({
-    resolver: zodResolver(customerFormSchema),
+  const form = useForm<CustomerRequest>({
+    resolver: zodResolver(CustomerDto),
     values: {
       fullName: customer?.fullName ?? "",
       phone: customer?.phone ?? "",
@@ -50,7 +39,7 @@ export function CustomerForm({
     },
   })
 
-  const onSubmit = async (values: CustomerFormValues) => {
+  const onSubmit = async (values: CustomerRequest) => {
     try {
       if (isEdit && customer) {
         const result = await actions.updateCustomer({id: customer._id.toString(), ...values})

@@ -4,9 +4,8 @@ import { toast } from "sonner"
 import { DataTable } from "@components/custom/data-table"
 import { CustomerForm } from "./customer-form"
 import type { CustomerDocument } from "@models/customer.model"
-import type { Paginated, ListCustomersParams } from "@actions/customers"
-import type { PaginationParams } from "@dto/paginated.dto"
 import { DeleteIcon, Edit3Icon } from "lucide-react"
+import type { ListCustomersParams } from "@dto/customer.dto"
 
 const CUSTOMER_COLUMNS = [
   {
@@ -57,18 +56,6 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
   // Forces the DataTable to re-run its loader after a mutation.
   const [reloadKey, setReloadKey] = React.useState(0)
 
-  const loader = React.useCallback(
-    async (params: PaginationParams): Promise<Paginated<CustomerDocument>> => {
-      const result = await actions.getCustomers(params as ListCustomersParams)
-      if (result.error) {
-        toast.error(result.error.message)
-        return { data: [], total: 0, page: 1, limit: 10, totalPages: 0 }
-      }
-      return result.data as Paginated<CustomerDocument>
-    },
-    [],
-  )
-
   const handleDelete = async (id: string) => {
     if (!window.confirm("Are you sure you want to delete this customer?")) return
 
@@ -97,9 +84,7 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
   const rowActions = [
     {
       label: "Edit",
-      icon: (
-        <Edit3Icon/>
-      ),
+      icon: Edit3Icon,
       variant: "outline" as const,
       onClick: (row: CustomerDocument) => {
         setEditingCustomer(row)
@@ -108,9 +93,7 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
     },
     {
       label: "Delete",
-      icon: (
-       <DeleteIcon/>
-      ),
+      icon: DeleteIcon,
       variant: "destructive" as const,
       onClick: (row: CustomerDocument) => handleDelete(row._id.toString()),
     },
@@ -132,10 +115,10 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
       />
 
       <DataTable
-        columns={CUSTOMER_COLUMNS as unknown as React.ComponentProps<typeof DataTable<CustomerDocument>>["columns"]}
+        columns={CUSTOMER_COLUMNS}
         initialData={initialData}
         initialTotal={initialTotal}
-        loader={loader}
+        loader={(v: ListCustomersParams)=> actions.getCustomers(v)}
         reloadKey={reloadKey}
         rowActions={rowActions}
         addAction={{

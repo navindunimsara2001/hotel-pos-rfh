@@ -12,11 +12,11 @@ import { CustomerType, enumValues } from "@models/enums";
 const customerSchema = new Schema(
   {
     fullName: { type: String, required: true, trim: true },
-    phone: { type: String, trim: true },
-    email: { type: String, trim: true, lowercase: true },
-    nicPassport: { type: String, trim: true },
-    nationality: { type: String, trim: true },
-    address: { type: String, trim: true },
+    phone: { type: String, required: true, trim: true },
+    email: { type: String, required: true, trim: true, lowercase: true },
+    nicPassport: { type: String, required: true, trim: true },
+    nationality: { type: String, required: true, trim: true },
+    address: { type: String, required: true, trim: true },
     customerType: {
       type: String,
       enum: enumValues(CustomerType),

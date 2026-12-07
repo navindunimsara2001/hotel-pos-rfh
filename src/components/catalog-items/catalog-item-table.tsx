@@ -11,8 +11,7 @@ import type {
   MassageDocument,
   TourDocument,
 } from "@models/catalog_item.model"
-import type { Paginated, ListCatalogItemsParams } from "@actions/catalog-items"
-import type { PaginationParams } from "@dto/paginated.dto"
+import type {  ListCatalogItemsParams } from "@actions/catalog-items"
 import { Category } from "@models/enums"
 import { DeleteIcon, Edit3Icon } from "lucide-react"
 import { Button } from "@components/ui/button"
@@ -81,19 +80,6 @@ export function CatalogItemTable({
   // Forces the DataTable to re-run its loader after a mutation.
   const [reloadKey, setReloadKey] = React.useState(0)
 
-  const loader = React.useCallback(
-    async (params: PaginationParams): Promise<Paginated<CatalogItemDocument>> => {
-      const result = await actions.getCatalogItems(
-        params as ListCatalogItemsParams,
-      )
-      if (result.error) {
-        toast.error(result.error.message)
-        return { data: [], total: 0, page: 1, limit: 10, totalPages: 0 }
-      }
-      return result.data as Paginated<CatalogItemDocument>
-    },
-    [],
-  )
 
   const handleDelete = async (id: string) => {
     if (
@@ -126,7 +112,7 @@ export function CatalogItemTable({
   const rowActions = [
     {
       label: "Edit",
-      icon: <Edit3Icon />,
+      icon: Edit3Icon ,
       variant: "outline" as const,
       onClick: (row: CatalogItemDocument) => {
         setEditingItem(row)
@@ -135,7 +121,7 @@ export function CatalogItemTable({
     },
     {
       label: "Delete",
-      icon: <DeleteIcon />,
+      icon: DeleteIcon,
       variant: "destructive" as const,
       onClick: (row: CatalogItemDocument) =>
         handleDelete(row._id.toString()),
@@ -199,7 +185,7 @@ export function CatalogItemTable({
         columns={CATALOG_ITEM_COLUMNS}
         initialData={initialData}
         initialTotal={initialTotal}
-        loader={loader}
+        loader={(params: ListCatalogItemsParams) => actions.getCatalogItems(params)}
         reloadKey={reloadKey}
         rowActions={rowActions}
       />

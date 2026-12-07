@@ -1,15 +1,15 @@
-import { CustomerType } from "@models";
+import { CustomerType } from "@models/enums";
 import { z } from "zod";
 import { paginationParamsSchema } from "@dto/paginated.dto";
 
 export const CustomerDto = z.object({
   fullName: z.string().trim().min(1, "Full name is required"),
-  phone: z.string().trim().optional().default(""),
-  email: z.string().trim().toLowerCase().optional().default(""),
-  nicPassport: z.string().trim().optional().default(""),
-  nationality: z.string().trim().optional().default(""),
-  address: z.string().trim().optional().default(""),
-  customerType: z.enum([CustomerType.WALK_IN, CustomerType.RESIDENT]).default(CustomerType.WALK_IN),
+  phone: z.string().trim(),
+  email: z.string().trim().toLowerCase(),
+  nicPassport: z.string().trim(),
+  nationality: z.string().trim(),
+  address: z.string().trim(),
+  customerType: z.enum([CustomerType.WALK_IN, CustomerType.RESIDENT]),
 });
 
 export type CustomerRequest = z.infer<typeof CustomerDto>;

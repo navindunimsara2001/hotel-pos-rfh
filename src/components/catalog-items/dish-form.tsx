@@ -85,11 +85,11 @@ export function DishForm({ open, onClose, onSuccess, item }: DishFormProps) {
   return (
     <FormDialog
       open={open}
-      onClose={onClose}
       isEdit={isEdit}
       what={"Dish"}
       isValid={!!errors}
       onSubmit={handleSubmit(onSubmit)}
+      onClose={onClose}
     >
       <TextFormField
         label="Name"
