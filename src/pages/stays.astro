@@ -1,11 +1,11 @@
 ---
-import { getStays } from "@services/stay.service";
-import type { Paginated } from "@dto/paginated.dto";
-import type { StayDocument } from "@models/stay.model";
-import { StayTable } from "@components/stays/stay-table";
 import { StayCheckinDialog } from "@components/stays/stay-checkin-dialog";
 import { StayCheckoutDialog } from "@components/stays/stay-checkout-dialog";
+import { StayTable } from "@components/stays/stay-table";
+import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
+import type { StayDocument } from "@models/stay.model";
+import { getStays } from "@services/stay.service";
 
 const stays = await getStays({ page: 1, limit: 10 });
 const paginated = stays as Paginated<StayDocument>;

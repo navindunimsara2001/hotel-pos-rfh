@@ -2,9 +2,16 @@
 	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
 	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
 	"files": { "includes": ["src/**", "!!**/dist"] },
-	"formatter": { "enabled": true, "indentStyle": "tab" },
+	"formatter": { "enabled": true, "indentStyle": "tab", "lineWidth": 120 },
 	"linter": {
 		"enabled": true,
+		"domains": {
+			"astro": "all",
+			"react": "recommended",
+			"tailwind": "all",
+			"types": "all",
+			"project": "recommended"
+		},
 		"rules": {
 			"preset": "none",
 			"complexity": {
@@ -29,7 +36,7 @@
 				"noTripleSlashReference": "error",
 				"noTailwindRawColors": "error",
 				"useTailwindSortedClasses": "error",
-				"noTailwindRestyledComponents": "error",
+				"noTailwindRestyledComponents": "off",
 				"noReactDirectStateMutation": "error"
 			},
 			"style": {
@@ -46,20 +53,11 @@
 				"noNonNullAssertedOptionalChain": "error",
 				"noTsIgnore": "error",
 				"noUnsafeDeclarationMerging": "error",
-				"noUnusedExpressions": "off",
+				"noUnusedExpressions": "error",
 				"useNamespaceKeyword": "error"
 			}
 		},
-		"includes": [
-			"**",
-			"!dist",
-			"!.astro",
-			"!src/components/ui",
-			"**",
-			"!dist",
-			"!.astro",
-			"!src/components/ui"
-		]
+		"includes": ["**", "!dist", "!.astro", "!src/components/ui", "**", "!dist", "!.astro", "!src/components/ui"]
 	},
 	"tailwind": { "stylesheet": "src/styles/global.css" },
 	"javascript": { "formatter": { "quoteStyle": "double" }, "globals": [] },
@@ -444,6 +442,29 @@
 						"noVar": "error",
 						"noWith": "off",
 						"useGetterReturn": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/components/ui/**/*.tsx", "src/components/custom/**/*.tsx"],
+			"linter": {
+				"rules": {
+					"nursery": {
+						"noTailwindRestyledComponents": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*.astro"],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noUnusedVariables": "off"
+					},
+					"suspicious": {
+						"noUnusedExpressions": "off"
 					}
 				}
 			}

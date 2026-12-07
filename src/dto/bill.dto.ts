@@ -1,34 +1,34 @@
-import { z } from "zod";
-import { BillType, BillStatus, PaymentMethod, PaymentType } from "@models/enums";
 import { paginationParamsSchema } from "@dto/paginated.dto";
+import { BillStatus, BillType, PaymentMethod, PaymentType } from "@models/enums";
+import { z } from "zod";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id");
 
 export const createServiceBillDto = z.object({
-  orderId: objectId,
+	orderId: objectId,
 });
 export type CreateServiceBillRequest = z.infer<typeof createServiceBillDto>;
 
 export const createStayBillDto = z.object({
-  stayId: objectId,
-  serviceChargePercent: z.coerce.number().min(0).max(100).default(0),
-  taxPercent: z.coerce.number().min(0).max(100).default(0),
-  discountAmount: z.coerce.number().min(0).default(0),
+	stayId: objectId,
+	serviceChargePercent: z.coerce.number().min(0).max(100).default(0),
+	taxPercent: z.coerce.number().min(0).max(100).default(0),
+	discountAmount: z.coerce.number().min(0).default(0),
 });
 export type CreateStayBillRequest = z.infer<typeof createStayBillDto>;
 
 export const addPaymentDto = z.object({
-  billId: objectId,
-  paymentType: z.nativeEnum(PaymentType).default(PaymentType.BILL_PAYMENT),
-  method: z.nativeEnum(PaymentMethod),
-  amount: z.coerce.number().positive("Amount must be greater than zero"),
-  referenceNo: z.string().trim().max(60).optional(),
-  paidAt: z.coerce.date().optional(),
+	billId: objectId,
+	paymentType: z.nativeEnum(PaymentType).default(PaymentType.BILL_PAYMENT),
+	method: z.nativeEnum(PaymentMethod),
+	amount: z.coerce.number().positive("Amount must be greater than zero"),
+	referenceNo: z.string().trim().max(60).optional(),
+	paidAt: z.coerce.date().optional(),
 });
 export type AddPaymentRequest = z.infer<typeof addPaymentDto>;
 
 export const voidBillDto = z.object({
-  billId: objectId,
+	billId: objectId,
 });
 export type VoidBillRequest = z.infer<typeof voidBillDto>;
 
@@ -36,20 +36,13 @@ export const billIdParamDto = z.object({ id: objectId });
 export type BillIdParam = z.infer<typeof billIdParamDto>;
 
 export const listBillsParamsDto = paginationParamsSchema.extend({
-  billType: z.nativeEnum(BillType).optional(),
-  status: z.nativeEnum(BillStatus).optional(),
-  customerId: objectId.optional(),
-  stayId: objectId.optional(),
-  sortBy: z
-    .enum([
-      "billNo",
-      "billType",
-      "status",
-      "grandTotal",
-      "issuedAt",
-      "updatedAt",
-    ])
-    .optional()
-    .default("issuedAt"),
+	billType: z.nativeEnum(BillType).optional(),
+	status: z.nativeEnum(BillStatus).optional(),
+	customerId: objectId.optional(),
+	stayId: objectId.optional(),
+	sortBy: z
+		.enum(["billNo", "billType", "status", "grandTotal", "issuedAt", "updatedAt"])
+		.optional()
+		.default("issuedAt"),
 });
 export type ListBillsParams = z.infer<typeof listBillsParamsDto>;
