@@ -4,7 +4,7 @@ import {
   type Model,
   type InferSchemaType,
 } from "mongoose";
-import mongodb, { MongoError } from "mongodb";
+import { MongoError } from "mongodb";
 import { defineModel } from "@models/common";
 import { localDateKey } from "@lib/util";
 
@@ -20,10 +20,7 @@ export const Counter = defineModel<CounterDocument>("Counter", counterSchema);
 
 export async function nextNumber(
   prefix: string,
-  {
-    session,
-    withDate,
-  }: { session?: mongodb.ClientSession; withDate?: boolean } = {},
+  { withDate }: { withDate?: boolean },
 ) {
   const key = withDate ? `${prefix}-${localDateKey()}` : prefix;
 
@@ -31,7 +28,7 @@ export async function nextNumber(
     Counter.findByIdAndUpdate(
       key,
       { $inc: { seq: 1 } },
-      { new: true, upsert: true, session },
+      { new: true, upsert: true },
     );
 
   let doc;
