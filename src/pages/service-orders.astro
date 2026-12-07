@@ -17,22 +17,6 @@ const paginated = orders as Paginated<ServiceOrderDocument>;
             Manage dining, tour, and massage orders
         </p>
     </div>
-    <button
-        id="open-service-order-dialog"
-        class="inline-flex items-center gap-2 mb-6 rounded-md border border-input bg-input/20 px-3 py-2 text-sm font-medium hover:bg-input/50 transition-colors"
-    >
-        New Service Order
-    </button>
-    <ServiceOrderFormDialog client:load />
-    <script>
-        document
-            .getElementById("open-service-order-dialog")
-            ?.addEventListener("click", () => {
-                window.dispatchEvent(
-                    new CustomEvent("open-service-order-dialog"),
-                );
-            });
-    </script>
     <ServiceOrderTable
         initialData={paginated.data}
         initialTotal={paginated.total}

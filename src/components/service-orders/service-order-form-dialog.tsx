@@ -1,5 +1,5 @@
 import { actions } from "astro:actions";
-import { useQuery } from "@components/hooks/use-query";
+import { useMutation, useQuery } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import {
 	Dialog,
@@ -27,11 +27,11 @@ import { toast } from "sonner";
 type FormValues = CreateServiceOrderRequest;
 
 type ServiceOrderDialogProps = {
-	onComplete: (order: ServiceOrderDocument) => void;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
 };
 
-export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) {
-	const [open, setOpen] = React.useState(false);
+export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialogProps) {
 	const [submitting, setSubmitting] = React.useState(false);
 	const [catalogItems, setCatalogItems] = React.useState<CatalogItemDocument[]>([]);
 
@@ -49,6 +49,8 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 			items: [{ itemId: "", quantity: 1, discountAmount: 0, notes: "" }],
 		},
 	});
+
+	const watch = form.watch;
 
 	const customersQuery = useQuery({
 		key: "service-order-customers",
@@ -90,7 +92,7 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 	}, [form]);
 
 	React.useEffect(() => {
-		const handler = (_event: Event) => {
+		if (open) {
 			form.reset({
 				customerId: undefined,
 				stayId: undefined,
@@ -100,11 +102,8 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 			});
 			setCatalogItems([]);
 			loadCatalogItems();
-			setOpen(true);
-		};
-		window.addEventListener("open-service-order-dialog", handler);
-		return () => window.removeEventListener("open-service-order-dialog", handler);
-	}, [form.reset, loadCatalogItems]);
+		}
+	}, [open, form.reset, loadCatalogItems]);
 
 	const handleBillingModeChange = (value: string | null) => {
 		if (value === null) return;
@@ -131,25 +130,28 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 		form.setValue("items", [...items]);
 	};
 
+	const createServiceOrder = useMutation({
+		key: "service-order",
+		mutate: actions.createServiceOrder,
+		onError: (error) => {
+			toast.error(error.message ?? "Failed to create order");
+		},
+		onSuccess: () => {
+			toast.success("Service order created");
+			onOpenChange(false);
+		},
+	});
+
 	const handleSubmit = async (values: FormValues) => {
 		setSubmitting(true);
-		const result = await actions.createServiceOrder(values);
+		await createServiceOrder(values);
 		setSubmitting(false);
-
-		if (result.error) {
-			toast.error(result.error.message ?? "Failed to create order");
-			return;
-		}
-
-		toast.success("Service order created");
-		setOpen(false);
-		onComplete(result.data as ServiceOrderDocument);
 	};
 
 	const filteredItems = catalogItems.filter((item) => item.name.toLowerCase().includes(""));
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
+		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="max-w-2xl p-0">
 				<DialogHeader>
 					<DialogTitle>Create Service Order</DialogTitle>
@@ -183,9 +185,9 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 
 						<div className="space-y-2">
 							<Label>Billing Mode</Label>
-							<Select value={form.getValues("billingMode")} onValueChange={handleBillingModeChange}>
+							<Select value={watch("billingMode")} onValueChange={handleBillingModeChange}>
 								<SelectTrigger className="w-full">
-									<SelectValue placeholder={form.getValues("billingMode")} />
+									<SelectValue placeholder={watch("billingMode")} />
 								</SelectTrigger>
 								<SelectContent>
 									<SelectItem value="PAY_NOW">Pay Now (charge directly)</SelectItem>
@@ -194,7 +196,7 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 							</Select>
 						</div>
 
-						{form.getValues("billingMode") === "CHARGE_TO_ROOM" && (
+						{watch("billingMode") === "CHARGE_TO_ROOM" && (
 							<div className="space-y-2">
 								<Label>Stay / Room</Label>
 								<Select
@@ -218,9 +220,9 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 
 						<div className="space-y-2">
 							<Label>Category</Label>
-							<Select value={form.getValues("category")} onValueChange={handleCategoryChange}>
+							<Select value={watch("category")} onValueChange={handleCategoryChange}>
 								<SelectTrigger className="w-full">
-									<SelectValue placeholder={form.getValues("category")} />
+									<SelectValue placeholder={watch("category")} />
 								</SelectTrigger>
 								<SelectContent>
 									<SelectItem value="DINING">Dining</SelectItem>
@@ -234,7 +236,7 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 					<div className="space-y-2">
 						<Label>Items</Label>
 						<div className="space-y-3 rounded-lg border p-4">
-							{form.getValues("items").map((item, index) => (
+							{watch("items").map((item, index) => (
 								<div key={item.itemId} className="flex items-center gap-3">
 									<div className="flex-1">
 										<Label className="text-xs">Catalog Item</Label>
@@ -297,7 +299,7 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 										variant="destructive"
 										size="icon-sm"
 										onClick={() => removeItem(index)}
-										disabled={form.getValues("items").length <= 1}
+										disabled={watch("items").length <= 1}
 									>
 										<Trash2 className="h-4 w-4" />
 									</Button>
@@ -316,7 +318,7 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 					</div>
 
 					<DialogFooter>
-						<Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
+						<Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
 							Cancel
 						</Button>
 						<Button type="submit" disabled={submitting}>

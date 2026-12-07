@@ -54,7 +54,12 @@ export const useQuery = <T, L, Q = undefined>({
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies(load): suppress dependency load
 	// biome-ignore lint/correctness/useExhaustiveDependencies(loadQuery): suppress dependency loadQuery
+	// biome-ignore lint/correctness/useExhaustiveDependencies(initial): initial is intentionally not a dependency
 	React.useEffect(() => {
+		// Skip the initial load when initial data is already provided (server-rendered).
+		// refetch starts at 0 and is only incremented by mutations, so refetch === 0 means first mount.
+		if (refetch === 0 && initial) return;
+
 		const params = { ...loadQuery, ...pagination, search: query };
 		if (!params.sortBy) {
 			// @ts-expect-error can be undefined
