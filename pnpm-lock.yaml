@@ -56,6 +56,9 @@ importers:
       jose:
         specifier: ^6.3.0
         version: 6.3.0
+      jotai:
+        specifier: ^3.1.0
+        version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
       lucide-react:
         specifier: ^1.88.0
         version: 1.88.0(@types/react@19.3.3)(react@19.3.1)
@@ -2360,6 +2363,18 @@ packages:
 
   jose@6.3.0:
     resolution: {integrity: sha512-LlJZRLi7aBKfJWPFaikQ28HrxWWDU6a0j6zW0L/N+4rpZ5zdTWuf6QlBwGlsJufZuh/rajqt1Hx4JIZ6LaSqFg==}
+
+  jotai@3.1.0:
+    resolution: {integrity: sha512-WF8XycAynX1HqDuJuyG8RVqN/oXhXB6ZAbBXkvFt32zlpdlUMZT7I2jRbDqCOP42QCYmuBUiCfpWGl39o1sTfg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@types/react': '>=18.0.0'
+      react: '>=18.0.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react:
+        optional: true
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -5777,6 +5792,11 @@ snapshots:
   jiti@2.7.0: {}
 
   jose@6.3.0: {}
+
+  jotai@3.1.0(@types/react@19.3.3)(react@19.3.1):
+    optionalDependencies:
+      '@types/react': 19.3.3
+      react: 19.3.1
 
   js-tokens@4.0.0: {}
 

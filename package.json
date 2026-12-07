@@ -32,6 +32,7 @@
     "cn": "^0.5.2",
     "currency.js": "^2.0.4",
     "jose": "^6.3.0",
+    "jotai": "^3.1.0",
     "lucide-react": "^1.88.0",
     "mongodb": "^7.10.0",
     "mongodb-memory-server": "^11.4.0",

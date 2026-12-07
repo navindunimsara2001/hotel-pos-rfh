@@ -2,6 +2,7 @@ import { actions } from "astro:actions";
 import { SelectFormField } from "@components/custom/form/select-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
 import { FormDialog } from "@components/custom/form-dialog";
+import { useMutation } from "@components/hooks/use-query";
 import { SelectItem } from "@components/ui/select";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,11 +14,10 @@ import { toast } from "sonner";
 interface CustomerFormProps {
 	open: boolean;
 	onClose: () => void;
-	onSuccess: () => void;
 	customer?: CustomerDocument;
 }
 
-export function CustomerForm({ open, onClose, onSuccess, customer }: CustomerFormProps) {
+export function CustomerForm({ open, onClose, customer }: CustomerFormProps) {
 	const isEdit = !!customer;
 
 	const form = useForm<CustomerRequest>({
@@ -33,28 +33,29 @@ export function CustomerForm({ open, onClose, onSuccess, customer }: CustomerFor
 		},
 	});
 
+	const createCustomer = useMutation({
+		key: "customer",
+		mutate: actions.createCustomer,
+		onSuccess: () => toast.success("Customer created successfully"),
+	});
+
+	const updateCustomer = useMutation({
+		key: "customer",
+		mutate: actions.updateCustomer,
+		onSuccess: () => toast.success("Customer updated successfully"),
+	});
+
 	const onSubmit = async (values: CustomerRequest) => {
 		try {
 			if (isEdit && customer) {
-				const result = await actions.updateCustomer({
+				await updateCustomer({
 					id: customer._id.toString(),
 					...values,
 				});
-				if (result.error) {
-					toast.error(result.error.message);
-					return;
-				}
-				toast.success("Customer updated successfully");
 			} else {
-				const result = await actions.createCustomer(values);
-				if (result.error) {
-					toast.error(result.error.message);
-					return;
-				}
-				toast.success("Customer created successfully");
+				await createCustomer(values);
 			}
 
-			onSuccess();
 			onClose();
 		} catch (_error) {
 			toast.error("An unexpected error occurred");

@@ -1,25 +1,19 @@
-import type { ActionError, SafeResult } from "astro:actions";
+import type { UseQueryResult } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import { Input } from "@components/ui/input";
 import { Label } from "@components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@components/ui/table";
-import type { Paginated, PaginationParams } from "@dto/paginated.dto";
-import { useDebouncedCallback } from "@tanstack/react-pacer";
 import { SortOrder } from "@types";
 import { cn } from "cn";
 import { ArrowUpDown, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import * as React from "react";
-import { toast } from "sonner";
 
-export interface DataTableProps<L, T> {
+export interface DataTableProps<T> {
 	columns: ColumnDef<T>[];
-	initialData: T[];
-	initialTotal: number;
-	loader: (params: L) => Promise<SafeResult<ActionError, Paginated<T>>>;
-	reloadKey?: number;
 	isLoading?: boolean;
 	rowActions?: RowAction<T>[];
+	query: UseQueryResult<T>;
 	addAction?: {
 		label?: string;
 		onAdd: () => void;
@@ -45,47 +39,15 @@ export interface RowAction<T> {
 
 const PAGE_SIZES = [10, 25, 50, 100];
 
-export function DataTable<L extends PaginationParams, T extends { _id: object }>({
+export function DataTable<T extends { _id: object }>({
 	columns,
-	initialData,
-	initialTotal,
-	loader,
-	reloadKey = 0,
 	rowActions,
 	addAction,
-}: DataTableProps<L, T>) {
-	const [page, setPage] = React.useState(1);
-	const [pageSize, setPageSize] = React.useState(10);
-	const [sortBy, setSortBy] = React.useState<string>(columns[0]?.key ?? "");
-	const [sortOrder, setSortOrder] = React.useState<SortOrder>(SortOrder.Asc);
-	const [search, setSearch] = React.useState("");
-
-	const [data, setData] = React.useState<T[]>(initialData);
-	const [totalCount, setTotalCount] = React.useState(initialTotal);
-
-	const canGoBack = page > 1;
-	const totalPages = Math.ceil(totalCount / pageSize);
-	const canGoForward = page < totalPages;
-
-	const searchCallback = useDebouncedCallback(
-		(query: string) => {
-			setSearch(query);
-			setPage(1);
-		},
-		{ wait: 250 },
-	);
-
-	React.useEffect(() => {
-		loader({ page, limit: pageSize, search, sortBy, sortOrder } as L).then((result) => {
-			if (result.error) {
-				toast.error(result.error.message);
-				return { data: [], total: 0, page: 1, limit: 10, totalPages: 0 };
-			}
-
-			setData(result.data.data);
-			setTotalCount(result.data.total);
-		});
-	}, [loader, page, pageSize, search, sortBy, sortOrder]);
+	query: data,
+}: DataTableProps<T>) {
+	const canGoBack = data.query.page > 1;
+	const totalPages = Math.ceil(data.total / data.query.limit);
+	const canGoForward = data.query.page < totalPages;
 
 	return (
 		<div className="space-y-4">
@@ -106,7 +68,7 @@ export function DataTable<L extends PaginationParams, T extends { _id: object }>
 						<Input
 							type="search"
 							placeholder="Search..."
-							onChange={(e) => searchCallback(e.target.value)}
+							onChange={(e) => data.setQuery(e.target.value)}
 							className="w-64"
 						/>
 					</div>
@@ -114,14 +76,13 @@ export function DataTable<L extends PaginationParams, T extends { _id: object }>
 					<div className="flex items-center gap-2">
 						<Label htmlFor="page-size">Rows per page</Label>
 						<Select
-							value={pageSize.toString()}
+							value={data.query.limit.toString()}
 							onValueChange={(value) => {
-								setPageSize(Number(value));
-								setPage(1);
+								data.updateQuery({ limit: Number(value), page: 1 });
 							}}
 						>
 							<SelectTrigger className="w-20">
-								<SelectValue placeholder={pageSize.toString()} />
+								<SelectValue placeholder={data.query.limit.toString()} />
 							</SelectTrigger>
 							<SelectContent>
 								{PAGE_SIZES.map((size) => (
@@ -152,10 +113,10 @@ export function DataTable<L extends PaginationParams, T extends { _id: object }>
 										column.sortable
 											? () => {
 													const newOrder =
-														sortBy === column.key && sortOrder === SortOrder.Asc ? SortOrder.Desc : SortOrder.Asc;
-													setSortBy(column.key);
-													setSortOrder(newOrder);
-													setPage(1);
+														data.query.sortBy === column.key && data.query.sortOrder === SortOrder.Asc
+															? SortOrder.Desc
+															: SortOrder.Asc;
+													data.updateQuery({ sortBy: column.key, sortOrder: newOrder, page: 1 });
 												}
 											: undefined
 									}
@@ -166,7 +127,11 @@ export function DataTable<L extends PaginationParams, T extends { _id: object }>
 											<ArrowUpDown
 												className={cn(
 													"h-4 w-4 opacity-50",
-													sortBy === column.key ? (sortOrder === SortOrder.Asc ? "rotate-180" : "") : "opacity-20",
+													data.query.sortBy === column.key
+														? data.query.sortOrder === SortOrder.Asc
+															? "rotate-180"
+															: ""
+														: "opacity-20",
 												)}
 											/>
 										)}
@@ -177,7 +142,7 @@ export function DataTable<L extends PaginationParams, T extends { _id: object }>
 						</tr>
 					</TableHeader>
 					<TableBody>
-						{data.map((row) => (
+						{data.items.map((row) => (
 							<TableRow key={row._id.toString()}>
 								{columns.map((column) => (
 									<TableCell key={column.key} className={column.className}>
@@ -201,7 +166,7 @@ export function DataTable<L extends PaginationParams, T extends { _id: object }>
 								)}
 							</TableRow>
 						))}
-						{data.length === 0 && (
+						{data.items.length === 0 && (
 							<tr>
 								<TableCell
 									colSpan={columns.length + (rowActions ? 1 : 0)}
@@ -218,16 +183,26 @@ export function DataTable<L extends PaginationParams, T extends { _id: object }>
 			{/* Pagination */}
 			<div className="flex items-center justify-between">
 				<div className="flex items-center gap-2 text-xs text-muted-foreground">
-					Showing <strong>{((page - 1) * pageSize + 1).toLocaleString()}</strong> to{" "}
-					<strong>{Math.min(page * pageSize, totalCount).toLocaleString()}</strong> of{" "}
-					<strong>{totalCount.toLocaleString()}</strong> results
+					Showing <strong>{((data.query.page - 1) * data.query.limit + 1).toLocaleString()}</strong> to{" "}
+					<strong>{Math.min(data.query.page * data.query.limit, data.total).toLocaleString()}</strong> of{" "}
+					<strong>{data.total.toLocaleString()}</strong> results
 				</div>
 
 				<div className="flex items-center gap-2">
-					<Button variant="outline" size="sm" disabled={!canGoBack} onClick={() => setPage((prev) => prev - 1)}>
+					<Button
+						variant="outline"
+						size="sm"
+						disabled={!canGoBack}
+						onClick={() => data.updateQuery({ page: data.query.page - 1 })}
+					>
 						<ChevronLeft className="h-4 w-4" />
 					</Button>
-					<Button variant="outline" size="sm" disabled={!canGoForward} onClick={() => setPage((prev) => prev + 1)}>
+					<Button
+						variant="outline"
+						size="sm"
+						disabled={!canGoForward}
+						onClick={() => data.updateQuery({ page: data.query.page + 1 })}
+					>
 						<ChevronRight className="h-4 w-4" />
 					</Button>
 				</div>

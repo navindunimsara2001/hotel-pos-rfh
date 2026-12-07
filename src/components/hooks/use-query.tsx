@@ -1,0 +1,119 @@
+import type { ActionError, SafeResult } from "astro:actions";
+import type { Paginated } from "@dto/paginated.dto";
+import { useDebouncedCallback } from "@tanstack/react-pacer";
+import { SortOrder } from "@types";
+import { atom, useAtom, useAtomValue } from "jotai";
+import React, { useCallback } from "react";
+import { toast } from "sonner";
+
+const queryInvalidate = atom<Record<string, number>>({});
+
+type UseQueryProps<T, L, Q> = {
+	initial?: { data: T[]; count: number };
+	load: (params: L) => Promise<SafeResult<ActionError, Paginated<T>>>;
+	query?: Q;
+	key: string;
+};
+
+export type QueryState<T> = { items: T[]; total: number; refetch: unknown };
+export type QueryPagination = { page: number; limit: number; sortBy: string; sortOrder: SortOrder };
+
+export type UseQueryResult<T> = QueryState<T> & {
+	setQuery: (v: string) => void;
+	query: QueryPagination;
+	updateQuery: (q: Partial<QueryPagination>) => void;
+};
+
+export const useQuery = <T, L, Q = undefined>({
+	initial,
+	query: loadQuery,
+	load,
+	key,
+}: UseQueryProps<T, L, Q>): UseQueryResult<T> => {
+	const [pagination, setPagination] = React.useState<QueryPagination>({
+		page: 1,
+		limit: 10,
+		sortBy: "",
+		sortOrder: SortOrder.Asc,
+	});
+	const [query, setQuery] = React.useState("");
+	const [data, setData] = React.useState<QueryState<T>>({
+		items: initial?.data ?? [],
+		total: initial?.count ?? 0,
+		refetch: -1,
+	});
+	const refetch = useAtomValue(queryInvalidate)[key] ?? 0;
+
+	const searchCallback = useDebouncedCallback(
+		(query: string) => {
+			setQuery(query);
+			setPagination({ ...pagination, page: 1 });
+		},
+		{ wait: 250 },
+	);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies(load): suppress dependency load
+	// biome-ignore lint/correctness/useExhaustiveDependencies(loadQuery): suppress dependency loadQuery
+	React.useEffect(() => {
+		const params = { ...loadQuery, ...pagination, search: query };
+		if (!params.sortBy) {
+			// @ts-expect-error can be undefined
+			params.sortBy = undefined;
+		}
+
+		load(params as L).then((result) => {
+			if (result.error) {
+				toast.error(result.error.message);
+				setData({ items: [], total: 0, refetch: -1 });
+			} else {
+				setData({ items: result.data.data, total: result.data.total, refetch });
+			}
+		});
+	}, [query, pagination, refetch]);
+
+	const updateQuery = useCallback(
+		(v: Partial<QueryPagination>) => {
+			setPagination({ ...pagination, ...v });
+		},
+		[pagination],
+	);
+
+	return { ...data, setQuery: searchCallback, updateQuery, query: pagination };
+};
+
+export type MutationProps<V> = {
+	mutate: (params: V) => Promise<SafeResult<ActionError, unknown>>;
+	onSuccess?: () => void;
+	onError?: (err: unknown) => void;
+	key: string;
+};
+
+export const useMutation = <V,>(props: MutationProps<V>) => {
+	const [refetch, setRefetch] = useAtom(queryInvalidate);
+
+	return useCallback(
+		async (v: V) => {
+			try {
+				const result = await props.mutate(v);
+				if (result.error) {
+					if (props.onError) {
+						props.onError(result.error);
+					} else {
+						toast.error(result.error.message);
+						throw result.error.message;
+					}
+				} else {
+					props.onSuccess?.call(null);
+				}
+			} catch (e) {
+				if (props.onError) {
+					props.onError(e);
+				}
+				throw e;
+			} finally {
+				setRefetch({ ...refetch, [props.key]: (refetch[props.key] ?? 1) + 1 });
+			}
+		},
+		[props, refetch, setRefetch],
+	);
+};

@@ -1,4 +1,5 @@
 import { actions } from "astro:actions";
+import { useMutation } from "@components/hooks/use-query";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@components/ui/dialog";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
 import { type StayRoomEntry, stayRoomEntryDto } from "@dto/stay.dto";
@@ -47,6 +48,20 @@ export function StayCheckinDialog() {
 			expectedCheckOutDate: undefined,
 			externalReservationRef: "",
 			notes: "",
+		},
+	});
+
+	const createStay = useMutation({
+		key: "stay",
+		mutate: actions.createStay,
+		onSuccess: () => {
+			toast.success("Guest checked in successfully");
+			resetWizard();
+			setOpen(false);
+		},
+		onError: () => {
+			toast.error("Check-in failed");
+			setSubmitting(false);
 		},
 	});
 
@@ -111,24 +126,11 @@ export function StayCheckinDialog() {
 		if (!customer) return;
 
 		setSubmitting(true);
-		const result = await actions.createStay({
+		await createStay({
 			customerId: customer._id.toString(),
 			...values,
 		});
 		setSubmitting(false);
-
-		if (result.error) {
-			toast.error(result.error.message ?? "Check-in failed");
-			return;
-		}
-		if (!result.data) {
-			toast.error("Check-in failed: customer not found");
-			return;
-		}
-
-		toast.success("Guest checked in successfully");
-		resetWizard();
-		setOpen(false);
 	};
 
 	const goBack = () => setStep((s) => (s <= 1 ? 1 : ((s - 1) as Step)));

@@ -3,6 +3,7 @@ import { CheckboxFormField } from "@components/custom/form/checkbox-form-field";
 import { NumberFormField } from "@components/custom/form/number-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
 import { FormDialog } from "@components/custom/form-dialog";
+import { useMutation } from "@components/hooks/use-query";
 import { type MassageCreateRequest, massageInputSchema } from "@dto/catalog-item.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { MassageDocument } from "@types";
@@ -16,7 +17,6 @@ type MassageFormValues = MassageCreateRequest;
 interface MassageFormProps {
 	open: boolean;
 	onClose: () => void;
-	onSuccess: () => void;
 	item?: MassageDocument;
 }
 
@@ -30,7 +30,7 @@ const defaultMassageValues = (item?: MassageDocument): MassageFormValues => ({
 	therapyType: item?.therapyType ?? "",
 });
 
-export function MassageForm({ open, onClose, onSuccess, item }: MassageFormProps) {
+export function MassageForm({ open, onClose, item }: MassageFormProps) {
 	const isEdit = !!item;
 	const form = useForm<MassageFormValues>({
 		resolver: zodResolver(massageInputSchema) as Resolver<MassageFormValues>,
@@ -41,29 +41,40 @@ export function MassageForm({ open, onClose, onSuccess, item }: MassageFormProps
 		form.reset(defaultMassageValues(item));
 	}, [item, form]);
 
+	const createMassage = useMutation({
+		key: "catalog-item",
+		mutate: actions.createCatalogItem,
+		onSuccess: () => {
+			toast.success("Massage created successfully");
+			onClose();
+		},
+		onError: () => {
+			toast.error("Failed to create massage");
+		},
+	});
+
+	const updateMassage = useMutation({
+		key: "catalog-item",
+		mutate: actions.updateCatalogItem,
+		onSuccess: () => {
+			toast.success("Massage updated successfully");
+			onClose();
+		},
+		onError: () => {
+			toast.error("Failed to update massage");
+		},
+	});
+
 	const onSubmit = async (values: MassageFormValues) => {
 		try {
 			if (isEdit && item) {
-				const result = await actions.updateCatalogItem({
+				await updateMassage({
 					id: item._id.toString(),
 					...values,
 				});
-				if (result.error) {
-					toast.error(result.error.message);
-					return;
-				}
-				toast.success("Massage updated successfully");
 			} else {
-				const result = await actions.createCatalogItem(values);
-				if (result.error) {
-					toast.error(result.error.message);
-					return;
-				}
-				toast.success("Massage created successfully");
+				await createMassage(values);
 			}
-
-			onSuccess();
-			onClose();
 		} catch (_error) {
 			toast.error("An unexpected error occurred");
 		}

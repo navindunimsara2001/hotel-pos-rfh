@@ -1,10 +1,9 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
-import type { ListServiceOrdersParams } from "@dto/service-order.dto";
+import { useMutation, useQuery } from "@components/hooks/use-query";
 import type { ServiceOrderDocument } from "@types";
 import { OrderStatus, ServiceOrderSortBy } from "@types";
 import { CheckCircle2, Trash2 } from "lucide-react";
-import * as React from "react";
 import { toast } from "sonner";
 
 const STATUS_VARIANTS: Record<string, string> = {
@@ -67,31 +66,34 @@ const SERVICE_ORDER_COLUMNS = [
 interface ServiceOrderTableProps {
 	initialData: ServiceOrderDocument[];
 	initialTotal: number;
-	reloadKey?: number;
 }
 
-export function ServiceOrderTable({ initialData, initialTotal, reloadKey = 0 }: ServiceOrderTableProps) {
-	const [tableReloadKey, setTableReloadKey] = React.useState(reloadKey);
+export function ServiceOrderTable({ initialData, initialTotal }: ServiceOrderTableProps) {
+	const serviceOrderQuery = useQuery({
+		key: "service-order",
+		initial: { count: initialTotal, data: initialData },
+		load: actions.getServiceOrders,
+	});
+
+	const completeServiceOrder = useMutation({
+		key: "service-order",
+		mutate: actions.completeServiceOrder,
+		onSuccess: () => toast.success("Order completed"),
+	});
+
+	const deleteServiceOrder = useMutation({
+		key: "service-order",
+		mutate: actions.deleteServiceOrder,
+		onSuccess: () => toast.success("Order deleted"),
+	});
 
 	const handleComplete = async (orderId: string) => {
-		const result = await actions.completeServiceOrder({ id: orderId });
-		if (result.error) {
-			toast.error(result.error.message ?? "Failed to complete order");
-			return;
-		}
-		toast.success("Order completed");
-		setTableReloadKey((k) => k + 1);
+		await completeServiceOrder({ id: orderId });
 	};
 
 	const handleDelete = async (orderId: string) => {
 		if (!window.confirm("Delete this order?")) return;
-		const result = await actions.deleteServiceOrder({ id: orderId });
-		if (result.error) {
-			toast.error(result.error.message ?? "Failed to delete order");
-			return;
-		}
-		toast.success("Order deleted");
-		setTableReloadKey((k) => k + 1);
+		await deleteServiceOrder({ id: orderId });
 	};
 
 	const rowActions = [
@@ -120,14 +122,7 @@ export function ServiceOrderTable({ initialData, initialTotal, reloadKey = 0 }: 
 
 	return (
 		<div className="space-y-4">
-			<DataTable
-				columns={SERVICE_ORDER_COLUMNS}
-				initialData={initialData}
-				initialTotal={initialTotal}
-				loader={(v: ListServiceOrdersParams) => actions.getServiceOrders(v)}
-				reloadKey={tableReloadKey}
-				rowActions={rowActions}
-			/>
+			<DataTable columns={SERVICE_ORDER_COLUMNS} query={serviceOrderQuery} rowActions={rowActions} />
 		</div>
 	);
 }

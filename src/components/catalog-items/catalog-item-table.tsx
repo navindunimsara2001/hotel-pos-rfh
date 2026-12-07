@@ -1,6 +1,6 @@
 import { actions } from "astro:actions";
-import type { ListCatalogItemsParams } from "@actions/catalog-items";
 import { DataTable } from "@components/custom/data-table";
+import { useMutation, useQuery } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import type { CatalogItemDocument, DishDocument, MassageDocument, TourDocument } from "@types";
 import { CatalogItemSortBy, Category } from "@types";
@@ -66,33 +66,32 @@ export function CatalogItemTable({ initialData, initialTotal }: CatalogItemTable
 	const [openEdit, setOpenEdit] = React.useState(false);
 	const [editingItem, setEditingItem] = React.useState<CatalogItemDocument | undefined>(undefined);
 
-	// Forces the DataTable to re-run its loader after a mutation.
-	const [reloadKey, setReloadKey] = React.useState(0);
+	const catalogItemQuery = useQuery({
+		key: "catalog-item",
+		initial: { count: initialTotal, data: initialData },
+		load: actions.getCatalogItems,
+	});
+
+	const deleteCatalogItem = useMutation({
+		key: "catalog-item",
+		mutate: actions.deleteCatalogItem,
+		onSuccess: () => toast.success("Catalog item deleted successfully"),
+	});
 
 	const handleDelete = async (id: string) => {
 		if (!window.confirm("Are you sure you want to delete this catalog item?")) {
 			return;
 		}
 
-		const result = await actions.deleteCatalogItem({ id });
-		if (result.error) {
-			toast.error(result.error.message);
-			return;
-		}
-
-		toast.success("Catalog item deleted successfully");
-
-		setReloadKey((prev) => prev + 1);
+		await deleteCatalogItem({ id });
 	};
 
-	const handleAddSuccess = () => {
-		setReloadKey((prev) => prev + 1);
-	};
-
-	const handleEditSuccess = () => {
+	const onClose = () => {
 		setOpenEdit(false);
+		setOpenAddDish(false);
+		setOpenAddMassage(false);
+		setOpenAddTour(false);
 		setEditingItem(undefined);
-		setReloadKey((prev) => prev + 1);
 	};
 
 	const rowActions = [
@@ -121,47 +120,25 @@ export function CatalogItemTable({ initialData, initialTotal }: CatalogItemTable
 				<Button onClick={() => setOpenAddMassage(true)}>Add Massage</Button>
 			</div>
 
-			<DishForm open={openAddDish} onClose={() => setOpenAddDish(false)} onSuccess={handleAddSuccess} />
-			<TourForm open={openAddTour} onClose={() => setOpenAddTour(false)} onSuccess={handleAddSuccess} />
-			<MassageForm open={openAddMassage} onClose={() => setOpenAddMassage(false)} onSuccess={handleAddSuccess} />
+			<DishForm open={openAddDish} onClose={onClose} />
+			<TourForm open={openAddTour} onClose={onClose} />
+			<MassageForm open={openAddMassage} onClose={onClose} />
 
 			{editingItem && (
 				<>
 					{(editingItem as CatalogItemRow).category === Category.DINING && (
-						<DishForm
-							open={openEdit}
-							onClose={() => setOpenEdit(false)}
-							onSuccess={handleEditSuccess}
-							item={editingItem as DishDocument}
-						/>
+						<DishForm open={openEdit} onClose={onClose} item={editingItem as DishDocument} />
 					)}
 					{(editingItem as CatalogItemRow).category === Category.TOUR && (
-						<TourForm
-							open={openEdit}
-							onClose={() => setOpenEdit(false)}
-							onSuccess={handleEditSuccess}
-							item={editingItem as TourDocument}
-						/>
+						<TourForm open={openEdit} onClose={onClose} item={editingItem as TourDocument} />
 					)}
 					{(editingItem as CatalogItemRow).category === Category.MASSAGE && (
-						<MassageForm
-							open={openEdit}
-							onClose={() => setOpenEdit(false)}
-							onSuccess={handleEditSuccess}
-							item={editingItem as MassageDocument}
-						/>
+						<MassageForm open={openEdit} onClose={onClose} item={editingItem as MassageDocument} />
 					)}
 				</>
 			)}
 
-			<DataTable
-				columns={CATALOG_ITEM_COLUMNS}
-				initialData={initialData}
-				initialTotal={initialTotal}
-				loader={(params: ListCatalogItemsParams) => actions.getCatalogItems(params)}
-				reloadKey={reloadKey}
-				rowActions={rowActions}
-			/>
+			<DataTable columns={CATALOG_ITEM_COLUMNS} query={catalogItemQuery} rowActions={rowActions} />
 		</div>
 	);
 }

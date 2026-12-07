@@ -1,6 +1,6 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
-import type { ListCustomersParams } from "@dto/customer.dto";
+import { useMutation, useQuery } from "@components/hooks/use-query";
 import type { CustomerDocument } from "@types";
 import { CustomerSortBy } from "@types";
 import { DeleteIcon, Edit3Icon } from "lucide-react";
@@ -47,36 +47,26 @@ interface CustomerTableProps {
 }
 
 export function CustomerTable({ initialData, initialTotal }: CustomerTableProps) {
-	const [openAdd, setOpenAdd] = React.useState(false);
-	const [openEdit, setOpenEdit] = React.useState(false);
+	const [openDialog, setOpenDialog] = React.useState(false);
 	const [editingCustomer, setEditingCustomer] = React.useState<CustomerDocument | undefined>(undefined);
 
-	// Forces the DataTable to re-run its loader after a mutation.
-	const [reloadKey, setReloadKey] = React.useState(0);
+	const customerQuery = useQuery({
+		key: "customer",
+		initial: { count: initialTotal, data: initialData },
+		load: actions.getCustomers,
+	});
+
+	const deleteCustomer = useMutation({
+		key: "customer",
+		mutate: actions.deleteCustomer,
+		onSuccess: () => {
+			toast.success("Customer deleted successfully");
+		},
+	});
 
 	const handleDelete = async (id: string) => {
 		if (!window.confirm("Are you sure you want to delete this customer?")) return;
-
-		const result = await actions.deleteCustomer({ id: id });
-		if (result.error) {
-			toast.error(result.error.message);
-			return;
-		}
-
-		toast.success("Customer deleted successfully");
-
-		setReloadKey((prev) => prev + 1);
-	};
-
-	const handleAddSuccess = () => {
-		setOpenAdd(false);
-		setReloadKey((prev) => prev + 1);
-	};
-
-	const handleEditSuccess = () => {
-		setOpenEdit(false);
-		setEditingCustomer(undefined);
-		setReloadKey((prev) => prev + 1);
+		await deleteCustomer({ id: id });
 	};
 
 	const rowActions = [
@@ -86,7 +76,7 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
 			variant: "outline" as const,
 			onClick: (row: CustomerDocument) => {
 				setEditingCustomer(row);
-				setOpenEdit(true);
+				setOpenDialog(true);
 			},
 		},
 		{
@@ -99,25 +89,18 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
 
 	return (
 		<div className="space-y-4">
-			<CustomerForm open={openAdd} onClose={() => setOpenAdd(false)} onSuccess={handleAddSuccess} />
-
-			<CustomerForm
-				open={openEdit}
-				onClose={() => setOpenEdit(false)}
-				onSuccess={handleEditSuccess}
-				customer={editingCustomer}
-			/>
+			<CustomerForm open={openDialog} onClose={() => setOpenDialog(false)} customer={editingCustomer} />
 
 			<DataTable
 				columns={CUSTOMER_COLUMNS}
-				initialData={initialData}
-				initialTotal={initialTotal}
-				loader={(v: ListCustomersParams) => actions.getCustomers(v)}
-				reloadKey={reloadKey}
+				query={customerQuery}
 				rowActions={rowActions}
 				addAction={{
 					label: "Add Customer",
-					onAdd: () => setOpenAdd(true),
+					onAdd: () => {
+						setEditingCustomer(undefined);
+						setOpenDialog(true);
+					},
 				}}
 			/>
 		</div>

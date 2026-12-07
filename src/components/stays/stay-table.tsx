@@ -1,6 +1,6 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
-import type { ListStaysParams } from "@dto/stay.dto";
+import { useQuery } from "@components/hooks/use-query";
 import type { StayDocument } from "@types";
 import { StaySortBy, StayStatus } from "@types";
 import { DollarSign } from "lucide-react";
@@ -61,18 +61,20 @@ interface StayTableProps {
 	initialData: StayDocument[];
 	initialTotal: number;
 	onCheckout?: (stayId: string) => void;
-	reloadKey?: number;
 }
 
-export function StayTable({ initialData, initialTotal, onCheckout, reloadKey = 0 }: StayTableProps) {
+export function StayTable({ initialData, initialTotal, onCheckout }: StayTableProps) {
+	const stayQuery = useQuery({
+		key: "stay",
+		initial: { count: initialTotal, data: initialData },
+		load: actions.getStays,
+	});
+
 	return (
 		<div className="space-y-4">
 			<DataTable
 				columns={STAY_COLUMNS}
-				initialData={initialData}
-				initialTotal={initialTotal}
-				loader={(v: ListStaysParams) => actions.getStays(v)}
-				reloadKey={reloadKey}
+				query={stayQuery}
 				rowActions={[
 					{
 						label: "Checkout",

@@ -1,4 +1,5 @@
 import { actions } from "astro:actions";
+import { useQuery } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import {
 	Dialog,
@@ -15,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { Paginated } from "@dto/paginated.dto";
 import { type CreateServiceOrderRequest, createServiceOrderDto } from "@dto/service-order.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { CatalogItemDocument, CustomerDocument, ServiceOrderDocument, StayDocument } from "@types";
+import type { CatalogItemDocument, ServiceOrderDocument } from "@types";
 import { BillingMode, Category, StayStatus } from "@types";
 import { CheckCircle2, Loader2, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
@@ -32,8 +33,6 @@ type ServiceOrderDialogProps = {
 export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) {
 	const [open, setOpen] = React.useState(false);
 	const [submitting, setSubmitting] = React.useState(false);
-	const [customers, setCustomers] = React.useState<Array<{ _id: string; fullName: string }>>([]);
-	const [stays, setStays] = React.useState<Array<{ _id: string; roomNumber: string; guestName: string }>>([]);
 	const [catalogItems, setCatalogItems] = React.useState<CatalogItemDocument[]>([]);
 
 	const form = useForm<CreateServiceOrderRequest>({
@@ -51,33 +50,32 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 		},
 	});
 
-	const loadCustomers = React.useCallback(async () => {
-		const result = await actions.getCustomers({
-			page: 1,
-			limit: 100,
-			search: "",
-		});
-		if (result.error) return;
-		const data = result.data as Paginated<CustomerDocument>;
-		setCustomers(data.data.map((c) => ({ _id: c._id.toString(), fullName: c.fullName })));
-	}, []);
+	const customersQuery = useQuery({
+		key: "service-order-customers",
+		load: actions.getCustomers,
+		query: {},
+	});
 
-	const loadStays = React.useCallback(async () => {
-		const result = await actions.getStays({
-			page: 1,
-			limit: 100,
-			where: { status: StayStatus.CHECKED_IN },
-		});
-		if (result.error) return;
-		const data = result.data as Paginated<StayDocument>;
-		setStays(
-			data.data.map((s) => ({
+	const staysQuery = useQuery({
+		key: "service-order-stays",
+		load: actions.getStays,
+		query: { where: { status: StayStatus.CHECKED_IN } },
+	});
+
+	const customers = React.useMemo(
+		() => customersQuery.items.map((c) => ({ _id: c._id.toString(), fullName: c.fullName })),
+		[customersQuery.items],
+	);
+
+	const stays = React.useMemo(
+		() =>
+			staysQuery.items.map((s) => ({
 				_id: s._id.toString(),
 				roomNumber: s.roomNumber,
 				guestName: s.guestName,
 			})),
-		);
-	}, []);
+		[staysQuery.items],
+	);
 
 	const loadCatalogItems = React.useCallback(async () => {
 		const result = await actions.getCatalogItems({
@@ -93,9 +91,6 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 
 	React.useEffect(() => {
 		const handler = (_event: Event) => {
-			setCustomers([]);
-			setStays([]);
-			setCatalogItems([]);
 			form.reset({
 				customerId: undefined,
 				stayId: undefined,
@@ -103,14 +98,13 @@ export function ServiceOrderFormDialog({ onComplete }: ServiceOrderDialogProps) 
 				category: Category.DINING,
 				items: [{ itemId: "", quantity: 1, discountAmount: 0, notes: "" }],
 			});
-			loadCustomers();
-			loadStays();
+			setCatalogItems([]);
 			loadCatalogItems();
 			setOpen(true);
 		};
 		window.addEventListener("open-service-order-dialog", handler);
 		return () => window.removeEventListener("open-service-order-dialog", handler);
-	}, [form.reset, loadCustomers, loadStays, loadCatalogItems]);
+	}, [form.reset, loadCatalogItems]);
 
 	const handleBillingModeChange = (value: string | null) => {
 		if (value === null) return;

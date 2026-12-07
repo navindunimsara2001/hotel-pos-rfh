@@ -1,4 +1,5 @@
 import { actions } from "astro:actions";
+import { useMutation } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import {
 	Dialog,
@@ -36,6 +37,21 @@ export function StayCheckoutDialog({ onComplete }: CheckoutDialogProps) {
 		},
 	});
 
+	const checkoutStay = useMutation({
+		key: "stay",
+		mutate: actions.checkoutStay,
+		onSuccess: () => {
+			toast.success("Stay checked out successfully");
+			setOpen(false);
+			setStayId(null);
+			onComplete();
+		},
+		onError: () => {
+			toast.error("Checkout failed");
+			setSubmitting(false);
+		},
+	});
+
 	React.useEffect(() => {
 		const handler = (event: Event) => {
 			const customEvent = event as CustomEvent<string>;
@@ -50,22 +66,12 @@ export function StayCheckoutDialog({ onComplete }: CheckoutDialogProps) {
 		if (!stayId) return;
 
 		setSubmitting(true);
-		const result = await actions.checkoutStay({
+		await checkoutStay({
 			stayId,
 			serviceChargePercent: values.serviceChargePercent,
 			taxPercent: values.taxPercent,
 		});
 		setSubmitting(false);
-
-		if (result.error) {
-			toast.error(result.error.message ?? "Checkout failed");
-			return;
-		}
-
-		toast.success("Stay checked out successfully");
-		setOpen(false);
-		setStayId(null);
-		onComplete();
 	};
 
 	if (!stayId) return null;

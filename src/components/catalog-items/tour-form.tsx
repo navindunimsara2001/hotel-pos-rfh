@@ -3,6 +3,7 @@ import { CheckboxFormField } from "@components/custom/form/checkbox-form-field";
 import { NumberFormField } from "@components/custom/form/number-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
 import { FormDialog } from "@components/custom/form-dialog";
+import { useMutation } from "@components/hooks/use-query";
 import { type TourCreateRequest, tourInputSchema } from "@dto/catalog-item.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { TourDocument } from "@types";
@@ -16,7 +17,6 @@ type TourFormValues = TourCreateRequest;
 interface TourFormProps {
 	open: boolean;
 	onClose: () => void;
-	onSuccess: () => void;
 	item?: TourDocument;
 }
 
@@ -32,7 +32,7 @@ const defaultTourValues = (item?: TourDocument): TourFormValues => ({
 	meetingPoint: item?.meetingPoint ?? "",
 });
 
-export function TourForm({ open, onClose, onSuccess, item }: TourFormProps) {
+export function TourForm({ open, onClose, item }: TourFormProps) {
 	const isEdit = !!item;
 	const form = useForm<TourFormValues>({
 		resolver: zodResolver(tourInputSchema) as Resolver<TourFormValues>,
@@ -43,29 +43,40 @@ export function TourForm({ open, onClose, onSuccess, item }: TourFormProps) {
 		form.reset(defaultTourValues(item));
 	}, [item, form]);
 
+	const createTour = useMutation({
+		key: "catalog-item",
+		mutate: actions.createCatalogItem,
+		onSuccess: () => {
+			toast.success("Tour created successfully");
+			onClose();
+		},
+		onError: () => {
+			toast.error("Failed to create tour");
+		},
+	});
+
+	const updateTour = useMutation({
+		key: "catalog-item",
+		mutate: actions.updateCatalogItem,
+		onSuccess: () => {
+			toast.success("Tour updated successfully");
+			onClose();
+		},
+		onError: () => {
+			toast.error("Failed to update tour");
+		},
+	});
+
 	const onSubmit = async (values: TourFormValues) => {
 		try {
 			if (isEdit && item) {
-				const result = await actions.updateCatalogItem({
+				await updateTour({
 					id: item._id.toString(),
 					...values,
 				});
-				if (result.error) {
-					toast.error(result.error.message);
-					return;
-				}
-				toast.success("Tour updated successfully");
 			} else {
-				const result = await actions.createCatalogItem(values);
-				if (result.error) {
-					toast.error(result.error.message);
-					return;
-				}
-				toast.success("Tour created successfully");
+				await createTour(values);
 			}
-
-			onSuccess();
-			onClose();
 		} catch (_error) {
 			toast.error("An unexpected error occurred");
 		}
@@ -78,15 +89,13 @@ export function TourForm({ open, onClose, onSuccess, item }: TourFormProps) {
 		formState: { errors },
 	} = form;
 
-	console.log(errors);
-
 	return (
 		<FormDialog
 			open={open}
 			onClose={onClose}
 			isEdit={isEdit}
-			what={"Tour"}
 			isValid={!!errors}
+			what={"Tour"}
 			onSubmit={handleSubmit(onSubmit)}
 		>
 			<TextFormField label="Name" error={errors.name?.message} {...register("name")} />

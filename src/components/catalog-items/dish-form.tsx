@@ -4,6 +4,7 @@ import { NumberFormField } from "@components/custom/form/number-form-field";
 import { SelectFormField } from "@components/custom/form/select-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
 import { FormDialog } from "@components/custom/form-dialog";
+import { useMutation } from "@components/hooks/use-query";
 import { SelectItem } from "@components/ui/select";
 import { type DishCreateRequest, dishInputSchema } from "@dto/catalog-item.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,7 +19,6 @@ type DishFormValues = DishCreateRequest;
 interface DishFormProps {
 	open: boolean;
 	onClose: () => void;
-	onSuccess: () => void;
 	item?: DishDocument;
 }
 
@@ -34,7 +34,7 @@ const defaultDishValues = (item?: DishDocument): DishFormValues => ({
 	prepTimeMinutes: item?.prepTimeMinutes ?? 0,
 });
 
-export function DishForm({ open, onClose, onSuccess, item }: DishFormProps) {
+export function DishForm({ open, onClose, item }: DishFormProps) {
 	const isEdit = !!item;
 	const form = useForm<DishFormValues>({
 		resolver: zodResolver(dishInputSchema) as Resolver<DishFormValues>,
@@ -45,29 +45,40 @@ export function DishForm({ open, onClose, onSuccess, item }: DishFormProps) {
 		form.reset(defaultDishValues(item));
 	}, [item, form]);
 
+	const createDish = useMutation({
+		key: "catalog-item",
+		mutate: actions.createCatalogItem,
+		onSuccess: () => {
+			toast.success("Dish created successfully");
+			onClose();
+		},
+		onError: () => {
+			toast.error("Failed to create dish");
+		},
+	});
+
+	const updateDish = useMutation({
+		key: "catalog-item",
+		mutate: actions.updateCatalogItem,
+		onSuccess: () => {
+			toast.success("Dish updated successfully");
+			onClose();
+		},
+		onError: () => {
+			toast.error("Failed to update dish");
+		},
+	});
+
 	const onSubmit = async (values: DishFormValues) => {
 		try {
 			if (isEdit && item) {
-				const result = await actions.updateCatalogItem({
+				await updateDish({
 					id: item._id.toString(),
 					...values,
 				});
-				if (result.error) {
-					toast.error(result.error.message);
-					return;
-				}
-				toast.success("Dish updated successfully");
 			} else {
-				const result = await actions.createCatalogItem(values);
-				if (result.error) {
-					toast.error(result.error.message);
-					return;
-				}
-				toast.success("Dish created successfully");
+				await createDish(values);
 			}
-
-			onSuccess();
-			onClose();
 		} catch (_error) {
 			toast.error("An unexpected error occurred");
 		}
@@ -80,16 +91,14 @@ export function DishForm({ open, onClose, onSuccess, item }: DishFormProps) {
 		formState: { errors },
 	} = form;
 
-	console.log(errors);
-
 	return (
 		<FormDialog
 			open={open}
+			onClose={onClose}
 			isEdit={isEdit}
 			what={"Dish"}
 			isValid={!!errors}
 			onSubmit={handleSubmit(onSubmit)}
-			onClose={onClose}
 		>
 			<TextFormField label="Name" error={errors.name?.message} {...register("name")} />
 			<TextFormField label="Description" error={errors.description?.message} {...register("description")} />

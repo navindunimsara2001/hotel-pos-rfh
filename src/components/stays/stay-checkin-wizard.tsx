@@ -2,6 +2,7 @@ import { actions } from "astro:actions";
 import { NumberFormField } from "@components/custom/form/number-form-field";
 import { SelectFormField } from "@components/custom/form/select-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
+import { useMutation } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@components/ui/card";
 import { Input } from "@components/ui/input";
@@ -26,6 +27,23 @@ export function StayCheckinWizard() {
 	const [query, setQuery] = React.useState("");
 	const [searching, setSearching] = React.useState(false);
 	const [submitting, setSubmitting] = React.useState(false);
+
+	const createStay = useMutation({
+		key: "stay",
+		mutate: actions.createStay,
+		onSuccess: () => {
+			toast.success("Guest checked in successfully");
+			setStep(1);
+			setCustomer(null);
+			setResults([]);
+			setQuery("");
+			stayForm.reset();
+		},
+		onError: () => {
+			toast.error("Check-in failed");
+			setSubmitting(false);
+		},
+	});
 
 	/* ---------- Stage 1: customer search ---------- */
 	const handleSearch = async (e: React.FormEvent) => {
@@ -100,27 +118,11 @@ export function StayCheckinWizard() {
 		if (!customer) return;
 
 		setSubmitting(true);
-		const result = await actions.createStay({
+		await createStay({
 			customerId: customer._id.toString(),
 			...values,
 		});
 		setSubmitting(false);
-
-		if (result.error) {
-			toast.error(result.error.message ?? "Check-in failed");
-			return;
-		}
-		if (!result.data) {
-			toast.error("Check-in failed: customer not found");
-			return;
-		}
-
-		toast.success("Guest checked in successfully");
-		setStep(1);
-		setCustomer(null);
-		setResults([]);
-		setQuery("");
-		stayForm.reset();
 	};
 
 	const goBack = () => setStep((s) => (s <= 1 ? 1 : ((s - 1) as Step)));
