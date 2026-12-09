@@ -1,4 +1,5 @@
-import { BillingMode, Category, OrderItemStatus, OrderStatus } from "@models/enums";
+import { paginationParamsSchema } from "@dto/paginated.dto";
+import { BillingMode, Category, OrderItemStatus, OrderStatus, ServiceOrderSortBy } from "@types";
 import { z } from "zod";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id");
@@ -78,19 +79,20 @@ export type UpdateOrderStatusRequest = z.infer<typeof updateOrderStatusRequestDt
 // ---- GET /orders   (?billed=true|false arrives as a string from the query string)
 const booleanParam = z.union([z.boolean(), z.enum(["true", "false"]).transform((v) => v === "true")]);
 
-export const listServiceOrdersParamsDto = z.object({
-	page: z.coerce.number().int().min(1).default(1),
-	limit: z.coerce.number().int().min(1).max(100).default(20),
-	search: z.string().default(""), // order number
-	category: z.nativeEnum(Category).optional(),
-	status: z.nativeEnum(OrderStatus).optional(),
-	billingMode: z.nativeEnum(BillingMode).optional(),
-	stayId: objectId.optional(),
-	customerId: objectId.optional(),
-	billed: booleanParam.optional(), // true = already on a bill, false = not billed yet
-	createdFrom: z.coerce.date().optional(),
-	createdTo: z.coerce.date().optional(),
-	sortBy: z.enum(["createdAt", "orderNo", "status", "category"]).default("createdAt"), // "total" is a virtual, not stored
-	sortOrder: z.enum(["asc", "desc"]).default("desc"),
+export const listServiceOrdersParamsDto = paginationParamsSchema.extend({
+	where: z
+		.object({
+			category: z.nativeEnum(Category).optional(),
+			status: z.nativeEnum(OrderStatus).optional(),
+			billingMode: z.nativeEnum(BillingMode).optional(),
+			stayId: objectId.optional(),
+			customerId: objectId.optional(),
+			billed: booleanParam.optional(), // true = already on a bill, false = not billed yet
+			createdFrom: z.coerce.date().optional(),
+			createdTo: z.coerce.date().optional(),
+		})
+		.optional()
+		.default({}),
+	sortBy: z.enum(ServiceOrderSortBy).optional().default(ServiceOrderSortBy.ORDER_NO),
 });
 export type ListServiceOrdersParams = z.infer<typeof listServiceOrdersParamsDto>;

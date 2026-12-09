@@ -3,13 +3,14 @@ import { ServiceOrder } from "@models/service_order.model";
 import { createCatalogItem } from "@services/catalog-item.service";
 import { createCustomer } from "@services/customer.service";
 import {
-	cancelServiceOrderItem,
-	completeServiceOrder,
+	addOrderItems,
+	cancelOrderItem,
+	cancelServiceOrder,
 	createServiceOrder,
-	deleteServiceOrder,
 	getServiceOrderById,
 	getServiceOrders,
-	updateServiceOrder,
+	updateOrderItem,
+	updateOrderStatus,
 } from "@services/service-order.service";
 import { createStay } from "@services/stay.service";
 import {
@@ -92,7 +93,7 @@ describe("service-order service", () => {
 			});
 
 			expect(order._id).toBeDefined();
-			expect(order.orderNo).toMatch(/^SO-\d{4}$/);
+			expect(order.orderNo).toMatch(/^ORD-\d{8}-\d{4}$/);
 			expect(order.category).toBe(Category.DINING);
 			expect(order.billingMode).toBe(BillingMode.PAY_NOW);
 			expect(order.status).toBe(OrderStatus.PENDING);
@@ -118,7 +119,7 @@ describe("service-order service", () => {
 				items: [{ itemId: tour._id.toString(), quantity: 1, discountAmount: 0 }],
 			});
 
-			expect(order.orderNo).toMatch(/^SO-\d{4}$/);
+			expect(order.orderNo).toMatch(/^ORD-\d{8}-\d{4}$/);
 			expect(order.category).toBe(Category.TOUR);
 			expect(order.billingMode).toBe(BillingMode.CHARGE_TO_ROOM);
 			expect(order.stayId!.toString()).toBe(stay._id.toString());
@@ -233,8 +234,8 @@ describe("service-order service", () => {
 		});
 	});
 
-	describe("updateServiceOrder", () => {
-		it("updates an existing order and returns the updated document", async () => {
+	describe("updateOrderStatus", () => {
+		it("advances a pending order to completed and sets completedAt", async () => {
 			const customer = await createCustomer(customerInput);
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
@@ -244,29 +245,21 @@ describe("service-order service", () => {
 				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
 			});
 
-			const updated = await updateServiceOrder(created._id.toString(), {
-				status: OrderStatus.COMPLETED,
-				notes: "Updated notes",
-			});
+			const updated = await updateOrderStatus(created._id.toString(), OrderStatus.COMPLETED);
 
 			expect(updated).not.toBeNull();
 			expect(updated?._id.toString()).toBe(created._id.toString());
 			expect(updated?.status).toBe(OrderStatus.COMPLETED);
-			expect(updated?.notes).toBe("Updated notes");
 			expect(updated?.completedAt).toBeInstanceOf(Date);
 		});
 
 		it("returns null when the order does not exist", async () => {
-			const updated = await updateServiceOrder("000000000000000000000000", {
-				status: OrderStatus.COMPLETED,
-			});
+			const updated = await updateOrderStatus("000000000000000000000000", OrderStatus.COMPLETED);
 
 			expect(updated).toBeNull();
 		});
-	});
 
-	describe("completeServiceOrder", () => {
-		it("completes a pending order", async () => {
+		it("rejects moving to cancelled", async () => {
 			const customer = await createCustomer(customerInput);
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
@@ -276,21 +269,13 @@ describe("service-order service", () => {
 				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
 			});
 
-			const completed = await completeServiceOrder(created._id.toString());
-
-			expect(completed).not.toBeNull();
-			expect(completed?.status).toBe(OrderStatus.COMPLETED);
-			expect(completed?.completedAt).toBeInstanceOf(Date);
-		});
-
-		it("returns null when the order does not exist", async () => {
-			const completed = await completeServiceOrder("000000000000000000000000");
-
-			expect(completed).toBeNull();
+			await expect(updateOrderStatus(created._id.toString(), OrderStatus.CANCELLED)).rejects.toThrow(
+				"Use cancelServiceOrder to cancel an order",
+			);
 		});
 	});
 
-	describe("cancelServiceOrderItem", () => {
+	describe("cancelOrderItem", () => {
 		it("cancels an item in an order", async () => {
 			const customer = await createCustomer(customerInput);
 			const dish = await createCatalogItem(dishInput);
@@ -305,7 +290,7 @@ describe("service-order service", () => {
 			});
 
 			const itemId = created.items[0]._id.toString();
-			const updated = await cancelServiceOrderItem(created._id.toString(), itemId);
+			const updated = await cancelOrderItem(created._id.toString(), itemId);
 
 			expect(updated).not.toBeNull();
 			const cancelledItem = updated?.items.find((i) => i._id.toString() === itemId);
@@ -315,7 +300,7 @@ describe("service-order service", () => {
 		});
 
 		it("returns null when the order does not exist", async () => {
-			const updated = await cancelServiceOrderItem("000000000000000000000000", "000000000000000000000000");
+			const updated = await cancelOrderItem("000000000000000000000000", "000000000000000000000000");
 
 			expect(updated).toBeNull();
 		});
@@ -330,14 +315,14 @@ describe("service-order service", () => {
 				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
 			});
 
-			const updated = await cancelServiceOrderItem(created._id.toString(), "000000000000000000000000");
+			const updated = await cancelOrderItem(created._id.toString(), "000000000000000000000000");
 
 			expect(updated).toBeNull();
 		});
 	});
 
-	describe("deleteServiceOrder", () => {
-		it("deletes an existing unbilled order and returns true", async () => {
+	describe("cancelServiceOrder", () => {
+		it("cancels an existing unbilled order", async () => {
 			const customer = await createCustomer(customerInput);
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
@@ -347,16 +332,16 @@ describe("service-order service", () => {
 				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
 			});
 
-			const deleted = await deleteServiceOrder(created._id.toString());
+			const cancelled = await cancelServiceOrder(created._id.toString());
 
-			expect(deleted).toBe(true);
-			expect(await getServiceOrderById(created._id.toString())).toBeNull();
+			expect(cancelled).not.toBeNull();
+			expect(cancelled?.status).toBe(OrderStatus.CANCELLED);
 		});
 
-		it("returns false when the order does not exist", async () => {
-			const deleted = await deleteServiceOrder("000000000000000000000000");
+		it("returns null when the order does not exist", async () => {
+			const cancelled = await cancelServiceOrder("000000000000000000000000");
 
-			expect(deleted).toBe(false);
+			expect(cancelled).toBeNull();
 		});
 
 		it("throws when the order has already been billed", async () => {
@@ -371,9 +356,65 @@ describe("service-order service", () => {
 
 			await ServiceOrder.findByIdAndUpdate(created._id, { billId: new Types.ObjectId() });
 
-			await expect(deleteServiceOrder(created._id.toString())).rejects.toThrow(
-				"Cannot delete an order that has already been billed",
+			await expect(cancelServiceOrder(created._id.toString())).rejects.toThrow(
+				"This order is already billed and can no longer be changed",
 			);
+		});
+	});
+
+	describe("addOrderItems", () => {
+		it("adds items to an existing unbilled order", async () => {
+			const customer = await createCustomer(customerInput);
+			const dish = await createCatalogItem(dishInput);
+			const created = await createServiceOrder({
+				category: Category.DINING,
+				customerId: customer._id.toString(),
+				billingMode: BillingMode.PAY_NOW,
+				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+			});
+
+			const updated = await addOrderItems(created._id.toString(), {
+				items: [{ itemId: dish._id.toString(), quantity: 2, discountAmount: 0 }],
+			});
+
+			expect(updated).not.toBeNull();
+			expect(updated?.items).toHaveLength(2);
+		});
+
+		it("returns null when the order does not exist", async () => {
+			const updated = await addOrderItems("000000000000000000000000", {
+				items: [{ itemId: "000000000000000000000000", quantity: 1, discountAmount: 0 }],
+			});
+
+			expect(updated).toBeNull();
+		});
+	});
+
+	describe("updateOrderItem", () => {
+		it("updates an existing order item quantity", async () => {
+			const customer = await createCustomer(customerInput);
+			const dish = await createCatalogItem(dishInput);
+			const created = await createServiceOrder({
+				category: Category.DINING,
+				customerId: customer._id.toString(),
+				billingMode: BillingMode.PAY_NOW,
+				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+			});
+
+			const itemId = created.items[0]._id.toString();
+			const updated = await updateOrderItem(created._id.toString(), itemId, {
+				quantity: 3,
+			});
+
+			expect(updated).not.toBeNull();
+			const item = updated?.items.find((i) => i._id.toString() === itemId);
+			expect(item?.quantity).toBe(3);
+		});
+
+		it("returns null when the order does not exist", async () => {
+			const updated = await updateOrderItem("000000000000000000000000", "000000000000000000000000", { quantity: 2 });
+
+			expect(updated).toBeNull();
 		});
 	});
 
@@ -407,7 +448,7 @@ describe("service-order service", () => {
 				billingMode: BillingMode.PAY_NOW,
 				items: [{ itemId: massage._id.toString(), quantity: 1, discountAmount: 0 }],
 			});
-			await completeServiceOrder(third._id.toString());
+			await updateOrderStatus(third._id.toString(), OrderStatus.COMPLETED);
 		});
 
 		it("returns all orders with pagination metadata", async () => {
@@ -465,7 +506,7 @@ describe("service-order service", () => {
 		});
 
 		it("filters by search term across orderNo and notes", async () => {
-			const byNo = await getServiceOrders({ search: "SO-0001" });
+			const byNo = await getServiceOrders({ search: "0001" });
 			expect(byNo.data).toHaveLength(1);
 
 			const none = await getServiceOrders({ search: "zzz" });
@@ -475,9 +516,9 @@ describe("service-order service", () => {
 		it("sorts by orderNo ascending by default", async () => {
 			const result = await getServiceOrders();
 
-			expect(result.data[0].orderNo).toBe("SO-0001");
-			expect(result.data[1].orderNo).toBe("SO-0002");
-			expect(result.data[2].orderNo).toBe("SO-0003");
+			expect(result.data[0].orderNo).toMatch(/-0001$/);
+			expect(result.data[1].orderNo).toMatch(/-0002$/);
+			expect(result.data[2].orderNo).toMatch(/-0003$/);
 		});
 
 		it("sorts by status descending when requested", async () => {

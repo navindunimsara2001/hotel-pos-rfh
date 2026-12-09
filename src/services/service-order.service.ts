@@ -12,9 +12,9 @@ import { toJSON } from "@lib/util";
 import { num, round2 } from "@models/common";
 import { nextNumber } from "@models/counter.model";
 import Customer from "@models/customer.model";
-import { BillingMode, Category, OrderItemStatus, OrderStatus, StayStatus } from "@models/enums";
 import { ServiceOrder, type ServiceOrderDocument } from "@models/service_order.model";
 import { Stay } from "@models/stay.model";
+import { BillingMode, Category, OrderItemStatus, OrderStatus, StayStatus } from "@types";
 import { type QueryFilter, Types } from "mongoose";
 
 // ---------- small helpers (kept local, same as stay.service.ts) ----------
@@ -110,37 +110,41 @@ export const getServiceOrders = async (
 	const params = listServiceOrdersParamsDto.parse(rawParams);
 
 	const filter: QueryFilter<ServiceOrderDocument> = {};
-	if (params.category) filter.category = params.category;
-	if (params.status) filter.status = params.status;
-	if (params.billingMode) filter.billingMode = params.billingMode;
-	if (params.stayId) filter.stayId = params.stayId;
-	if (params.customerId) filter.customerId = params.customerId;
-	if (params.billed !== undefined) filter.billId = params.billed ? { $ne: null } : null;
-	if (params.createdFrom || params.createdTo) {
+	if (params.where.category) filter.category = params.where.category;
+	if (params.where.status) filter.status = params.where.status;
+	if (params.where.billingMode) filter.billingMode = params.where.billingMode;
+	if (params.where.stayId) filter.stayId = params.where.stayId;
+	if (params.where.customerId) filter.customerId = params.where.customerId;
+	if (params.where.billed !== undefined) {
+		filter.billId = params.where.billed ? { $ne: null } : null;
+	}
+	if (params.where.createdFrom || params.where.createdTo) {
 		filter.createdAt = {
-			...(params.createdFrom && { $gte: params.createdFrom }),
-			...(params.createdTo && { $lte: params.createdTo }),
+			...(params.where.createdFrom && { $gte: params.where.createdFrom }),
+			...(params.where.createdTo && { $lte: params.where.createdTo }),
 		};
 	}
 
-	const search = params.search.trim();
+	const search = params.search?.trim();
 	if (search) {
-		filter.orderNo = { $regex: new RegExp(escapeRegex(search), "i") };
+		const regex = { $regex: new RegExp(escapeRegex(search), "i") };
+		filter.$or = [{ orderNo: regex }, { notes: regex }];
 	}
 
-	const sortOrder = params.sortOrder === "desc" ? -1 : 1;
-	const sort: Record<string, 1 | -1> = { [params.sortBy]: sortOrder };
-
+	const sort = { [params.sortBy]: params.sortOrder };
 	const paginated = await paginate(ServiceOrder, params, filter, sort);
 
 	return {
 		...paginated,
-		data: (paginated.data as unknown[]).map(serialize),
+		data: paginated.data.map((order) => ({
+			...order,
+			total: orderTotal(order),
+		})) as unknown as ServiceOrderDocument[],
 	};
 };
 
 export const getServiceOrderById = async (id: string): Promise<ServiceOrderDocument | null> => {
-	const docs = await ServiceOrder.find({ _id: id }).limit(1).lean();
+	const docs = await ServiceOrder.find({ _id: id }).limit(1);
 	return docs[0] ? serialize(docs[0]) : null;
 };
 
