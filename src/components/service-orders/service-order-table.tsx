@@ -132,10 +132,7 @@ export function ServiceOrderTable({ initialData, initialTotal }: ServiceOrderTab
 					New Service Order
 				</Button>
 			</div>
-			<ServiceOrderFormDialog
-				open={dialogOpen}
-				onOpenChange={setDialogOpen}
-			/>
+			<ServiceOrderFormDialog open={dialogOpen} onOpenChange={setDialogOpen} />
 			<DataTable columns={SERVICE_ORDER_COLUMNS} query={serviceOrderQuery} rowActions={rowActions} />
 		</div>
 	);

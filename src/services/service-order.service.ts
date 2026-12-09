@@ -1,137 +1,371 @@
 import type { Paginated } from "@dto/paginated.dto";
 import {
-	type CreateServiceOrderRequest,
+	type AddOrderItemsRequest,
 	type ListServiceOrdersParams,
 	listServiceOrdersParamsDto,
-	type UpdateServiceOrderRequest,
+	type OrderItemRequest,
+	type ServiceOrderCreateRequest,
+	type UpdateOrderItemRequest,
 } from "@dto/service-order.dto";
 import { paginate } from "@lib/pagination";
 import { toJSON } from "@lib/util";
+import { num, round2 } from "@models/common";
 import { nextNumber } from "@models/counter.model";
 import Customer from "@models/customer.model";
+import { BillingMode, Category, OrderItemStatus, OrderStatus, StayStatus } from "@models/enums";
 import { ServiceOrder, type ServiceOrderDocument } from "@models/service_order.model";
 import { Stay } from "@models/stay.model";
-import { OrderItemStatus, OrderStatus } from "@types";
-import type { QueryFilter } from "mongoose";
+import { type QueryFilter, Types } from "mongoose";
 
-interface ServiceOrderModelWithStatics {
-	snapshotItems(
-		rawItems: {
-			itemId: string;
-			quantity: number;
-			discountAmount?: number;
-			notes?: string;
-		}[],
-	): Promise<
-		Array<{
-			itemId: unknown;
-			code: string;
-			name: string;
-			category: string;
-			quantity: number;
-			unitPrice: number;
-			discountAmount: number;
-			notes?: string;
-		}>
-	>;
+// ---------- small helpers (kept local, same as stay.service.ts) ----------
+
+// Escape user input before building a RegExp (otherwise "(" or "[" would throw).
+const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const isDuplicateKey = (err: unknown): boolean =>
+	typeof err === "object" && err !== null && (err as { code?: number }).code === 11000;
+
+const isVersionError = (err: unknown): boolean => err instanceof Error && err.name === "VersionError";
+
+// Turns low-level save errors into readable messages.
+const rethrowSaveError = (err: unknown): never => {
+	if (isVersionError(err)) {
+		throw new Error("This order was modified by someone else. Reload and try again.");
+	}
+	if (isDuplicateKey(err)) {
+		throw new Error("Duplicate order number, please try again");
+	}
+	throw err;
+};
+
+// An order stops being editable once it is on a bill or cancelled.
+const assertEditable = (order: ServiceOrderDocument): void => {
+	if (order.billId) throw new Error("This order is already billed and can no longer be changed");
+	if (order.status === OrderStatus.CANCELLED) throw new Error("A cancelled order cannot be changed");
+};
+
+// Forward-only life cycle. (Cancelling has its own function.)
+const STATUS_RANK: Partial<Record<OrderStatus, number>> = {
+	[OrderStatus.PENDING]: 0,
+	[OrderStatus.CONFIRMED]: 1,
+	[OrderStatus.IN_PROGRESS]: 2,
+	[OrderStatus.COMPLETED]: 3,
+};
+
+// ---------- order total ----------
+// In the model `total` is a VIRTUAL, so it is missing from lean() results and cannot be used in
+// queries. Compute it from the lines (cancelled lines excluded) and add it to every response.
+type WithItems = {
+	items?: Array<{ status?: string; lineTotal?: Types.Decimal128 | null }>;
+};
+
+const orderTotal = (order: WithItems): number =>
+	round2(
+		(order.items ?? [])
+			.filter((i) => i.status !== OrderItemStatus.CANCELLED)
+			.reduce((sum, i) => sum + num(i.lineTotal), 0),
+	);
+
+// Compute from the raw document BEFORE toJSON (money fields may still be Decimal128 there).
+const serialize = (order: unknown): ServiceOrderDocument => ({
+	...toJSON(order as ServiceOrderDocument),
+	total: orderTotal(order as WithItems),
+});
+
+// ---------- order lines ----------
+
+interface NewOrderItem {
+	itemId: unknown;
+	code?: string;
+	name: string;
+	category: string;
+	quantity: number;
+	unitPrice: unknown;
+	discountAmount: number;
+	notes?: string;
 }
+
+// snapshotItems is a static defined on the schema, but the Model type does not declare it.
+type OrdersWithStatics = typeof ServiceOrder & {
+	snapshotItems(raw: OrderItemRequest[]): Promise<NewOrderItem[]>;
+};
+
+// Copies name / code / category / price from the catalog (active items only), so later menu
+// edits never change an existing order. Also checks every item belongs to the order's category.
+const buildItems = async (category: Category, requested: OrderItemRequest[]) => {
+	const items = await (ServiceOrder as OrdersWithStatics).snapshotItems(requested);
+	for (const item of items) {
+		if (item.category !== category) {
+			throw new Error(`"${item.name}" is a ${item.category} item and cannot be added to a ${category} order`);
+		}
+	}
+	return items;
+};
+
+// ---------- queries ----------
 
 export const getServiceOrders = async (
 	rawParams: Partial<ListServiceOrdersParams> = {},
 ): Promise<Paginated<ServiceOrderDocument>> => {
 	const params = listServiceOrdersParamsDto.parse(rawParams);
 
-	const filter: QueryFilter<ServiceOrderDocument> = params.where;
-
-	const search = params.search?.trim();
-	if (search) {
-		const regex = { $regex: new RegExp(search, "i") };
-		filter.$or = [{ orderNo: regex }, { notes: regex }];
+	const filter: QueryFilter<ServiceOrderDocument> = {};
+	if (params.category) filter.category = params.category;
+	if (params.status) filter.status = params.status;
+	if (params.billingMode) filter.billingMode = params.billingMode;
+	if (params.stayId) filter.stayId = params.stayId;
+	if (params.customerId) filter.customerId = params.customerId;
+	if (params.billed !== undefined) filter.billId = params.billed ? { $ne: null } : null;
+	if (params.createdFrom || params.createdTo) {
+		filter.createdAt = {
+			...(params.createdFrom && { $gte: params.createdFrom }),
+			...(params.createdTo && { $lte: params.createdTo }),
+		};
 	}
 
-	const sort = { [params.sortBy]: params.sortOrder };
-	return await paginate(ServiceOrder, params, filter, sort);
+	const search = params.search.trim();
+	if (search) {
+		filter.orderNo = { $regex: new RegExp(escapeRegex(search), "i") };
+	}
+
+	const sortOrder = params.sortOrder === "desc" ? -1 : 1;
+	const sort: Record<string, 1 | -1> = { [params.sortBy]: sortOrder };
+
+	const paginated = await paginate(ServiceOrder, params, filter, sort);
+
+	return {
+		...paginated,
+		data: (paginated.data as unknown[]).map(serialize),
+	};
 };
 
 export const getServiceOrderById = async (id: string): Promise<ServiceOrderDocument | null> => {
-	const order = await ServiceOrder.findById(id);
-	return toJSON(order) ?? null;
+	const docs = await ServiceOrder.find({ _id: id }).limit(1).lean();
+	return docs[0] ? serialize(docs[0]) : null;
 };
 
-export const createServiceOrder = async (input: CreateServiceOrderRequest): Promise<ServiceOrderDocument> => {
-	// Validate the stay exists when charging to a room.
-	if (input.stayId) {
+// ---------- create ----------
+
+// Creates a dining order, tour booking or massage appointment.
+//   PAY_NOW        -> walk-in, optional customer, billed on its own later
+//   CHARGE_TO_ROOM -> needs a checked-in stay; the guest is taken from the stay
+export const createServiceOrder = async (input: ServiceOrderCreateRequest): Promise<ServiceOrderDocument> => {
+	let customerId: Types.ObjectId | null = null;
+	let stayId: Types.ObjectId | null = null;
+
+	if (input.billingMode === BillingMode.CHARGE_TO_ROOM) {
 		const stay = await Stay.findById(input.stayId).lean();
-		if (!stay) {
-			throw new Error(`Stay not found: ${input.stayId}`);
+		if (!stay) throw new Error("Stay not found");
+		if (stay.status !== StayStatus.CHECKED_IN) {
+			throw new Error("Orders can only be charged to a checked-in stay");
 		}
-	}
-
-	// Validate the customer exists when provided.
-	if (input.customerId) {
+		stayId = stay._id as Types.ObjectId;
+		customerId = stay.customerId;
+	} else if (input.customerId) {
 		const customer = await Customer.findById(input.customerId).lean();
-		if (!customer) {
-			throw new Error(`Customer not found: ${input.customerId}`);
-		}
+		if (!customer) throw new Error("Customer not found");
+		customerId = customer._id as Types.ObjectId;
 	}
 
-	// Snapshot item details (name, price, category) from the catalog so later
-	// menu edits never change this order.
-	const items = await (ServiceOrder as unknown as ServiceOrderModelWithStatics).snapshotItems(input.items);
-	const orderNo = await nextNumber("SO", { withDate: false });
+	const items = await buildItems(input.category, input.items);
+	const orderNo = await nextNumber("ORD", { withDate: true });
 
-	const order = await ServiceOrder.create({
-		...input,
-		orderNo,
-		items,
-	});
-	return toJSON(order);
+	try {
+		const order = await ServiceOrder.create({
+			orderNo,
+			category: input.category,
+			billingMode: input.billingMode,
+			customerId,
+			stayId,
+			scheduledStart: input.scheduledStart,
+			scheduledEnd: input.scheduledEnd,
+			guestsCount: input.guestsCount,
+			notes: input.notes,
+			items, // lineTotal is calculated by the model before validation
+		} as unknown as Partial<ServiceOrderDocument>);
+		return serialize(order);
+	} catch (err) {
+		return rethrowSaveError(err);
+	}
 };
 
-export const updateServiceOrder = async (
+// ---------- edit an open order ----------
+
+export const addOrderItems = async (id: string, input: AddOrderItemsRequest): Promise<ServiceOrderDocument | null> => {
+	const order = await ServiceOrder.findById(id);
+	if (!order) return null;
+	assertEditable(order);
+
+	const items = await buildItems(order.category as Category, input.items);
+	order.items.push(...(items as never[]));
+
+	try {
+		await order.save();
+	} catch (err) {
+		return rethrowSaveError(err);
+	}
+	return serialize(order);
+};
+
+// Returns null when the order OR the item does not exist.
+export const updateOrderItem = async (
 	id: string,
-	input: UpdateServiceOrderRequest,
+	itemId: string,
+	input: UpdateOrderItemRequest,
 ): Promise<ServiceOrderDocument | null> => {
 	const order = await ServiceOrder.findById(id);
 	if (!order) return null;
-
-	// Whitelist updatable fields.
-	if (input.status !== undefined) order.status = input.status;
-	if (input.scheduledStart !== undefined) order.scheduledStart = input.scheduledStart;
-	if (input.scheduledEnd !== undefined) order.scheduledEnd = input.scheduledEnd;
-	if (input.guestsCount !== undefined) order.guestsCount = input.guestsCount;
-	if (input.notes !== undefined) order.notes = input.notes;
-
-	if (input.status === OrderStatus.COMPLETED && !order.completedAt) {
-		order.completedAt = new Date();
-	}
-
-	await order.save();
-	return toJSON(order);
-};
-
-export const deleteServiceOrder = async (id: string): Promise<boolean> => {
-	const order = await ServiceOrder.findById(id);
-	if (!order) return false;
-	if (order.billId) {
-		throw new Error("Cannot delete an order that has already been billed");
-	}
-	const result = await ServiceOrder.deleteOne({ _id: id });
-	return result.deletedCount === 1;
-};
-
-export const completeServiceOrder = async (id: string): Promise<ServiceOrderDocument | null> => {
-	return await updateServiceOrder(id, { status: OrderStatus.COMPLETED });
-};
-
-export const cancelServiceOrderItem = async (orderId: string, itemId: string): Promise<ServiceOrderDocument | null> => {
-	const order = await ServiceOrder.findById(orderId);
-	if (!order) return null;
-
-	const item = order.items.id(itemId);
+	const item = order.items.find((i) => String(i._id) === itemId);
 	if (!item) return null;
-	item.status = OrderItemStatus.CANCELLED;
 
-	await order.save();
-	return toJSON(order);
+	assertEditable(order);
+	if (item.status === OrderItemStatus.CANCELLED) throw new Error("A cancelled item cannot be changed");
+
+	// Whitelist the fields, so nothing else can be mass-assigned.
+	const { quantity, discountAmount, notes, status } = input;
+	if (quantity !== undefined) item.set("quantity", quantity);
+	if (discountAmount !== undefined) item.set("discountAmount", discountAmount);
+	if (notes !== undefined) item.set("notes", notes);
+	if (status !== undefined) {
+		const next = status as OrderItemStatus; // the DTO already rejects CANCELLED, internal callers might not
+		if (next === OrderItemStatus.CANCELLED) throw new Error("Use cancelOrderItem to cancel an item");
+		item.set("status", next);
+	}
+
+	try {
+		await order.save(); // the model recalculates the line totals
+	} catch (err) {
+		return rethrowSaveError(err);
+	}
+	return serialize(order);
+};
+
+// Cancelled lines stay on the order for the record but no longer count in its total.
+export const cancelOrderItem = async (id: string, itemId: string): Promise<ServiceOrderDocument | null> => {
+	const order = await ServiceOrder.findById(id);
+	if (!order) return null;
+	const item = order.items.find((i) => String(i._id) === itemId);
+	if (!item) return null;
+
+	assertEditable(order);
+	if (item.status === OrderItemStatus.CANCELLED) throw new Error("This item is already cancelled");
+
+	item.set("status", OrderItemStatus.CANCELLED);
+
+	try {
+		await order.save();
+	} catch (err) {
+		return rethrowSaveError(err);
+	}
+	return serialize(order);
+};
+
+// PENDING -> CONFIRMED -> IN_PROGRESS -> COMPLETED. Forward only; use cancelServiceOrder to cancel.
+export const updateOrderStatus = async (id: string, status: OrderStatus): Promise<ServiceOrderDocument | null> => {
+	if (status === OrderStatus.CANCELLED) throw new Error("Use cancelServiceOrder to cancel an order");
+
+	const order = await ServiceOrder.findById(id);
+	if (!order) return null;
+	assertEditable(order);
+
+	const from = STATUS_RANK[order.status as OrderStatus];
+	const to = STATUS_RANK[status];
+	if (from === undefined || to === undefined) throw new Error(`Invalid status: ${status}`);
+	if (to <= from) throw new Error(`Cannot move an order from ${order.status} to ${status}`);
+
+	order.status = status;
+	if (status === OrderStatus.COMPLETED) order.completedAt = new Date();
+
+	try {
+		await order.save();
+	} catch (err) {
+		return rethrowSaveError(err);
+	}
+	return serialize(order);
+};
+
+export const cancelServiceOrder = async (id: string): Promise<ServiceOrderDocument | null> => {
+	const order = await ServiceOrder.findById(id);
+	if (!order) return null;
+	assertEditable(order); // billed or already cancelled orders cannot be cancelled
+
+	order.status = OrderStatus.CANCELLED;
+
+	try {
+		await order.save();
+	} catch (err) {
+		return rethrowSaveError(err);
+	}
+	return serialize(order);
+};
+
+// ---------- stay balance (GET /stays/:id/balance) ----------
+
+export interface StayBalance {
+	stayId: string;
+	roomNumber: string;
+	guestName: string;
+	status: StayStatus;
+	roomChargeTotal: number;
+	unbilledServices: number; // active orders charged to this stay that are not on a bill yet
+	unbilledOrderCount: number;
+	runningTotal: number; // room charge + unbilled services
+	advancePaid: number;
+	estimatedBalanceDue: number; // runningTotal - advancePaid (service charge / tax are added on the bill)
+}
+
+export const getStayBalance = async (stayId: string): Promise<StayBalance | null> => {
+	const stays = await Stay.find({ _id: stayId }).limit(1).lean();
+	const stay = stays[0];
+	if (!stay) return null;
+
+	// `total` is a virtual, so it is summed from the lines inside MongoDB (cancelled lines skipped).
+	// aggregate() does not cast ids, so the stay id is converted explicitly.
+	const [unbilled] = await ServiceOrder.aggregate<{ total: number; orders: number }>([
+		{
+			$match: {
+				stayId: new Types.ObjectId(stayId),
+				billId: null,
+				status: { $ne: OrderStatus.CANCELLED },
+			},
+		},
+		{
+			$project: {
+				total: {
+					$sum: {
+						$map: {
+							input: {
+								$filter: {
+									input: "$items",
+									as: "line",
+									cond: { $ne: ["$$line.status", OrderItemStatus.CANCELLED] },
+								},
+							},
+							as: "line",
+							in: "$$line.lineTotal",
+						},
+					},
+				},
+			},
+		},
+		{ $group: { _id: null, total: { $sum: "$total" }, orders: { $sum: 1 } } },
+		{ $project: { _id: 0, total: { $toDouble: "$total" }, orders: 1 } },
+	]);
+
+	const unbilledServices = round2(unbilled?.total ?? 0);
+	const advancePaid = round2(stay.advancePayments.reduce((sum, p) => sum + p.amount, 0));
+	const runningTotal = round2(stay.roomChargeTotal + unbilledServices);
+
+	return {
+		stayId: String(stay._id),
+		roomNumber: stay.roomNumber,
+		guestName: stay.guestName,
+		status: stay.status,
+		roomChargeTotal: stay.roomChargeTotal,
+		unbilledServices,
+		unbilledOrderCount: unbilled?.orders ?? 0,
+		runningTotal,
+		advancePaid,
+		estimatedBalanceDue: round2(runningTotal - advancePaid),
+	};
 };

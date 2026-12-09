@@ -1,25 +1,32 @@
 import { defineAction } from "astro:actions";
 import type { Paginated } from "@dto/paginated.dto";
+
 import {
-	cancelOrderItemDto,
-	createServiceOrderDto,
+	addOrderItemsRequestDto,
 	type ListServiceOrdersParams,
 	listServiceOrdersParamsDto,
+	orderItemParamDto,
+	serviceOrderCreateRequestDto,
 	serviceOrderIdParamDto,
-	updateServiceOrderDto,
+	updateOrderItemRequestDto,
+	updateOrderStatusRequestDto,
 } from "@dto/service-order.dto";
 import type { ServiceOrderDocument } from "@models/service_order.model";
+import type { StayBalance } from "@services/service-order.service";
 import {
-	cancelServiceOrderItem,
-	completeServiceOrder,
+	addOrderItems,
+	cancelOrderItem,
+	cancelServiceOrder,
 	createServiceOrder,
-	deleteServiceOrder,
 	getServiceOrderById,
 	getServiceOrders,
-	updateServiceOrder,
+	getStayBalance,
+	updateOrderItem,
+	updateOrderStatus,
 } from "@services/service-order.service";
 
 const server = {
+	// GET /orders
 	getServiceOrders: defineAction({
 		accept: "json",
 		input: listServiceOrdersParamsDto,
@@ -28,6 +35,7 @@ const server = {
 		},
 	}),
 
+	// GET /orders/:id
 	getServiceOrderById: defineAction({
 		accept: "json",
 		input: serviceOrderIdParamDto,
@@ -36,48 +44,72 @@ const server = {
 		},
 	}),
 
+	// POST /orders
 	createServiceOrder: defineAction({
 		accept: "json",
-		input: createServiceOrderDto,
+		input: serviceOrderCreateRequestDto,
 		handler: async (input) => {
 			return await createServiceOrder(input);
 		},
 	}),
 
-	updateServiceOrder: defineAction({
+	// POST /orders/:id/items
+	addOrderItems: defineAction({
 		accept: "json",
-		input: serviceOrderIdParamDto.and(updateServiceOrderDto),
+		input: serviceOrderIdParamDto.extend(addOrderItemsRequestDto.shape),
 		handler: async (input) => {
 			const { id, ...data } = input;
-			return await updateServiceOrder(id, data);
+			return await addOrderItems(id, data);
 		},
 	}),
 
-	deleteServiceOrder: defineAction({
+	// PATCH /orders/:id/items/:itemId
+	updateOrderItem: defineAction({
+		accept: "json",
+		input: orderItemParamDto.extend(updateOrderItemRequestDto.shape),
+		handler: async (input) => {
+			const { id, itemId, ...data } = input;
+			return await updateOrderItem(id, itemId, data);
+		},
+	}),
+
+	// PATCH /orders/:id/items/:itemId/cancel
+	cancelOrderItem: defineAction({
+		accept: "json",
+		input: orderItemParamDto,
+		handler: async (input) => {
+			return await cancelOrderItem(input.id, input.itemId);
+		},
+	}),
+
+	// PATCH /orders/:id/status
+	updateOrderStatus: defineAction({
+		accept: "json",
+		input: serviceOrderIdParamDto.extend(updateOrderStatusRequestDto.shape),
+		handler: async (input) => {
+			return await updateOrderStatus(input.id, input.status);
+		},
+	}),
+
+	// PATCH /orders/:id/cancel
+	cancelServiceOrder: defineAction({
 		accept: "json",
 		input: serviceOrderIdParamDto,
 		handler: async (input) => {
-			return await deleteServiceOrder(input.id);
+			return await cancelServiceOrder(input.id);
 		},
 	}),
 
-	completeServiceOrder: defineAction({
+	// GET /stays/:id/balance
+	getStayBalance: defineAction({
 		accept: "json",
 		input: serviceOrderIdParamDto,
 		handler: async (input) => {
-			return await completeServiceOrder(input.id);
-		},
-	}),
-
-	cancelServiceOrderItem: defineAction({
-		accept: "json",
-		input: cancelOrderItemDto,
-		handler: async (input) => {
-			return await cancelServiceOrderItem(input.orderId, input.itemId);
+			return await getStayBalance(input.id);
 		},
 	}),
 };
 
 export default server;
 
-export type { ListServiceOrdersParams, Paginated, ServiceOrderDocument };
+export type { ListServiceOrdersParams, Paginated, ServiceOrderDocument, StayBalance };
