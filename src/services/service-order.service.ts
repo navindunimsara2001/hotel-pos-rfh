@@ -284,7 +284,7 @@ export const updateOrderItem = async (
 	if (notes !== undefined) item.set("notes", notes);
 	if (status !== undefined) {
 		const next = status as OrderItemStatus; // the DTO already rejects CANCELLED, internal callers might not
-		if (next === OrderItemStatus.CANCELLED) throw new Error("Use cancelOrderItem to cancel an item");
+		if (next === OrderItemStatus.CANCELLED) throw new Error("Use cancelServiceOrderItem to cancel an item");
 		item.set("status", next);
 	}
 
@@ -297,7 +297,7 @@ export const updateOrderItem = async (
 };
 
 // Cancelled lines stay on the order for the record but no longer count in its total.
-export const cancelOrderItem = async (id: string, itemId: string): Promise<ServiceOrderDocument | null> => {
+export const cancelServiceOrderItem = async (id: string, itemId: string): Promise<ServiceOrderDocument | null> => {
 	const order = await ServiceOrder.findById(id);
 	if (!order) return null;
 	const item = order.items.find((i) => String(i._id) === itemId);

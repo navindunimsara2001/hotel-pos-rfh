@@ -4,8 +4,8 @@ import { createCatalogItem } from "@services/catalog-item.service";
 import { createCustomer } from "@services/customer.service";
 import {
 	addOrderItems,
-	cancelOrderItem,
 	cancelServiceOrder,
+	cancelServiceOrderItem,
 	createServiceOrder,
 	getServiceOrderById,
 	getServiceOrders,
@@ -277,7 +277,7 @@ describe("service-order service", () => {
 		});
 	});
 
-	describe("cancelOrderItem", () => {
+	describe("cancelServiceOrderItem", () => {
 		it("cancels an item in an order", async () => {
 			const customer = await createCustomer(customerInput);
 			const dish = await createCatalogItem(dishInput);
@@ -292,7 +292,7 @@ describe("service-order service", () => {
 			});
 
 			const itemId = created.items[0]._id.toString();
-			const updated = await cancelOrderItem(created._id.toString(), itemId);
+			const updated = await cancelServiceOrderItem(created._id.toString(), itemId);
 
 			expect(updated).not.toBeNull();
 			const cancelledItem = updated?.items.find((i) => i._id.toString() === itemId);
@@ -302,7 +302,7 @@ describe("service-order service", () => {
 		});
 
 		it("returns null when the order does not exist", async () => {
-			const updated = await cancelOrderItem("000000000000000000000000", "000000000000000000000000");
+			const updated = await cancelServiceOrderItem("000000000000000000000000", "000000000000000000000000");
 
 			expect(updated).toBeNull();
 		});
@@ -317,7 +317,7 @@ describe("service-order service", () => {
 				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
 			});
 
-			const updated = await cancelOrderItem(created._id.toString(), "000000000000000000000000");
+			const updated = await cancelServiceOrderItem(created._id.toString(), "000000000000000000000000");
 
 			expect(updated).toBeNull();
 		});

@@ -17,8 +17,8 @@ import type { ServiceOrderDocument } from "@models/service_order.model";
 import type { StayBalance } from "@services/service-order.service";
 import {
 	addOrderItems,
-	cancelOrderItem,
 	cancelServiceOrder,
+	cancelServiceOrderItem,
 	createServiceOrder,
 	getServiceOrderById,
 	getServiceOrders,
@@ -77,11 +77,11 @@ const server = {
 	}),
 
 	// PATCH /orders/:id/items/:itemId/cancel
-	cancelOrderItem: defineAction({
+	cancelServiceOrderItem: defineAction({
 		accept: "json",
 		input: orderItemParamDto,
 		handler: async (input) => {
-			return await cancelOrderItem(input.id, input.itemId);
+			return await cancelServiceOrderItem(input.id, input.itemId);
 		},
 	}),
 

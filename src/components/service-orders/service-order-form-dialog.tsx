@@ -131,7 +131,8 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 		key: "service-order",
 		mutate: actions.createServiceOrder,
 		onError: (error) => {
-			toast.error(error.message ?? "Failed to create order");
+			const message = error instanceof Error ? error.message : "Failed to create order";
+			toast.error(message);
 		},
 		onSuccess: () => {
 			toast.success("Service order created");
