@@ -17,6 +17,7 @@ const catalogItemSchema = new Schema(
 		name: { type: String, required: true, trim: true },
 		description: { type: String, trim: true },
 		price: { type: Number, required: true, min: 0 },
+		image: { type: String, trim: true },
 		active: { type: Boolean, default: true },
 	},
 	{ ...schemaOptions, discriminatorKey: "category" },
@@ -38,7 +39,6 @@ const dishSchema = new Schema(
 		dishType: { type: String, enum: enumValues(DishType), required: true },
 		isVegetarian: { type: Boolean, default: false },
 		spiceLevel: { type: Number, min: 0, max: 5 },
-		prepTimeMinutes: { type: Number, min: 0 },
 	},
 	jsonOpts,
 );

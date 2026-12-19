@@ -18,7 +18,7 @@ const dishInput: CatalogItemCreateRequest = {
 	dishType: DishType.MAIN,
 	isVegetarian: true,
 	spiceLevel: 1,
-	prepTimeMinutes: 20,
+	image: "",
 };
 
 const tourInput: CatalogItemCreateRequest = {
@@ -31,6 +31,7 @@ const tourInput: CatalogItemCreateRequest = {
 	maxParticipants: 15,
 	pickupIncluded: false,
 	meetingPoint: "Hotel lobby",
+	image: "",
 };
 
 const massageInput: CatalogItemCreateRequest = {
@@ -41,6 +42,7 @@ const massageInput: CatalogItemCreateRequest = {
 	active: true,
 	durationMinutes: 60,
 	therapyType: "Swedish",
+	image: "",
 };
 
 const categoryOf = (item: unknown): string => (item as { category: string }).category;

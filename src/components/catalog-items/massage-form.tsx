@@ -1,5 +1,6 @@
 import { actions } from "astro:actions";
 import { CheckboxFormField } from "@components/custom/form/checkbox-form-field";
+import { ImageFormField } from "@components/custom/form/image-form-field";
 import { NumberFormField } from "@components/custom/form/number-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
 import { FormDialog } from "@components/custom/form-dialog";
@@ -24,6 +25,7 @@ const defaultMassageValues = (item?: MassageDocument): MassageFormValues => ({
 	name: item?.name ?? "",
 	description: item?.description ?? "",
 	price: item?.price ?? 0,
+	image: item?.image ?? "",
 	active: item?.active ?? true,
 	category: Category.MASSAGE,
 	durationMinutes: item?.durationMinutes ?? 0,
@@ -116,6 +118,12 @@ export function MassageForm({ open, onClose, item }: MassageFormProps) {
 				error={errors.therapyType?.message}
 				{...register("therapyType")}
 				placeholder="e.g. Swedish"
+			/>
+			<ImageFormField
+				label="Image"
+				error={errors.image?.message}
+				value={watch("image") ?? ""}
+				onValueChange={(v) => form.setValue("image", v)}
 			/>
 		</FormDialog>
 	);

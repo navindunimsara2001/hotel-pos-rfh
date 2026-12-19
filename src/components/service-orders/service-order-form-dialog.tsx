@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { Paginated } from "@dto/paginated.dto";
 import { type ServiceOrderCreateRequest, serviceOrderCreateRequestDto } from "@dto/service-order.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { CatalogItemDocument, ServiceOrderDocument } from "@types";
+import type { CatalogItemDocument } from "@types";
 import { BillingMode, Category, StayStatus } from "@types";
 import { CheckCircle2, Loader2, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
@@ -36,11 +36,7 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 	const [catalogItems, setCatalogItems] = React.useState<CatalogItemDocument[]>([]);
 
 	const form = useForm<FormValues>({
-		resolver: zodResolver(serviceOrderCreateRequestDto) as unknown as Resolver<
-			FormValues,
-			unknown,
-			FormValues
-		>,
+		resolver: zodResolver(serviceOrderCreateRequestDto) as unknown as Resolver<FormValues, unknown, FormValues>,
 		defaultValues: {
 			customerId: undefined,
 			stayId: undefined,

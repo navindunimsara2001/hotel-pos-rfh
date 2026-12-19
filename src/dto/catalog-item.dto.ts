@@ -6,6 +6,7 @@ export const baseCatalogItemInputSchema = z.object({
 	name: z.string().trim().min(1, "Name is required"),
 	description: z.string().trim().optional().default(""),
 	price: z.coerce.number().positive("Price must be greater than zero"),
+	image: z.string().optional().default(""),
 	active: z.boolean().default(true),
 });
 
@@ -18,7 +19,6 @@ export const dishInputSchema = baseCatalogItemInputSchema.extend({
 	dishType: z.enum(DishType),
 	isVegetarian: z.boolean().default(false),
 	spiceLevel: z.coerce.number().min(0).max(5).optional().default(0),
-	prepTimeMinutes: z.coerce.number().min(0).optional().default(0),
 });
 
 export const tourInputSchema = baseCatalogItemInputSchema.extend({
@@ -46,7 +46,6 @@ export const dishSchema = baseCatalogItemSchema.extend({
 	dishType: z.enum(DishType),
 	isVegetarian: z.boolean().default(false),
 	spiceLevel: z.coerce.number().min(0).max(5).optional().default(0),
-	prepTimeMinutes: z.coerce.number().min(0).optional().default(0),
 });
 
 export const tourSchema = baseCatalogItemSchema.extend({

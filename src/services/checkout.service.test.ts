@@ -37,7 +37,7 @@ const dishInput: CatalogItemCreateRequest = {
 	dishType: DishType.MAIN,
 	isVegetarian: true,
 	spiceLevel: 1,
-	prepTimeMinutes: 20,
+	image: "",
 };
 
 const stayInput = {

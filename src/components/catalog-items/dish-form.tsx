@@ -1,5 +1,7 @@
 import { actions } from "astro:actions";
 import { CheckboxFormField } from "@components/custom/form/checkbox-form-field";
+import { IconRangeSelector } from "@components/custom/form/icon-range-selector";
+import { ImageFormField } from "@components/custom/form/image-form-field";
 import { NumberFormField } from "@components/custom/form/number-form-field";
 import { SelectFormField } from "@components/custom/form/select-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
@@ -8,6 +10,7 @@ import { useMutation } from "@components/hooks/use-query";
 import { SelectItem } from "@components/ui/select";
 import { type DishCreateRequest, dishInputSchema } from "@dto/catalog-item.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Flame } from "lucide-react";
 import type { DishDocument } from "@types";
 import { Category, DishType } from "@types";
 import * as React from "react";
@@ -26,12 +29,12 @@ const defaultDishValues = (item?: DishDocument): DishFormValues => ({
 	name: item?.name ?? "",
 	description: item?.description ?? "",
 	price: item?.price ?? 0,
+	image: item?.image ?? "",
 	active: item?.active ?? true,
 	category: Category.DINING,
 	dishType: (item?.dishType as DishType) ?? DishType.MAIN,
 	isVegetarian: item?.isVegetarian ?? false,
 	spiceLevel: item?.spiceLevel ?? 0,
-	prepTimeMinutes: item?.prepTimeMinutes ?? 0,
 });
 
 export function DishForm({ open, onClose, item }: DishFormProps) {
@@ -128,18 +131,21 @@ export function DishForm({ open, onClose, item }: DishFormProps) {
 				checked={watch("isVegetarian") === true}
 				onCheckedChange={(v) => form.setValue("isVegetarian", v)}
 			/>
-			<NumberFormField
+			<IconRangeSelector
 				label="Spice Level (0-5)"
 				error={errors.spiceLevel?.message}
-				{...register("spiceLevel")}
-				min="0"
-				max="5"
+				value={watch("spiceLevel") ?? 0}
+				onValueChange={(v) => form.setValue("spiceLevel", v)}
+				min={0}
+				max={5}
+				step={1}
+				Icon={Flame}
 			/>
-			<NumberFormField
-				label="Prep Time (minutes)"
-				error={errors.prepTimeMinutes?.message}
-				{...register("prepTimeMinutes")}
-				min="0"
+			<ImageFormField
+				label="Image"
+				error={errors.image?.message}
+				value={watch("image") ?? ""}
+				onValueChange={(v) => form.setValue("image", v)}
 			/>
 		</FormDialog>
 	);

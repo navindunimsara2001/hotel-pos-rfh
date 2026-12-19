@@ -53,8 +53,8 @@ export const useQuery = <T, L, Q = undefined>({
 	const searchCallback = useDebouncedCallback(
 		(query: string) => {
 			setQuery(query);
-      setPagination({ ...pagination, page: 1 });
-      doRefetch();
+			setPagination({ ...pagination, page: 1 });
+			doRefetch();
 		},
 		{ wait: 250 },
 	);
