@@ -1,5 +1,6 @@
 ---
 import { Toaster } from "@components/ui/sonner";
+import Sidebar from "@layouts/Sidebar.astro";
 import "../styles/global.css";
 
 const { title } = Astro.props;
@@ -14,8 +15,9 @@ const { title } = Astro.props;
         <meta name="generator" content={Astro.generator} />
         <title>{title}</title>
     </head>
-    <body class="dark max-w-screen">
-        <div class="container mx-auto px-4 py-6">
+    <body class="dark flex flex-row max-w-screen">
+        <Sidebar />
+        <div class="container mx-auto px-4 py-6 md:ml-64">
             <Toaster />
             <slot />
         </div>

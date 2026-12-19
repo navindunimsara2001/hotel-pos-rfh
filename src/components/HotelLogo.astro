@@ -1,0 +1,11 @@
+---
+import { HOTEL_LOGO, HOTEL_NAME, HOTEL_SUBTITLE } from "@constants";
+---
+
+<div class="flex items-center gap-2">
+  <img src={HOTEL_LOGO} alt={HOTEL_NAME} class="h-6 w-6" />
+  <div class="flex flex-col">
+    <p class="text-sm font-semibold tracking-tight">{HOTEL_NAME}</p>
+    <p class="text-xs text-sidebar-foreground/70">{HOTEL_SUBTITLE}</p>
+  </div>
+</div>

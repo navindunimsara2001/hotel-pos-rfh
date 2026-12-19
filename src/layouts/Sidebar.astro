@@ -1,0 +1,70 @@
+---
+import HotelLogo from "@components/HotelLogo.astro";
+import UserProfile from "@components/UserProfile.astro";
+import { Bed, Home, LayoutDashboard, ShoppingCart, Users } from "@lucide/astro";
+
+const navigation = [
+	{ href: "/", label: "Home", icon: Home },
+	{ href: "/customers", label: "Customers", icon: Users },
+	{ href: "/catalog-items", label: "Catalog Items", icon: ShoppingCart },
+	{ href: "/stays", label: "Stays", icon: Bed },
+	{ href: "/service-orders", label: "Service Orders", icon: LayoutDashboard },
+];
+---
+
+<aside
+  class="fixed left-0 top-0 z-50 h-screen w-48 border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-all duration-300"
+>
+  <div class="flex items-center justify-between h-12 px-4">
+    <HotelLogo />
+    <button
+      class="md:hidden p-1 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+      aria-label="Toggle sidebar"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <nav class="mt-4 space-y-1 px-3">
+    {navigation.map((item) => {
+      const Icon = item.icon;
+      return (
+        <a
+          href={item.href}
+          class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        >
+          <Icon class="size-4 shrink-0" />
+          <span>{item.label}</span>
+        </a>
+      );
+    })}
+  </nav>
+
+  <UserProfile />
+</aside>
+
+<style>
+  /* Mobile: hide sidebar by default, show with overlay when open */
+  @media (max-width: 767px) {
+    aside {
+      transform: translateX(-100%);
+    }
+    aside[data-open="true"] {
+      transform: translateX(0);
+    }
+  }
+</style>
