@@ -3,10 +3,11 @@ import { Button } from "@components/ui/button";
 import { Input } from "@components/ui/input";
 import { Label } from "@components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@components/ui/select";
+import { Skeleton } from "@components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@components/ui/table";
 import { SortOrder } from "@types";
 import { cn } from "cn";
-import { ArrowUpDown, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { ArrowUpDown, ChevronLeft, ChevronRight, Loader2, Plus, Search } from "lucide-react";
 import * as React from "react";
 
 export interface DataTableProps<T> {
@@ -38,6 +39,8 @@ export interface RowAction<T> {
 }
 
 const PAGE_SIZES = [10, 25, 50, 100];
+const ROW_HEIGHT_PX = 40;
+const ROW_HEIGHT = "h-[40px]";
 
 export function DataTable<T extends { _id: object }>({
 	columns,
@@ -48,6 +51,92 @@ export function DataTable<T extends { _id: object }>({
 	const canGoBack = data.query.page > 1;
 	const totalPages = Math.ceil(data.total / data.query.limit);
 	const canGoForward = data.query.page < totalPages;
+	const isLoading = data.loading;
+	const error = data.error;
+
+	const paddingCount = Math.max(0, Math.max(0, 10 - data.items.length));
+	const totalCols = columns.length + (rowActions ? 1 : 0);
+
+	let tableBody: React.ReactNode;
+	if (isLoading) {
+		tableBody = (
+			<>
+				{Array.from({ length: 10 }).map((_, i) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: static placeholder row
+					<TableRow key={`skeleton-${i}`} className={cn(ROW_HEIGHT, "hover:bg-background")}>
+						{columns.map((column) => (
+							<TableCell key={column.key} className={cn("p-2", column.className)}>
+								<Skeleton className="h-5 w-full" />
+							</TableCell>
+						))}
+						{rowActions && (
+							<TableCell className="flex items-center gap-2 p-2">
+								<Skeleton className="h-6 w-16" />
+							</TableCell>
+						)}
+					</TableRow>
+				))}
+			</>
+		);
+	} else if (error) {
+		tableBody = (
+			<TableRow className={"border-none hover:bg-background"} style={{ height: `${ROW_HEIGHT_PX * paddingCount}px` }}>
+				<TableCell colSpan={totalCols} className="p-4 text-center text-destructive">
+					<div className="text-lg">An error occurred while loading data</div>
+					{error}
+				</TableCell>
+			</TableRow>
+		);
+	} else {
+		tableBody = (
+			<>
+				{data.items.map((row) => (
+					<TableRow key={row._id.toString()} className={ROW_HEIGHT}>
+						{columns.map((column) => (
+							<TableCell key={column.key} className={column.className}>
+								{column.cell(row)}
+							</TableCell>
+						))}
+						{rowActions && (
+							<TableCell className="flex items-center gap-2">
+								{rowActions.map((action) => (
+									<Button
+										key={action.label}
+										variant={action.variant ?? "ghost"}
+										size="icon-sm"
+										onClick={() => action.onClick(row)}
+										className={cn("p-1", action.className)}
+									>
+										<action.icon />
+									</Button>
+								))}
+							</TableCell>
+						)}
+					</TableRow>
+				))}
+
+				{data.items.length !== 0 && paddingCount > 0 && (
+					<TableRow
+						className={"border-none hover:bg-background"}
+						style={{ height: `${ROW_HEIGHT_PX * paddingCount}px` }}
+					>
+						<TableCell className="p-2" colSpan={totalCols} />
+					</TableRow>
+				)}
+
+				{data.items.length === 0 && (
+					<TableRow
+						className={"border-none hover:bg-background"}
+						style={{ height: `${ROW_HEIGHT_PX * paddingCount}px` }}
+					>
+						<TableCell colSpan={totalCols} className="text-center text-muted-foreground">
+							No results found
+						</TableCell>
+					</TableRow>
+				)}
+			</>
+		);
+	}
 
 	return (
 		<div className="space-y-4">
@@ -97,7 +186,7 @@ export function DataTable<T extends { _id: object }>({
 			</div>
 
 			{/* Table */}
-			<div className="rounded-md border">
+			<div className="relative overflow-hidden rounded-md border">
 				<Table>
 					<TableHeader>
 						<tr>
@@ -141,43 +230,14 @@ export function DataTable<T extends { _id: object }>({
 							{rowActions && <TableHead className="w-24" />}
 						</tr>
 					</TableHeader>
-					<TableBody>
-						{data.items.map((row) => (
-							<TableRow key={row._id.toString()}>
-								{columns.map((column) => (
-									<TableCell key={column.key} className={column.className}>
-										{column.cell(row)}
-									</TableCell>
-								))}
-								{rowActions && (
-									<TableCell className="flex items-center gap-2">
-										{rowActions.map((action) => (
-											<Button
-												key={action.label}
-												variant={action.variant ?? "ghost"}
-												size="icon-sm"
-												onClick={() => action.onClick(row)}
-												className={cn("p-1", action.className)}
-											>
-												<action.icon />
-											</Button>
-										))}
-									</TableCell>
-								)}
-							</TableRow>
-						))}
-						{data.items.length === 0 && (
-							<tr>
-								<TableCell
-									colSpan={columns.length + (rowActions ? 1 : 0)}
-									className="h-24 text-center text-muted-foreground"
-								>
-									No results found
-								</TableCell>
-							</tr>
-						)}
-					</TableBody>
+					<TableBody>{tableBody}</TableBody>
 				</Table>
+				{isLoading && (
+					<div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80">
+						<Loader2 className="mb-2 h-8 w-8 animate-spin" />
+						<p className="text-sm text-muted-foreground">Loading...</p>
+					</div>
+				)}
 			</div>
 
 			{/* Pagination */}

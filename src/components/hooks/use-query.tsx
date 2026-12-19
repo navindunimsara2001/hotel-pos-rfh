@@ -15,7 +15,13 @@ type UseQueryProps<T, L, Q> = {
 	key: string;
 };
 
-export type QueryState<T> = { items: T[]; total: number; refetch: unknown };
+export type QueryState<T> = {
+	items: T[];
+	total: number;
+	refetch: unknown;
+	loading: boolean;
+	error: string | undefined;
+};
 export type QueryPagination = { page: number; limit: number; sortBy: string; sortOrder: SortOrder };
 
 export type UseQueryResult<T> = QueryState<T> & {
@@ -41,6 +47,8 @@ export const useQuery = <T, L, Q = undefined>({
 		items: initial?.data ?? [],
 		total: initial?.count ?? 0,
 		refetch: -1,
+		loading: false,
+		error: undefined,
 	});
 	const [refetch, setRefetch] = useAtom(queryInvalidate);
 
@@ -67,20 +75,45 @@ export const useQuery = <T, L, Q = undefined>({
 		// refetch starts at 0 and is only incremented by mutations, so refetch === 0 means first mount.
 		if (refetchNo === 0 && initial) return;
 
+		setData((prev) => ({ ...prev, loading: true, error: undefined }));
+
 		const params = { ...loadQuery, ...pagination, search: query };
 		if (!params.sortBy) {
 			// @ts-expect-error can be undefined
 			params.sortBy = undefined;
 		}
 
-		load(params as L).then((result) => {
-			if (result.error) {
-				toast.error(result.error.message);
-				setData({ items: [], total: 0, refetch: -1 });
-			} else {
-				setData({ items: result.data.data, total: result.data.total, refetch: refetchNo });
-			}
-		});
+		load(params as L)
+			.then((result) => {
+				if (result.error) {
+					toast.error(result.error.message);
+					setData({
+						items: [],
+						total: 0,
+						refetch: -1,
+						loading: false,
+						error: result.error.message,
+					});
+				} else {
+					setData({
+						items: result.data.data,
+						total: result.data.total,
+						refetch: refetchNo,
+						loading: false,
+						error: undefined,
+					});
+				}
+			})
+			.catch((e) => {
+				toast.error(e.message);
+				setData({
+					items: [],
+					total: 0,
+					refetch: -1,
+					loading: false,
+					error: e.message,
+				});
+			});
 	}, [query, pagination, refetchNo]);
 
 	const updateQuery = useCallback(
