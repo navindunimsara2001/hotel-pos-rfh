@@ -92,7 +92,7 @@ export function ServiceOrderTable({ initialData, initialTotal }: ServiceOrderTab
 	});
 
 	const handleComplete = async (orderId: string) => {
-		await completeServiceOrder({  orderId });
+		await completeServiceOrder({ orderId });
 	};
 
 	const handleDelete = async (orderId: string) => {

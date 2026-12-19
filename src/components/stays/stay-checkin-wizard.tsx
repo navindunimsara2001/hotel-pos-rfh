@@ -6,7 +6,6 @@ import { useMutation } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@components/ui/card";
 import { Input } from "@components/ui/input";
-import { SelectItem } from "@components/ui/select";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
 import { type StayRoomEntry, stayRoomEntryDto } from "@dto/stay.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -284,14 +283,8 @@ export function StayCheckinWizard() {
 								error={createForm.formState.errors.customerType?.message}
 								value={createForm.watch("customerType") ?? undefined}
 								onValueChange={(value) => createForm.setValue("customerType", value as CustomerType)}
-								placeholder="Select customer type"
-							>
-								{Object.values(CustomerType).map((type) => (
-									<SelectItem key={type} value={type}>
-										{type}
-									</SelectItem>
-								))}
-							</SelectFormField>
+								options={Object.values(CustomerType).map((type) => ({ value: type, label: type }))}
+							/>
 						</form>
 					</CardContent>
 					<CardFooter>

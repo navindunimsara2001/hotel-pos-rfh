@@ -1,4 +1,5 @@
 import { actions } from "astro:actions";
+import { LabeledSelect } from "@components/custom/form/labeled-select";
 import { useMutation, useQuery } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import {
@@ -146,6 +147,17 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 
 	const filteredItems = catalogItems.filter((item) => item.name.toLowerCase().includes(""));
 
+	const billingOptions = [
+		{ value: BillingMode.PAY_NOW, label: "Pay Now (charge directly)" },
+		{ value: BillingMode.CHARGE_TO_ROOM, label: "Charge to Room" },
+	];
+
+	const categoryOptions = [
+		{ value: Category.DINING, label: "Dining" },
+		{ value: Category.TOUR, label: "Tour" },
+		{ value: Category.MASSAGE, label: "Massage" },
+	];
+
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="max-w-2xl p-0">
@@ -179,20 +191,16 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 							</Select>
 						</div>
 
-						<div className="space-y-2">
-							<Label>Billing Mode</Label>
-							<Select value={watch("billingMode")} onValueChange={handleBillingModeChange}>
-								<SelectTrigger className="w-full">
-									<SelectValue placeholder={watch("billingMode")} />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="PAY_NOW">Pay Now (charge directly)</SelectItem>
-									<SelectItem value="CHARGE_TO_ROOM">Charge to Room</SelectItem>
-								</SelectContent>
-							</Select>
-						</div>
+						<LabeledSelect
+							label="Billing Mode"
+							value={watch("billingMode") as BillingMode}
+							onValueChange={(v) => {
+								handleBillingModeChange(v);
+							}}
+							options={billingOptions}
+						/>
 
-						{watch("billingMode") === "CHARGE_TO_ROOM" && (
+						{watch("billingMode") === BillingMode.CHARGE_TO_ROOM && (
 							<div className="space-y-2">
 								<Label>Stay / Room</Label>
 								<Select
@@ -214,19 +222,14 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 							</div>
 						)}
 
-						<div className="space-y-2">
-							<Label>Category</Label>
-							<Select value={watch("category")} onValueChange={handleCategoryChange}>
-								<SelectTrigger className="w-full">
-									<SelectValue placeholder={watch("category")} />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="DINING">Dining</SelectItem>
-									<SelectItem value="TOUR">Tour</SelectItem>
-									<SelectItem value="MASSAGE">Massage</SelectItem>
-								</SelectContent>
-							</Select>
-						</div>
+						<LabeledSelect
+							label="Category"
+							value={watch("category") as Category}
+							onValueChange={(v) => {
+								handleCategoryChange(v);
+							}}
+							options={categoryOptions}
+						/>
 					</div>
 
 					<div className="space-y-2">

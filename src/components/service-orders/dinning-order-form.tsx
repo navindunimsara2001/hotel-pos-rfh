@@ -7,12 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card";
 import { Input } from "@components/ui/input";
 import { Label } from "@components/ui/label";
 import { ScrollArea } from "@components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@components/ui/select";
 import { Switch } from "@components/ui/switch";
 import { BillingMode, Category } from "@types";
 import { Minus, Plus, Search, ShoppingCart, Trash2, User } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
+import { LabeledSelect } from "../custom/form/labeled-select";
 import { UserSelector } from "./user-selector";
 
 interface CartItem {
@@ -139,6 +139,11 @@ export function PosOrderForm() {
 	const isLoading = catalogQuery.loading;
 	const error = catalogQuery.error;
 
+	const billingOptions = [
+		{ value: BillingMode.PAY_NOW, label: "Pay Now" },
+		{ value: BillingMode.CHARGE_TO_ROOM, label: "Charge to Room" },
+	];
+
 	return (
 		<div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
 			{/* Left: Catalog */}
@@ -211,18 +216,12 @@ export function PosOrderForm() {
 						</CardTitle>
 					</CardHeader>
 					<CardContent className="space-y-4">
-						<div className="space-y-2">
-							<Label>Billing Mode</Label>
-							<Select value={billingMode} onValueChange={handleBillingModeChange}>
-								<SelectTrigger className="w-full">
-									<SelectValue placeholder={billingMode} />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="PAY_NOW">Pay Now</SelectItem>
-									<SelectItem value="CHARGE_TO_ROOM">Charge to Room</SelectItem>
-								</SelectContent>
-							</Select>
-						</div>
+						<LabeledSelect
+							label="Billing Mode"
+							value={billingMode}
+							onValueChange={handleBillingModeChange}
+							options={billingOptions}
+						/>
 
 						{billingMode === BillingMode.PAY_NOW ? (
 							<div className="flex items-center gap-2">

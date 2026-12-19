@@ -1,27 +1,19 @@
-import { Label } from "@components/ui/label";
-import { Select, SelectContent, SelectTrigger, SelectValue } from "@components/ui/select";
-import { cn } from "cn";
+import { LabeledSelect } from "@components/custom/form/labeled-select";
 import * as React from "react";
 
-type SelectFormFieldProps = React.ComponentProps<typeof Select> & {
+interface SelectFormFieldOption {
+	value: string | number;
+	label: string;
+}
+
+type SelectFormFieldProps = Omit<React.ComponentProps<typeof LabeledSelect>, "label" | "error" | "className"> & {
 	label: string;
 	error?: string | undefined;
 	className?: string;
 	placeholder?: string;
-	children: React.ReactNode;
+	options: SelectFormFieldOption[];
 };
 
-export function SelectFormField({ label, error, className, placeholder, children, ...props }: SelectFormFieldProps) {
-	return (
-		<div className={cn("space-y-2", className)}>
-			<Label>{label}</Label>
-			<Select {...props}>
-				<SelectTrigger>
-					<SelectValue placeholder={placeholder} />
-				</SelectTrigger>
-				<SelectContent>{children}</SelectContent>
-			</Select>
-			{error && <p className="text-xs text-destructive">{error}</p>}
-		</div>
-	);
+export function SelectFormField({ label, error, className, options, ...props }: SelectFormFieldProps) {
+	return <LabeledSelect label={label} error={error} className={className} options={options} {...props} />;
 }

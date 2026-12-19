@@ -189,8 +189,8 @@ export function UserSelector({ value, onChange }: UserSelectorProps) {
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent className="gap-0 p-0 sm:max-w-[425px]">
 					<DialogHeader className="p-4 pb-0">
-            <DialogTitle className="sr-only">Select Customer</DialogTitle>
-            <div className="mt-2 flex gap-1">
+						<DialogTitle className="sr-only">Select Customer</DialogTitle>
+						<div className="mt-2 flex gap-1">
 							<Tabs value={tab} onValueChange={setTab}>
 								<TabsList>
 									<TabsTrigger value="customer">
@@ -203,7 +203,7 @@ export function UserSelector({ value, onChange }: UserSelectorProps) {
 									</TabsTrigger>
 								</TabsList>
 							</Tabs>
-            </div>
+						</div>
 
 						<div className="flex items-center border-b py-2">
 							<Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
@@ -214,7 +214,6 @@ export function UserSelector({ value, onChange }: UserSelectorProps) {
 								className="flex-1 border-0 shadow-none focus-visible:ring-0"
 							/>
 						</div>
-
 					</DialogHeader>
 					<ScrollArea className="max-h-[300px] min-h-[150px]">{renderResults()}</ScrollArea>
 				</DialogContent>

@@ -1,7 +1,6 @@
 import { SelectFormField } from "@components/custom/form/select-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
 import { Button } from "@components/ui/button";
-import { SelectItem } from "@components/ui/select";
 import { type CustomerRequest } from "@dto/customer.dto";
 import { CustomerType } from "@types";
 import { type UseFormReturn } from "react-hook-form";
@@ -43,14 +42,8 @@ export function CustomerCreateStep({ form, onSubmit, onBack }: CustomerCreateSte
 				error={formState.errors.customerType?.message}
 				value={watch("customerType") ?? undefined}
 				onValueChange={(value) => setValue("customerType", value as CustomerType)}
-				placeholder="Select customer type"
-			>
-				{Object.values(CustomerType).map((type) => (
-					<SelectItem key={type} value={type}>
-						{type}
-					</SelectItem>
-				))}
-			</SelectFormField>
+				options={Object.values(CustomerType).map((type) => ({ value: type, label: type }))}
+			/>
 			<div className="flex items-center gap-2">
 				<Button type="button" variant="outline" onClick={onBack}>
 					Back

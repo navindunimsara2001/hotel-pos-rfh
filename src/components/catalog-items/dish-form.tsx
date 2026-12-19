@@ -7,7 +7,6 @@ import { SelectFormField } from "@components/custom/form/select-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
 import { FormDialog } from "@components/custom/form-dialog";
 import { useMutation } from "@components/hooks/use-query";
-import { SelectItem } from "@components/ui/select";
 import { type DishCreateRequest, dishInputSchema } from "@dto/catalog-item.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { DishDocument } from "@types";
@@ -117,14 +116,8 @@ export function DishForm({ open, onClose, item }: DishFormProps) {
 				error={errors.dishType?.message}
 				value={watch("dishType") ?? undefined}
 				onValueChange={(v) => form.setValue("dishType", v as DishType)}
-				placeholder="Select dish type"
-			>
-				{Object.values(DishType).map((type) => (
-					<SelectItem key={type} value={type}>
-						{type}
-					</SelectItem>
-				))}
-			</SelectFormField>
+				options={Object.values(DishType).map((type) => ({ value: type, label: type }))}
+			/>
 			<CheckboxFormField
 				label="Vegetarian"
 				error={errors.isVegetarian?.message}

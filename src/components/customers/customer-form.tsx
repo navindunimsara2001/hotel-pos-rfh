@@ -3,7 +3,6 @@ import { SelectFormField } from "@components/custom/form/select-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
 import { FormDialog } from "@components/custom/form-dialog";
 import { useMutation } from "@components/hooks/use-query";
-import { SelectItem } from "@components/ui/select";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { CustomerDocument } from "@types";
@@ -100,14 +99,8 @@ export function CustomerForm({ open, onClose, customer }: CustomerFormProps) {
 				error={errors.customerType?.message}
 				value={watch("customerType") ?? undefined}
 				onValueChange={(value) => form.setValue("customerType", value as CustomerType)}
-				placeholder="Select customer type"
-			>
-				{Object.values(CustomerType).map((type) => (
-					<SelectItem key={type} value={type}>
-						{type}
-					</SelectItem>
-				))}
-			</SelectFormField>
+				options={Object.values(CustomerType).map((type) => ({ value: type, label: type }))}
+			/>
 		</FormDialog>
 	);
 }
