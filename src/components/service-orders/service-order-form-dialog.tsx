@@ -14,7 +14,7 @@ import { Input } from "@components/ui/input";
 import { Label } from "@components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@components/ui/select";
 import type { Paginated } from "@dto/paginated.dto";
-import { type CreateServiceOrderRequest, createServiceOrderDto } from "@dto/service-order.dto";
+import { type ServiceOrderCreateRequest, serviceOrderCreateRequestDto } from "@dto/service-order.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { CatalogItemDocument, ServiceOrderDocument } from "@types";
 import { BillingMode, Category, StayStatus } from "@types";
@@ -24,7 +24,7 @@ import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-type FormValues = CreateServiceOrderRequest;
+type FormValues = ServiceOrderCreateRequest;
 
 type ServiceOrderDialogProps = {
 	open: boolean;
@@ -35,11 +35,11 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 	const [submitting, setSubmitting] = React.useState(false);
 	const [catalogItems, setCatalogItems] = React.useState<CatalogItemDocument[]>([]);
 
-	const form = useForm<CreateServiceOrderRequest>({
-		resolver: zodResolver(createServiceOrderDto) as unknown as Resolver<
-			CreateServiceOrderRequest,
+	const form = useForm<FormValues>({
+		resolver: zodResolver(serviceOrderCreateRequestDto) as unknown as Resolver<
+			FormValues,
 			unknown,
-			CreateServiceOrderRequest
+			FormValues
 		>,
 		defaultValues: {
 			customerId: undefined,
