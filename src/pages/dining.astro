@@ -1,0 +1,14 @@
+---
+import { PosOrderForm } from "@components/service-orders/dinning-order-form";
+import MainLayout from "@layouts/MainLayout.astro";
+---
+
+<MainLayout title="Dining Orders">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold">Dining</h1>
+        <p class="text-muted-foreground text-sm">
+            Create dining orders
+        </p>
+    </div>
+    <PosOrderForm client:load />
+</MainLayout>

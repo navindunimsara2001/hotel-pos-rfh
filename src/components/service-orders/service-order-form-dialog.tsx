@@ -256,7 +256,7 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 													const price = i.price?.toFixed?.(2) ?? "0.00";
 													return (
 														<SelectItem key={i._id.toString()} value={i._id.toString()}>
-															{i.name} - ${price}
+															{i.name} - LKR {price}
 														</SelectItem>
 													);
 												})}

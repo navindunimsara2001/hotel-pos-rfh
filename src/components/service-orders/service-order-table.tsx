@@ -81,18 +81,18 @@ export function ServiceOrderTable({ initialData, initialTotal }: ServiceOrderTab
 
 	const completeServiceOrder = useMutation({
 		key: "service-order",
-		mutate: actions.completeServiceOrder,
+		mutate: actions.createServiceBill,
 		onSuccess: () => toast.success("Order completed"),
 	});
 
 	const deleteServiceOrder = useMutation({
 		key: "service-order",
-		mutate: actions.deleteServiceOrder,
-		onSuccess: () => toast.success("Order deleted"),
+		mutate: actions.cancelServiceOrder,
+		onSuccess: () => toast.success("Order canceled"),
 	});
 
 	const handleComplete = async (orderId: string) => {
-		await completeServiceOrder({ id: orderId });
+		await completeServiceOrder({  orderId });
 	};
 
 	const handleDelete = async (orderId: string) => {

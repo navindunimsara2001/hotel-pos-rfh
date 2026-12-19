@@ -76,6 +76,22 @@ export const updateOrderStatusRequestDto = z.object({
 });
 export type UpdateOrderStatusRequest = z.infer<typeof updateOrderStatusRequestDto>;
 
+// ---- GET /orders/search-customers  (combined customer + stay search for POS)
+export const searchCustomersParamsDto = z.object({
+	search: z.string().trim().default(""),
+	limit: z.coerce.number().int().positive().max(50).default(20),
+});
+export type SearchCustomersParams = z.infer<typeof searchCustomersParamsDto>;
+
+export interface SearchCustomerResult {
+	type: "customer" | "stay";
+	stayId: string | null;
+	customerId: string;
+	roomNumber: string;
+	guestName: string;
+	phone: string;
+}
+
 // ---- GET /orders   (?billed=true|false arrives as a string from the query string)
 const booleanParam = z.union([z.boolean(), z.enum(["true", "false"]).transform((v) => v === "true")]);
 

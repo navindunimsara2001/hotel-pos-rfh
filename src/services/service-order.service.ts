@@ -1,9 +1,11 @@
 import type { Paginated } from "@dto/paginated.dto";
+import type { SearchCustomerResult } from "@dto/service-order.dto";
 import {
 	type AddOrderItemsRequest,
 	type ListServiceOrdersParams,
 	listServiceOrdersParamsDto,
 	type OrderItemRequest,
+	type SearchCustomersParams,
 	type ServiceOrderCreateRequest,
 	type UpdateOrderItemRequest,
 } from "@dto/service-order.dto";
@@ -146,6 +148,56 @@ export const getServiceOrders = async (
 export const getServiceOrderById = async (id: string): Promise<ServiceOrderDocument | null> => {
 	const docs = await ServiceOrder.find({ _id: id }).limit(1);
 	return docs[0] ? serialize(docs[0]) : null;
+};
+
+// Combined search for customers and checked-in stays, used by the POS customer selector.
+// Searches customers by name/phone and stays by room number/guest name.
+export const searchCustomers = async (params: SearchCustomersParams): Promise<SearchCustomerResult[]> => {
+	const { search, limit } = params;
+	const trimmed = search.trim();
+	if (!trimmed) return [];
+
+	const regex = { $regex: new RegExp(escapeRegex(trimmed), "i") };
+	const results: SearchCustomerResult[] = [];
+
+	// Search customers by name or phone
+	const customers = await Customer.find({
+		$or: [{ fullName: regex }, { phone: regex }],
+	})
+		.limit(limit)
+		.lean();
+
+	for (const c of customers) {
+		results.push({
+			type: "customer",
+			stayId: null,
+			customerId: String(c._id),
+			roomNumber: "",
+			guestName: c.fullName,
+			phone: c.phone,
+		});
+	}
+
+	// Search checked-in stays by room number or guest name
+	const stays = await Stay.find({
+		status: StayStatus.CHECKED_IN,
+		$or: [{ roomNumber: regex }, { guestName: regex }],
+	})
+		.limit(limit)
+		.lean();
+
+	for (const s of stays) {
+		results.push({
+			type: "stay",
+			stayId: String(s._id),
+			customerId: String(s.customerId),
+			roomNumber: s.roomNumber,
+			guestName: s.guestName,
+			phone: "",
+		});
+	}
+
+	return results;
 };
 
 // ---------- create ----------

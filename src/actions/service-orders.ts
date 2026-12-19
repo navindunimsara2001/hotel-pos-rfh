@@ -1,11 +1,13 @@
 import { defineAction } from "astro:actions";
 import type { Paginated } from "@dto/paginated.dto";
-
+import type { SearchCustomerResult } from "@dto/service-order.dto";
 import {
 	addOrderItemsRequestDto,
 	type ListServiceOrdersParams,
 	listServiceOrdersParamsDto,
 	orderItemParamDto,
+	type SearchCustomersParams,
+	searchCustomersParamsDto,
 	serviceOrderCreateRequestDto,
 	serviceOrderIdParamDto,
 	updateOrderItemRequestDto,
@@ -21,6 +23,7 @@ import {
 	getServiceOrderById,
 	getServiceOrders,
 	getStayBalance,
+	searchCustomers,
 	updateOrderItem,
 	updateOrderStatus,
 } from "@services/service-order.service";
@@ -108,8 +111,24 @@ const server = {
 			return await getStayBalance(input.id);
 		},
 	}),
+
+	// GET /orders/search-customers  (combined customer + stay search for POS)
+	searchCustomers: defineAction({
+		accept: "json",
+		input: searchCustomersParamsDto,
+		handler: async (input) => {
+			return await searchCustomers(input);
+		},
+	}),
 };
 
 export default server;
 
-export type { ListServiceOrdersParams, Paginated, ServiceOrderDocument, StayBalance };
+export type {
+	ListServiceOrdersParams,
+	Paginated,
+	SearchCustomerResult,
+	SearchCustomersParams,
+	ServiceOrderDocument,
+	StayBalance,
+};
