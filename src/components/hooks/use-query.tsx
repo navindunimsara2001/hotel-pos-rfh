@@ -2,7 +2,7 @@ import type { ActionError, SafeResult } from "astro:actions";
 import type { Paginated } from "@dto/paginated.dto";
 import { useDebouncedCallback } from "@tanstack/react-pacer";
 import { SortOrder } from "@types";
-import { atom, useAtom, useAtomValue } from "jotai";
+import { atom, useAtom } from "jotai";
 import React, { useCallback } from "react";
 import { toast } from "sonner";
 
@@ -42,12 +42,19 @@ export const useQuery = <T, L, Q = undefined>({
 		total: initial?.count ?? 0,
 		refetch: -1,
 	});
-	const refetch = useAtomValue(queryInvalidate)[key] ?? 0;
+	const [refetch, setRefetch] = useAtom(queryInvalidate);
+
+	const refetchNo = refetch[key] ?? 0;
+
+	const doRefetch = useCallback(() => {
+		setRefetch({ ...refetch, [key]: (refetch[key] ?? 0) + 1 });
+	}, [setRefetch, key, refetch]);
 
 	const searchCallback = useDebouncedCallback(
 		(query: string) => {
 			setQuery(query);
-			setPagination({ ...pagination, page: 1 });
+      setPagination({ ...pagination, page: 1 });
+      doRefetch();
 		},
 		{ wait: 250 },
 	);
@@ -58,7 +65,7 @@ export const useQuery = <T, L, Q = undefined>({
 	React.useEffect(() => {
 		// Skip the initial load when initial data is already provided (server-rendered).
 		// refetch starts at 0 and is only incremented by mutations, so refetch === 0 means first mount.
-		if (refetch === 0 && initial) return;
+		if (refetchNo === 0 && initial) return;
 
 		const params = { ...loadQuery, ...pagination, search: query };
 		if (!params.sortBy) {
@@ -71,16 +78,17 @@ export const useQuery = <T, L, Q = undefined>({
 				toast.error(result.error.message);
 				setData({ items: [], total: 0, refetch: -1 });
 			} else {
-				setData({ items: result.data.data, total: result.data.total, refetch });
+				setData({ items: result.data.data, total: result.data.total, refetch: refetchNo });
 			}
 		});
-	}, [query, pagination, refetch]);
+	}, [query, pagination, refetchNo]);
 
 	const updateQuery = useCallback(
 		(v: Partial<QueryPagination>) => {
 			setPagination({ ...pagination, ...v });
+			doRefetch();
 		},
-		[pagination],
+		[pagination, doRefetch],
 	);
 
 	return { ...data, setQuery: searchCallback, updateQuery, query: pagination };
