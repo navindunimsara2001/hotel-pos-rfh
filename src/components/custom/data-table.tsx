@@ -42,7 +42,7 @@ const PAGE_SIZES = [10, 25, 50, 100];
 const ROW_HEIGHT_PX = 40;
 const ROW_HEIGHT = "h-[40px]";
 
-export function DataTable<T extends { _id: object }>({
+export function DataTable<T extends { id: string }>({
 	columns,
 	rowActions,
 	addAction,
@@ -91,7 +91,7 @@ export function DataTable<T extends { _id: object }>({
 		tableBody = (
 			<>
 				{data.items.map((row) => (
-					<TableRow key={row._id.toString()} className={ROW_HEIGHT}>
+					<TableRow key={row.id} className={ROW_HEIGHT}>
 						{columns.map((column) => (
 							<TableCell key={column.key} className={column.className}>
 								{column.cell(row)}

@@ -13,8 +13,9 @@ import {
 	updateOrderItemRequestDto,
 	updateOrderStatusRequestDto,
 } from "@dto/service-order.dto";
-import type { ServiceOrderDocument } from "@models/service_order.model";
-import type { StayBalance, StayCheckoutSummary } from "@services/service-order.service";
+import type { ServiceOrder } from "@entities/service-order.entity";
+import { toPOJO } from "@lib/util";
+import type { StayBalance } from "@services/service-order.service";
 import {
 	addOrderItems,
 	cancelServiceOrder,
@@ -23,7 +24,6 @@ import {
 	getServiceOrderById,
 	getServiceOrders,
 	getStayBalance,
-	getStayCheckoutSummary,
 	searchCustomers,
 	updateOrderItem,
 	updateOrderStatus,
@@ -35,7 +35,7 @@ const server = {
 		accept: "json",
 		input: listServiceOrdersParamsDto,
 		handler: async (input) => {
-			return await getServiceOrders(input);
+			return toPOJO(await getServiceOrders(input));
 		},
 	}),
 
@@ -44,7 +44,7 @@ const server = {
 		accept: "json",
 		input: serviceOrderIdParamDto,
 		handler: async (input) => {
-			return await getServiceOrderById(input.id);
+			return toPOJO(await getServiceOrderById(input.id));
 		},
 	}),
 
@@ -53,7 +53,7 @@ const server = {
 		accept: "json",
 		input: serviceOrderCreateRequestDto,
 		handler: async (input) => {
-			return await createServiceOrder(input);
+			return toPOJO(await createServiceOrder(input));
 		},
 	}),
 
@@ -63,7 +63,7 @@ const server = {
 		input: serviceOrderIdParamDto.extend(addOrderItemsRequestDto.shape),
 		handler: async (input) => {
 			const { id, ...data } = input;
-			return await addOrderItems(id, data);
+			return toPOJO(await addOrderItems(id, data));
 		},
 	}),
 
@@ -73,7 +73,7 @@ const server = {
 		input: orderItemParamDto.extend(updateOrderItemRequestDto.shape),
 		handler: async (input) => {
 			const { id, itemId, ...data } = input;
-			return await updateOrderItem(id, itemId, data);
+			return toPOJO(await updateOrderItem(id, itemId, data));
 		},
 	}),
 
@@ -82,7 +82,7 @@ const server = {
 		accept: "json",
 		input: orderItemParamDto,
 		handler: async (input) => {
-			return await cancelServiceOrderItem(input.id, input.itemId);
+			return toPOJO(await cancelServiceOrderItem(input.id, input.itemId));
 		},
 	}),
 
@@ -91,7 +91,7 @@ const server = {
 		accept: "json",
 		input: serviceOrderIdParamDto.extend(updateOrderStatusRequestDto.shape),
 		handler: async (input) => {
-			return await updateOrderStatus(input.id, input.status);
+			return toPOJO(await updateOrderStatus(input.id, input.status));
 		},
 	}),
 
@@ -100,7 +100,7 @@ const server = {
 		accept: "json",
 		input: serviceOrderIdParamDto,
 		handler: async (input) => {
-			return await cancelServiceOrder(input.id);
+			return toPOJO(await cancelServiceOrder(input.id));
 		},
 	}),
 
@@ -109,16 +109,7 @@ const server = {
 		accept: "json",
 		input: serviceOrderIdParamDto,
 		handler: async (input) => {
-			return await getStayBalance(input.id);
-		},
-	}),
-
-	// GET /stays/:id/checkout-summary
-	getStayCheckoutSummary: defineAction({
-		accept: "json",
-		input: serviceOrderIdParamDto,
-		handler: async (input) => {
-			return await getStayCheckoutSummary(input.id);
+			return toPOJO(await getStayBalance(input.id));
 		},
 	}),
 
@@ -127,7 +118,7 @@ const server = {
 		accept: "json",
 		input: searchCustomersParamsDto,
 		handler: async (input) => {
-			return await searchCustomers(input);
+			return toPOJO(await searchCustomers(input));
 		},
 	}),
 };
@@ -139,7 +130,6 @@ export type {
 	Paginated,
 	SearchCustomerResult,
 	SearchCustomersParams,
-	ServiceOrderDocument,
+	ServiceOrder,
 	StayBalance,
-	StayCheckoutSummary,
 };

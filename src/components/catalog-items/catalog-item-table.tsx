@@ -2,7 +2,7 @@ import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import { useMutation, useQuery } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
-import type { CatalogItemDocument, DishDocument, MassageDocument, TourDocument } from "@types";
+import type { CatalogItem, Dish, Massage, Tour } from "@entities/catalog-item.entity";
 import { CatalogItemSortBy, Category } from "@types";
 import { DeleteIcon, Edit3Icon } from "lucide-react";
 import * as React from "react";
@@ -11,51 +11,51 @@ import { DishForm } from "./dish-form";
 import { MassageForm } from "./massage-form";
 import { TourForm } from "./tour-form";
 
-// `category` is the Mongoose discriminator key and is not declared on the base
-// `CatalogItemDocument` type, so rows are read through this narrower type.
-type CatalogItemRow = CatalogItemDocument & { category: Category };
+// `category` is the discriminator key and is not declared on the base
+// `CatalogItem` type, so rows are read through this narrower type.
+type CatalogItemRow = CatalogItem & { category: Category };
 
 const CATALOG_ITEM_COLUMNS = [
 	{
 		key: CatalogItemSortBy.CODE,
 		header: "Code",
 		sortable: true,
-		cell: (row: CatalogItemDocument) => row.code,
+		cell: (row: CatalogItem) => row.code,
 	},
 	{
 		key: CatalogItemSortBy.NAME,
 		header: "Name",
 		sortable: true,
-		cell: (row: CatalogItemDocument) => row.name,
+		cell: (row: CatalogItem) => row.name,
 	},
 	{
 		key: CatalogItemSortBy.CATEGORY,
 		header: "Category",
 		sortable: true,
-		cell: (row: CatalogItemDocument) => (row as CatalogItemRow).category,
+		cell: (row: CatalogItem) => (row as CatalogItemRow).category,
 	},
 	{
 		key: CatalogItemSortBy.PRICE,
 		header: "Price",
 		sortable: true,
-		cell: (row: CatalogItemDocument) => `LKR ${Number(row.price ?? 0).toFixed(2)}`,
+		cell: (row: CatalogItem) => `LKR ${Number(row.price).toFixed(2)}`,
 	},
 	{
 		key: CatalogItemSortBy.ACTIVE,
 		header: "Active",
 		sortable: true,
-		cell: (row: CatalogItemDocument) => (row.active ? "Yes" : "No"),
+		cell: (row: CatalogItem) => (row.active ? "Yes" : "No"),
 	},
 	{
 		key: CatalogItemSortBy.CREATED_AT,
 		header: "Created",
 		sortable: true,
-		cell: (row: CatalogItemDocument) => new Date(row.createdAt).toLocaleDateString(),
+		cell: (row: CatalogItem) => new Date(row.createdAt).toLocaleDateString(),
 	},
 ];
 
 interface CatalogItemTableProps {
-	initialData: CatalogItemDocument[];
+	initialData: CatalogItem[];
 	initialTotal: number;
 }
 
@@ -64,7 +64,7 @@ export function CatalogItemTable({ initialData, initialTotal }: CatalogItemTable
 	const [openAddTour, setOpenAddTour] = React.useState(false);
 	const [openAddMassage, setOpenAddMassage] = React.useState(false);
 	const [openEdit, setOpenEdit] = React.useState(false);
-	const [editingItem, setEditingItem] = React.useState<CatalogItemDocument | undefined>(undefined);
+	const [editingItem, setEditingItem] = React.useState<CatalogItem | undefined>(undefined);
 
 	const catalogItemQuery = useQuery({
 		key: "catalog-item",
@@ -99,7 +99,7 @@ export function CatalogItemTable({ initialData, initialTotal }: CatalogItemTable
 			label: "Edit",
 			icon: Edit3Icon,
 			variant: "outline" as const,
-			onClick: (row: CatalogItemDocument) => {
+			onClick: (row: CatalogItem) => {
 				setEditingItem(row);
 				setOpenEdit(true);
 			},
@@ -108,7 +108,7 @@ export function CatalogItemTable({ initialData, initialTotal }: CatalogItemTable
 			label: "Delete",
 			icon: DeleteIcon,
 			variant: "destructive" as const,
-			onClick: (row: CatalogItemDocument) => handleDelete(row._id.toString()),
+			onClick: (row: CatalogItem) => handleDelete(row.id),
 		},
 	];
 
@@ -127,13 +127,13 @@ export function CatalogItemTable({ initialData, initialTotal }: CatalogItemTable
 			{editingItem && (
 				<>
 					{(editingItem as CatalogItemRow).category === Category.DINING && (
-						<DishForm open={openEdit} onClose={onClose} item={editingItem as DishDocument} />
+						<DishForm open={openEdit} onClose={onClose} item={editingItem as Dish} />
 					)}
 					{(editingItem as CatalogItemRow).category === Category.TOUR && (
-						<TourForm open={openEdit} onClose={onClose} item={editingItem as TourDocument} />
+						<TourForm open={openEdit} onClose={onClose} item={editingItem as Tour} />
 					)}
 					{(editingItem as CatalogItemRow).category === Category.MASSAGE && (
-						<MassageForm open={openEdit} onClose={onClose} item={editingItem as MassageDocument} />
+						<MassageForm open={openEdit} onClose={onClose} item={editingItem as Massage} />
 					)}
 				</>
 			)}

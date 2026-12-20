@@ -7,8 +7,7 @@ import {
 	stayRequestDto,
 	updateStayRequestDto,
 } from "@dto/stay.dto";
-import { toJSON } from "@lib/util";
-import { Stay } from "@models/stay.model";
+import { toPOJO } from "@lib/util";
 import {
 	addAdvancePayment,
 	changeRoomCharge,
@@ -18,7 +17,6 @@ import {
 	getStays,
 	updateStay,
 } from "@services/stay.service";
-import { StayStatus } from "@types";
 import { z } from "astro/zod";
 
 const server = {
@@ -26,7 +24,7 @@ const server = {
 		accept: "json",
 		input: listStaysParamsDto,
 		handler: async (input) => {
-			return await getStays(input);
+			return toPOJO(await getStays(input));
 		},
 	}),
 
@@ -34,7 +32,7 @@ const server = {
 		accept: "json",
 		input: stayIdParamDto,
 		handler: async (input) => {
-			return await getStayById(input.id);
+			return toPOJO(await getStayById(input.id));
 		},
 	}),
 
@@ -42,7 +40,7 @@ const server = {
 		accept: "json",
 		input: stayRequestDto,
 		handler: async (input) => {
-			return await createStay(input);
+			return toPOJO(await createStay(input));
 		},
 	}),
 
@@ -51,7 +49,7 @@ const server = {
 		input: updateStayRequestDto.extend({ id: z.string() }),
 		handler: async (input) => {
 			const { id, ...data } = input;
-			return await updateStay(id, data);
+			return toPOJO(await updateStay(id, data));
 		},
 	}),
 
@@ -60,7 +58,7 @@ const server = {
 		input: changeRoomChargeRequestDto.extend({ id: z.string() }),
 		handler: async (input) => {
 			const { id, ...data } = input;
-			return await changeRoomCharge(id, data);
+			return toPOJO(await changeRoomCharge(id, data));
 		},
 	}),
 
@@ -68,7 +66,7 @@ const server = {
 		accept: "json",
 		input: stayIdParamDto,
 		handler: async (input) => {
-			return await getRoomChargeHistory(input.id);
+			return toPOJO(await getRoomChargeHistory(input.id));
 		},
 	}),
 
@@ -77,16 +75,7 @@ const server = {
 		input: advancePaymentRequestDto.extend({ id: z.string() }),
 		handler: async (input) => {
 			const { id, ...data } = input;
-			return await addAdvancePayment(id, data);
-		},
-	}),
-
-	getCustomerActiveStay: defineAction({
-		accept: "json",
-		input: z.object({ customerId: z.string() }),
-		handler: async (input) => {
-			const stay = await Stay.findOne({ customerId: input.customerId, status: StayStatus.CHECKED_IN });
-			return stay ? toJSON(stay) : null;
+			return toPOJO(await addAdvancePayment(id, data));
 		},
 	}),
 };

@@ -5,7 +5,7 @@ import { FormDialog } from "@components/custom/form-dialog";
 import { useMutation } from "@components/hooks/use-query";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { CustomerDocument } from "@types";
+import type { Customer } from "@types";
 import { CustomerType } from "@types";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -13,7 +13,7 @@ import { toast } from "sonner";
 interface CustomerFormProps {
 	open: boolean;
 	onClose: () => void;
-	customer?: CustomerDocument;
+	customer?: Customer;
 }
 
 export function CustomerForm({ open, onClose, customer }: CustomerFormProps) {
@@ -48,7 +48,7 @@ export function CustomerForm({ open, onClose, customer }: CustomerFormProps) {
 		try {
 			if (isEdit && customer) {
 				await updateCustomer({
-					id: customer._id.toString(),
+					id: customer.id,
 					...values,
 				});
 			} else {

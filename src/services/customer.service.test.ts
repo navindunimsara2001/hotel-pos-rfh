@@ -34,7 +34,7 @@ describe("customer service", () => {
 		it("creates a customer and returns the persisted document", async () => {
 			const customer = await createCustomer(customerInput);
 
-			expect(customer._id).toBeDefined();
+			expect(customer.id).toBeDefined();
 			expect(customer.fullName).toBe("John Doe");
 			expect(customer.phone).toBe("+1 555-0100");
 			expect(customer.email).toBe("john.doe@example.com");
@@ -66,10 +66,10 @@ describe("customer service", () => {
 	describe("getCustomerById", () => {
 		it("returns the customer when it exists", async () => {
 			const created = await createCustomer(customerInput);
-			const customer = await getCustomerById(created._id.toString());
+			const customer = await getCustomerById(created.id);
 
 			expect(customer).not.toBeNull();
-			expect(customer?._id.toString()).toBe(created._id.toString());
+			expect(customer?.id).toBe(created.id);
 			expect(customer?.fullName).toBe("John Doe");
 		});
 
@@ -83,13 +83,13 @@ describe("customer service", () => {
 	describe("updateCustomer", () => {
 		it("updates an existing customer and returns the updated document", async () => {
 			const created = await createCustomer(customerInput);
-			const updated = await updateCustomer(created._id.toString(), {
+			const updated = await updateCustomer(created.id, {
 				fullName: "John Updated",
 				phone: "+1 555-0200",
 			});
 
 			expect(updated).not.toBeNull();
-			expect(updated?._id.toString()).toBe(created._id.toString());
+			expect(updated?.id).toBe(created.id);
 			expect(updated?.fullName).toBe("John Updated");
 			expect(updated?.phone).toBe("+1 555-0200");
 			expect(updated?.email).toBe("john.doe@example.com");
@@ -107,10 +107,10 @@ describe("customer service", () => {
 	describe("deleteCustomer", () => {
 		it("deletes an existing customer and returns true", async () => {
 			const created = await createCustomer(customerInput);
-			const deleted = await deleteCustomer(created._id.toString());
+			const deleted = await deleteCustomer(created.id);
 
 			expect(deleted).toBe(true);
-			expect(await getCustomerById(created._id.toString())).toBeNull();
+			expect(await getCustomerById(created.id)).toBeNull();
 		});
 
 		it("returns false when the customer does not exist", async () => {
@@ -127,7 +127,7 @@ describe("customer service", () => {
 			// so the createdAt descending sort is deterministic. Documents
 			// created within the same millisecond tie and are returned in an
 			// unspecified order, which made this test flaky.
-			await sleep(15);
+			await sleep(100);
 			await createCustomer(residentInput);
 		});
 

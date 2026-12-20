@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CatalogItemCreateDto, type ListCatalogItemsParams, listCatalogItemsParamsDto } from "@dto/catalog-item.dto";
 import type { Paginated } from "@dto/paginated.dto";
-import type { CatalogItemDocument } from "@models/catalog_item.model";
+import type { CatalogItem } from "@entities/catalog-item.entity";
+import { toPOJO } from "@lib/util";
 import {
 	createCatalogItem,
 	deleteCatalogItem,
@@ -30,7 +31,7 @@ const server = {
 		accept: "json",
 		input: listCatalogItemsParamsDto,
 		handler: async (input) => {
-			return await getCatalogItems(input);
+			return toPOJO(await getCatalogItems(input));
 		},
 	}),
 
@@ -38,7 +39,7 @@ const server = {
 		accept: "json",
 		input: CatalogItemCreateDto,
 		handler: async (input) => {
-			return await createCatalogItem(input);
+			return toPOJO(await createCatalogItem(input));
 		},
 	}),
 
@@ -73,7 +74,7 @@ const server = {
 		input: z.object({ id: z.string() }).and(CatalogItemCreateDto),
 		handler: async (input) => {
 			const { id, ...data } = input;
-			return await updateCatalogItem(id, data as z.infer<typeof CatalogItemCreateDto>);
+			return toPOJO(await updateCatalogItem(id, data as z.infer<typeof CatalogItemCreateDto>));
 		},
 	}),
 
@@ -90,4 +91,4 @@ const server = {
 
 export default server;
 
-export type { CatalogItemDocument, ListCatalogItemsParams, Paginated };
+export type { CatalogItem, ListCatalogItemsParams, Paginated };

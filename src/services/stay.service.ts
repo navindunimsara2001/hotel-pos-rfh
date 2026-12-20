@@ -7,75 +7,92 @@ import {
 	type StayRequest,
 	type UpdateStayRequest,
 } from "@dto/stay.dto";
-import { paginate } from "@lib/pagination";
-import { toJSON } from "@lib/util";
-import Customer from "@models/customer.model";
-import { type IRoomChargeChange, Stay, type StayDocument } from "@models/stay.model";
+import { Customer } from "@entities/customer.entity";
+import { Stay } from "@entities/stay.entity";
+import { getRepository } from "@lib/db";
+import { paginate, paginateQueryBuilder } from "@lib/pagination";
+import { generateId, round2 } from "@lib/util";
 import { StayStatus } from "@types";
-import type { QueryFilter } from "mongoose";
+import type { FindOptionsOrder, FindOptionsWhere } from "typeorm";
+import { Between, LessThanOrEqual, MoreThanOrEqual } from "typeorm";
 
-// Escape user input before building a RegExp (otherwise "(" or "[" would throw).
 const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const isDuplicateKey = (err: unknown): boolean =>
-	typeof err === "object" && err !== null && (err as { code?: number }).code === 11000;
-
-const isVersionError = (err: unknown): boolean => err instanceof Error && err.name === "VersionError";
-
-// Turns low-level save errors into readable messages.
-const rethrowSaveError = (err: unknown, roomNumber?: string): never => {
-	if (isDuplicateKey(err)) {
-		throw new Error(roomNumber ? `Room ${roomNumber} already has a checked-in guest` : "Duplicate value");
-	}
-	if (isVersionError(err)) {
-		throw new Error("This stay was modified by someone else. Reload and try again.");
-	}
-	throw err;
-};
-
-export const getStays = async (rawParams: Partial<ListStaysParams> = {}): Promise<Paginated<StayDocument>> => {
+export const getStays = async (rawParams: Partial<ListStaysParams> = {}): Promise<Paginated<Stay>> => {
 	const params = listStaysParamsDto.parse(rawParams);
 
-	const filter: QueryFilter<StayDocument> = { ...params.where, checkInFrom: undefined, checkInTo: undefined };
-	if (params.where?.checkInFrom || params.where?.checkInTo) {
-		filter.checkInAt = {
-			...(params.where?.checkInFrom && { $gte: params.where.checkInFrom }),
-			...(params.where?.checkInTo && { $lte: params.where.checkInTo }),
-		};
-	}
+	const stayRepo = await getRepository(Stay);
+	const { where, ...rest } = params;
 
-	const search = params.search.trim();
+	const search = rest.search.trim();
 	if (search) {
-		const regex = { $regex: new RegExp(escapeRegex(search), "i") };
-		filter.$or = [{ guestName: regex }, { roomNumber: regex }, { externalReservationRef: regex }];
+		const qb = stayRepo
+			.createQueryBuilder("s")
+			.where("s.guestName LIKE :search OR s.roomNumber LIKE :search OR s.externalReservationRef LIKE :search", {
+				search: `%${escapeRegex(search)}%`,
+			});
+		if (where.status) qb.andWhere("s.status = :status", { status: where.status });
+		if (where.roomNumber) qb.andWhere("s.roomNumber = :roomNumber", { roomNumber: where.roomNumber });
+		if (where.customerId) qb.andWhere("s.customerId = :customerId", { customerId: where.customerId });
+		if (where.checkInFrom) qb.andWhere("s.checkInAt >= :checkInFrom", { checkInFrom: where.checkInFrom });
+		if (where.checkInTo) qb.andWhere("s.checkInAt <= :checkInTo", { checkInTo: where.checkInTo });
+		qb.orderBy(`s.${rest.sortBy}`, rest.sortOrder === "desc" ? "DESC" : "ASC");
+		return await paginateQueryBuilder(qb, params);
 	}
 
-	const sort = { [params.sortBy]: params.sortOrder };
-	return await paginate(Stay, params, filter, sort);
+	const filter: FindOptionsWhere<Stay> = {};
+	if (where.status) filter.status = where.status;
+	if (where.roomNumber) filter.roomNumber = where.roomNumber;
+	if (where.customerId) filter.customerId = where.customerId;
+	if (where.checkInFrom || where.checkInTo) {
+		if (where.checkInFrom && where.checkInTo) {
+			filter.checkInAt = Between(where.checkInFrom, where.checkInTo) as unknown as Date;
+		} else if (where.checkInFrom) {
+			filter.checkInAt = MoreThanOrEqual(where.checkInFrom) as unknown as Date;
+		} else {
+			filter.checkInAt = LessThanOrEqual(where.checkInTo) as unknown as Date;
+		}
+	}
+	const sort: FindOptionsOrder<Stay> = { [rest.sortBy]: rest.sortOrder === "desc" ? "DESC" : "ASC" };
+	return await paginate(stayRepo, params, filter, sort);
 };
 
-export const getStayById = async (id: string): Promise<StayDocument | null> => {
-	const docs = await Stay.find({ _id: id }).limit(1);
-	return toJSON(docs[0]) ?? null;
+export const getStayById = async (id: string): Promise<Stay | null> => {
+	const stayRepo = await getRepository(Stay);
+	return await stayRepo.findOneBy({ id });
 };
 
-// CHECK-IN. The room charge is typed in manually; the first history entry is logged by the model.
-// Returns null when the customer does not exist.
-export const createStay = async (input: StayRequest): Promise<StayDocument | null> => {
-	const customer = await Customer.findById(input.customerId).lean();
+// CHECK-IN. The room charge is typed in manually; the first history entry is logged here
+// (was previously a schema pre-validate hook). Returns null when the customer does not exist.
+export const createStay = async (input: StayRequest): Promise<Stay | null> => {
+	const customerRepo = await getRepository(Customer);
+	const customer = await customerRepo.findOneBy({ id: input.customerId });
 	if (!customer) return null;
 
-	try {
-		const stay = await Stay.create({ ...input, guestName: customer.fullName });
-		return toJSON(stay);
-	} catch (err) {
-		return rethrowSaveError(err, input.roomNumber);
-	}
+	const stayRepo = await getRepository(Stay);
+	const now = new Date();
+	const stay = stayRepo.create({
+		id: generateId(),
+		...input,
+		guestName: customer.fullName,
+		roomChargeHistory: [
+			{
+				previousAmount: null,
+				newAmount: input.roomChargeTotal,
+				reason: "Entered at check-in",
+				changedAt: now,
+			},
+		],
+		advancePayments: [],
+		status: StayStatus.CHECKED_IN,
+	});
+	return await stayRepo.save(stay);
 };
 
 // Edits notes / expected check-out / reservation ref / room number. NOT the room charge.
-export const updateStay = async (id: string, input: UpdateStayRequest): Promise<StayDocument | null> => {
-	const stay = await Stay.findById(id);
+export const updateStay = async (id: string, input: UpdateStayRequest): Promise<Stay | null> => {
+	const stayRepo = await getRepository(Stay);
+	const stay = await stayRepo.findOneBy({ id });
 	if (!stay) return null;
 	if (stay.status !== StayStatus.CHECKED_IN) {
 		throw new Error("Only checked-in stays can be edited");
@@ -88,51 +105,52 @@ export const updateStay = async (id: string, input: UpdateStayRequest): Promise<
 	if (externalReservationRef !== undefined) stay.externalReservationRef = externalReservationRef;
 	if (notes !== undefined) stay.notes = notes;
 
-	try {
-		await stay.save();
-	} catch (err) {
-		return rethrowSaveError(err, roomNumber);
-	}
-	return toJSON(stay);
+	return await stayRepo.save(stay);
 };
 
 // Changes the room charge during the stay and logs old -> new with the reason.
-export const changeRoomCharge = async (id: string, input: ChangeRoomChargeRequest): Promise<StayDocument | null> => {
-	const stay = await Stay.findById(id);
+// (was StaySchema.methods.changeRoomCharge)
+export const changeRoomCharge = async (id: string, input: ChangeRoomChargeRequest): Promise<Stay | null> => {
+	const stayRepo = await getRepository(Stay);
+	const stay = await stayRepo.findOneBy({ id });
 	if (!stay) return null;
 
-	try {
-		await stay.changeRoomCharge(input.amount, input.reason);
-	} catch (err) {
-		return rethrowSaveError(err);
+	if (stay.status !== StayStatus.CHECKED_IN) {
+		throw new Error("Room charge can only be changed while the guest is checked in");
 	}
-	return toJSON(stay);
+	const next = round2(input.amount);
+	if (next === stay.roomChargeTotal) return stay;
+
+	stay.roomChargeHistory.push({
+		previousAmount: stay.roomChargeTotal,
+		newAmount: next,
+		reason: input.reason,
+		changedAt: new Date(),
+	});
+	stay.roomChargeTotal = next;
+	return await stayRepo.save(stay);
 };
 
 // Oldest first; the first entry is the amount entered at check-in.
-export const getRoomChargeHistory = async (id: string): Promise<IRoomChargeChange[] | null> => {
-	const docs = await Stay.find({ _id: id }).select("roomChargeHistory").limit(1).lean();
-	if (!docs[0]) return null;
-	// Plain sub-entries (no ObjectIds, only Dates), so no toJSON() needed - Dates serialize themselves.
-	return docs[0].roomChargeHistory;
+export const getRoomChargeHistory = async (id: string): Promise<Stay["roomChargeHistory"] | null> => {
+	const stayRepo = await getRepository(Stay);
+	const stay = await stayRepo.findOneBy({ id });
+	if (!stay) return null;
+	return stay.roomChargeHistory;
 };
 
 // Advance deposit while the guest is in-house (carried onto the bill at checkout).
-export const addAdvancePayment = async (id: string, input: AdvancePaymentRequest): Promise<StayDocument | null> => {
-	const updated = await Stay.findOneAndUpdate(
-		{ _id: id, status: StayStatus.CHECKED_IN },
-		{
-			$push: {
-				advancePayments: { ...input, paidAt: input.paidAt ?? new Date() },
-			},
-		},
-		{ returnDocument: "after", runValidators: true },
-	);
-
-	if (!updated) {
-		// Either the stay does not exist, or it is no longer checked in.
-		if (!(await Stay.exists({ _id: id }))) return null;
+export const addAdvancePayment = async (id: string, input: AdvancePaymentRequest): Promise<Stay | null> => {
+	const stayRepo = await getRepository(Stay);
+	const stay = await stayRepo.findOneBy({ id });
+	if (!stay) return null;
+	if (stay.status !== StayStatus.CHECKED_IN) {
 		throw new Error("Advance payments can only be added to checked-in stays");
 	}
-	return toJSON(updated);
+
+	stay.advancePayments.push({
+		...input,
+		paidAt: input.paidAt ?? new Date(),
+	});
+	return await stayRepo.save(stay);
 };

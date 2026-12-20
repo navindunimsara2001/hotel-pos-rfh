@@ -2,7 +2,7 @@ import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import { useMutation, useQuery } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
-import type { ServiceOrderDocument } from "@types";
+import type { ServiceOrder } from "@types";
 import { OrderStatus, ServiceOrderSortBy } from "@types";
 import { CheckCircle2, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
@@ -22,31 +22,31 @@ const SERVICE_ORDER_COLUMNS = [
 		key: ServiceOrderSortBy.ORDER_NO,
 		header: "Order No.",
 		sortable: true,
-		cell: (row: ServiceOrderDocument) => row.orderNo,
+		cell: (row: ServiceOrder) => row.orderNo,
 	},
 	{
 		key: ServiceOrderSortBy.CATEGORY,
 		header: "Category",
 		sortable: true,
-		cell: (row: ServiceOrderDocument) => <span className="text-xs capitalize">{row.category}</span>,
+		cell: (row: ServiceOrder) => <span className="text-xs capitalize">{row.category}</span>,
 	},
 	{
 		key: "customerName",
 		header: "Customer",
 		sortable: true,
-		cell: (row: ServiceOrderDocument) => row.customerId?.toString() || "-",
+		cell: (row: ServiceOrder) => row.customerId?.toString() || "-",
 	},
 	{
 		key: ServiceOrderSortBy.BILLING_MODE,
 		header: "Billing",
 		sortable: true,
-		cell: (row: ServiceOrderDocument) => <span className="text-xs capitalize">{row.billingMode}</span>,
+		cell: (row: ServiceOrder) => <span className="text-xs capitalize">{row.billingMode}</span>,
 	},
 	{
 		key: ServiceOrderSortBy.STATUS,
 		header: "Status",
 		sortable: true,
-		cell: (row: ServiceOrderDocument) => {
+		cell: (row: ServiceOrder) => {
 			const variant = STATUS_VARIANTS[row.status] || STATUS_VARIANTS[OrderStatus.PENDING];
 			return (
 				<span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${variant}`}>
@@ -59,7 +59,7 @@ const SERVICE_ORDER_COLUMNS = [
 		key: "total",
 		header: "Total",
 		sortable: true,
-		cell: (row: ServiceOrderDocument) => {
+		cell: (row: ServiceOrder) => {
 			const total = (row as { total?: number }).total ?? 0;
 			return total.toFixed(2);
 		},
@@ -67,7 +67,7 @@ const SERVICE_ORDER_COLUMNS = [
 ];
 
 interface ServiceOrderTableProps {
-	initialData: ServiceOrderDocument[];
+	initialData: ServiceOrder[];
 	initialTotal: number;
 }
 
@@ -105,21 +105,21 @@ export function ServiceOrderTable({ initialData, initialTotal }: ServiceOrderTab
 			label: "Complete",
 			icon: CheckCircle2,
 			variant: "default" as const,
-			onClick: (row: ServiceOrderDocument) => {
+			onClick: (row: ServiceOrder) => {
 				if (row.status === OrderStatus.COMPLETED) return;
-				handleComplete(row._id.toString());
+				handleComplete(row.id);
 			},
 		},
 		{
 			label: "Delete",
 			icon: Trash2,
 			variant: "destructive" as const,
-			onClick: (row: ServiceOrderDocument) => {
+			onClick: (row: ServiceOrder) => {
 				if (row.billId) {
 					toast.error("Cannot delete a billed order");
 					return;
 				}
-				handleDelete(row._id.toString());
+				handleDelete(row.id);
 			},
 		},
 	];

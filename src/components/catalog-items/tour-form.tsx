@@ -6,8 +6,8 @@ import { TextFormField } from "@components/custom/form/text-form-field";
 import { FormDialog } from "@components/custom/form-dialog";
 import { useMutation } from "@components/hooks/use-query";
 import { type TourCreateRequest, tourInputSchema } from "@dto/catalog-item.dto";
+import type { Tour } from "@entities/catalog-item.entity";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { TourDocument } from "@types";
 import { Category } from "@types";
 import * as React from "react";
 import { type Resolver, useForm } from "react-hook-form";
@@ -18,10 +18,10 @@ type TourFormValues = TourCreateRequest;
 interface TourFormProps {
 	open: boolean;
 	onClose: () => void;
-	item?: TourDocument;
+	item?: Tour;
 }
 
-const defaultTourValues = (item?: TourDocument): TourFormValues => ({
+const defaultTourValues = (item?: Tour): TourFormValues => ({
 	name: item?.name ?? "",
 	description: item?.description ?? "",
 	price: item?.price ?? 0,
@@ -73,7 +73,7 @@ export function TourForm({ open, onClose, item }: TourFormProps) {
 		try {
 			if (isEdit && item) {
 				await updateTour({
-					id: item._id.toString(),
+					id: item.id,
 					...values,
 				});
 			} else {

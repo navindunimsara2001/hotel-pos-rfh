@@ -1,5 +1,5 @@
 import type { CatalogItemCreateRequest } from "@dto/catalog-item.dto";
-import { ServiceOrder } from "@models/service_order.model";
+import { ServiceOrder } from "@entities/service-order.entity";
 import { createCatalogItem } from "@services/catalog-item.service";
 import { createCustomer } from "@services/customer.service";
 import {
@@ -13,6 +13,7 @@ import {
 	updateOrderStatus,
 } from "@services/service-order.service";
 import { createStay } from "@services/stay.service";
+import { getTestRepo } from "@test/setup";
 import {
 	BillingMode,
 	Category,
@@ -23,7 +24,6 @@ import {
 	ServiceOrderSortBy,
 	SortOrder,
 } from "@types";
-import { Types } from "mongoose";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const customerInput = {
@@ -89,12 +89,12 @@ describe("service-order service", () => {
 
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 2, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 2, discountAmount: 0 }],
 			});
 
-			expect(order._id).toBeDefined();
+			expect(order.id).toBeDefined();
 			expect(order.orderNo).toMatch(/^ORD-\d{8}-\d{4}$/);
 			expect(order.category).toBe(Category.DINING);
 			expect(order.billingMode).toBe(BillingMode.PAY_NOW);
@@ -109,22 +109,22 @@ describe("service-order service", () => {
 
 		it("creates a CHARGE_TO_ROOM tour order linked to a stay", async () => {
 			const customer = await createCustomer(customerInput);
-			const stay = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const stay = await createStay({ ...stayInput, customerId: customer.id });
 			if (!stay) throw new Error("createStay returned null");
 			const tour = await createCatalogItem(tourInput);
 
 			const order = await createServiceOrder({
 				category: Category.TOUR,
-				customerId: customer._id.toString(),
-				stayId: stay._id.toString(),
+				customerId: customer.id,
+				stayId: stay.id,
 				billingMode: BillingMode.CHARGE_TO_ROOM,
-				items: [{ itemId: tour._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: tour.id, quantity: 1, discountAmount: 0 }],
 			});
 
 			expect(order.orderNo).toMatch(/^ORD-\d{8}-\d{4}$/);
 			expect(order.category).toBe(Category.TOUR);
 			expect(order.billingMode).toBe(BillingMode.CHARGE_TO_ROOM);
-			expect(order.stayId!.toString()).toBe(stay._id.toString());
+			expect(order.stayId!.toString()).toBe(stay.id);
 			expect(order.items[0].name).toBe("City Walking Tour");
 			expect(order.items[0].unitPrice).toBe(25);
 		});
@@ -135,11 +135,11 @@ describe("service-order service", () => {
 
 			const order = await createServiceOrder({
 				category: Category.MASSAGE,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
 				items: [
-					{ itemId: massage._id.toString(), quantity: 2, discountAmount: 10 },
-					{ itemId: massage._id.toString(), quantity: 1, discountAmount: 0 },
+					{ itemId: massage.id, quantity: 2, discountAmount: 10 },
+					{ itemId: massage.id, quantity: 1, discountAmount: 0 },
 				],
 			});
 
@@ -154,7 +154,7 @@ describe("service-order service", () => {
 			await expect(
 				createServiceOrder({
 					category: Category.DINING,
-					customerId: customer._id.toString(),
+					customerId: customer.id,
 					billingMode: BillingMode.PAY_NOW,
 					items: [{ itemId: "000000000000000000000000", quantity: 1, discountAmount: 0 }],
 				}),
@@ -168,10 +168,10 @@ describe("service-order service", () => {
 			await expect(
 				createServiceOrder({
 					category: Category.DINING,
-					customerId: customer._id.toString(),
+					customerId: customer.id,
 					stayId: "000000000000000000000000",
 					billingMode: BillingMode.CHARGE_TO_ROOM,
-					items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+					items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 				}),
 			).rejects.toThrow("Stay not found");
 		});
@@ -184,7 +184,7 @@ describe("service-order service", () => {
 					category: Category.DINING,
 					customerId: "000000000000000000000000",
 					billingMode: BillingMode.PAY_NOW,
-					items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+					items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 				}),
 			).rejects.toThrow("Customer not found");
 		});
@@ -195,15 +195,15 @@ describe("service-order service", () => {
 
 			const first = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			const second = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
 			expect(second.orderNo).toBe(first.orderNo.replace(/\d+$/, (n) => String(Number(n) + 1).padStart(4, "0")));
@@ -216,15 +216,15 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
-			const order = await getServiceOrderById(created._id.toString());
+			const order = await getServiceOrderById(created.id);
 
 			expect(order).not.toBeNull();
-			expect(order?._id.toString()).toBe(created._id.toString());
+			expect(order?.id).toBe(created.id);
 			expect(order?.orderNo).toBe(created.orderNo);
 			expect(order?.category).toBe(Category.DINING);
 		});
@@ -242,15 +242,15 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
-			const updated = await updateOrderStatus(created._id.toString(), OrderStatus.COMPLETED);
+			const updated = await updateOrderStatus(created.id, OrderStatus.COMPLETED);
 
 			expect(updated).not.toBeNull();
-			expect(updated?._id.toString()).toBe(created._id.toString());
+			expect(updated?.id).toBe(created.id);
 			expect(updated?.status).toBe(OrderStatus.COMPLETED);
 			expect(updated?.completedAt).toBeInstanceOf(Date);
 		});
@@ -266,12 +266,12 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
-			await expect(updateOrderStatus(created._id.toString(), OrderStatus.CANCELLED)).rejects.toThrow(
+			await expect(updateOrderStatus(created.id, OrderStatus.CANCELLED)).rejects.toThrow(
 				"Use cancelServiceOrder to cancel an order",
 			);
 		});
@@ -283,21 +283,21 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
 				items: [
-					{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 },
-					{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 },
+					{ itemId: dish.id, quantity: 1, discountAmount: 0 },
+					{ itemId: dish.id, quantity: 1, discountAmount: 0 },
 				],
 			});
 
-			const itemId = created.items[0]._id.toString();
-			const updated = await cancelServiceOrderItem(created._id.toString(), itemId);
+			const itemId = created.items[0].id;
+			const updated = await cancelServiceOrderItem(created.id, itemId);
 
 			expect(updated).not.toBeNull();
-			const cancelledItem = updated?.items.find((i) => i._id.toString() === itemId);
+			const cancelledItem = updated?.items.find((i) => i.id === itemId);
 			expect(cancelledItem?.status).toBe(OrderItemStatus.CANCELLED);
-			const activeItem = updated?.items.find((i) => i._id.toString() !== itemId);
+			const activeItem = updated?.items.find((i) => i.id !== itemId);
 			expect(activeItem?.status).toBe(OrderItemStatus.ORDERED);
 		});
 
@@ -312,12 +312,12 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
-			const updated = await cancelServiceOrderItem(created._id.toString(), "000000000000000000000000");
+			const updated = await cancelServiceOrderItem(created.id, "000000000000000000000000");
 
 			expect(updated).toBeNull();
 		});
@@ -329,12 +329,12 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
-			const cancelled = await cancelServiceOrder(created._id.toString());
+			const cancelled = await cancelServiceOrder(created.id);
 
 			expect(cancelled).not.toBeNull();
 			expect(cancelled?.status).toBe(OrderStatus.CANCELLED);
@@ -351,14 +351,14 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
-			await ServiceOrder.findByIdAndUpdate(created._id, { billId: new Types.ObjectId() });
+			await getTestRepo(ServiceOrder).update({ id: created.id }, { billId: "000000000000000000000001" });
 
-			await expect(cancelServiceOrder(created._id.toString())).rejects.toThrow(
+			await expect(cancelServiceOrder(created.id)).rejects.toThrow(
 				"This order is already billed and can no longer be changed",
 			);
 		});
@@ -370,13 +370,13 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
-			const updated = await addOrderItems(created._id.toString(), {
-				items: [{ itemId: dish._id.toString(), quantity: 2, discountAmount: 0 }],
+			const updated = await addOrderItems(created.id, {
+				items: [{ itemId: dish.id, quantity: 2, discountAmount: 0 }],
 			});
 
 			expect(updated).not.toBeNull();
@@ -398,18 +398,18 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
-			const itemId = created.items[0]._id.toString();
-			const updated = await updateOrderItem(created._id.toString(), itemId, {
+			const itemId = created.items[0].id;
+			const updated = await updateOrderItem(created.id, itemId, {
 				quantity: 3,
 			});
 
 			expect(updated).not.toBeNull();
-			const item = updated?.items.find((i) => i._id.toString() === itemId);
+			const item = updated?.items.find((i) => i.id === itemId);
 			expect(item?.quantity).toBe(3);
 		});
 
@@ -423,10 +423,10 @@ describe("service-order service", () => {
 	describe("getServiceOrders", () => {
 		beforeEach(async () => {
 			const customer = await createCustomer(customerInput);
-			const customerId = customer._id.toString();
-			const stay = await createStay({ ...stayInput, customerId })!;
+			const customerId = customer.id;
+			const stay = await createStay({ ...stayInput, customerId });
 			if (!stay) throw new Error("createStay returned null");
-			const stayId = stay._id.toString();
+			const stayId = stay.id;
 			const dish = await createCatalogItem(dishInput);
 			const tour = await createCatalogItem(tourInput);
 			const massage = await createCatalogItem(massageInput);
@@ -435,22 +435,22 @@ describe("service-order service", () => {
 				category: Category.DINING,
 				customerId,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			await createServiceOrder({
 				category: Category.TOUR,
 				customerId,
 				stayId,
 				billingMode: BillingMode.CHARGE_TO_ROOM,
-				items: [{ itemId: tour._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: tour.id, quantity: 1, discountAmount: 0 }],
 			});
 			const third = await createServiceOrder({
 				category: Category.MASSAGE,
 				customerId,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: massage._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: massage.id, quantity: 1, discountAmount: 0 }],
 			});
-			await updateOrderStatus(third._id.toString(), OrderStatus.COMPLETED);
+			await updateOrderStatus(third.id, OrderStatus.COMPLETED);
 		});
 
 		it("returns all orders with pagination metadata", async () => {
