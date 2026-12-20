@@ -1,0 +1,14 @@
+---
+import { StayCheckinWizard } from "@components/stays/stay-checkin-wizard";
+import MainLayout from "@layouts/MainLayout.astro";
+---
+
+<MainLayout title="Check In">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold">Check In Guest</h1>
+        <p class="text-muted-foreground text-sm">
+            Find or create a guest, assign a room, and check them in.
+        </p>
+    </div>
+    <StayCheckinWizard client:load />
+</MainLayout>

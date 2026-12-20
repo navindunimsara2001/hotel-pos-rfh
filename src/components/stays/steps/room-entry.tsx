@@ -1,7 +1,5 @@
 import { NumberFormField } from "@components/custom/form/number-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
-import { Button } from "@components/ui/button";
-import { ArrowLeft } from "lucide-react";
 import { type UseFormReturn } from "react-hook-form";
 
 type RoomEntryValues = {
@@ -16,15 +14,13 @@ type RoomEntryValues = {
 interface RoomEntryStepProps {
 	form: UseFormReturn<RoomEntryValues>;
 	onSubmit: (values: RoomEntryValues) => void;
-	onBack: () => void;
-	submitting: boolean;
 }
 
-export function RoomEntryStep({ form, onSubmit, onBack, submitting }: RoomEntryStepProps) {
+export function RoomEntryStep({ form, onSubmit }: RoomEntryStepProps) {
 	const { register, handleSubmit, formState } = form;
 
 	return (
-		<form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+		<form id="stay-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
 			<TextFormField
 				label="Room Number"
 				error={formState.errors.roomNumber?.message}
@@ -55,14 +51,6 @@ export function RoomEntryStep({ form, onSubmit, onBack, submitting }: RoomEntryS
 				{...register("notes")}
 				placeholder="Optional"
 			/>
-			<div className="flex items-center gap-2">
-				<Button type="button" variant="outline" onClick={onBack}>
-					<ArrowLeft className="mr-2 h-4 w-4" /> Back
-				</Button>
-				<Button type="submit" disabled={submitting}>
-					{submitting ? "Checking in…" : "Check In Guest"}
-				</Button>
-			</div>
 		</form>
 	);
 }

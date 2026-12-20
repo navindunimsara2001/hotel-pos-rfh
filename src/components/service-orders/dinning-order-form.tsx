@@ -13,7 +13,7 @@ import { Minus, Plus, Search, ShoppingCart, Trash2, User } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 import { LabeledSelect } from "../custom/form/labeled-select";
-import { UserSelector } from "./user-selector";
+import { UserSelector } from "../custom/user-selector";
 
 interface CartItem {
 	itemId: string;

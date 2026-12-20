@@ -8,14 +8,16 @@ import { ScrollArea } from "@components/ui/scroll-area";
 import { Tabs, TabsList, TabsTrigger } from "@components/ui/tabs";
 import type { SearchCustomerResult } from "@dto/service-order.dto";
 import { useDebouncedCallback } from "@tanstack/react-pacer";
+import { cn } from "cn";
 import { Building2, Loader2, Search, User, X } from "lucide-react";
 import * as React from "react";
 
-interface CustomerSelection {
+export interface CustomerSelection {
 	stayId: string | null;
 	customerId: string | null;
 	roomNumber: string;
 	guestName: string;
+	phone: string;
 }
 
 interface SearchResult extends SearchCustomerResult {
@@ -25,6 +27,8 @@ interface SearchResult extends SearchCustomerResult {
 interface UserSelectorProps {
 	value: CustomerSelection | null;
 	onChange: (value: CustomerSelection | null) => void;
+	includeRoomSearch?: boolean;
+	className?: string;
 }
 
 function AvatarFallback({ className, text }: { className?: string; text: string }) {
@@ -49,7 +53,7 @@ function initials(name: string): string {
 		.slice(0, 2);
 }
 
-export function UserSelector({ value, onChange }: UserSelectorProps) {
+export function UserSelector({ value, onChange, includeRoomSearch = true, className }: UserSelectorProps) {
 	const [open, setOpen] = React.useState(false);
 	const [inputValue, setInputValue] = React.useState("");
 	const [tab, setTab] = React.useState<"customer" | "room">("customer");
@@ -158,12 +162,17 @@ export function UserSelector({ value, onChange }: UserSelectorProps) {
 	return (
 		<>
 			{selected ? (
-				<div className="flex w-full items-center justify-between gap-3 rounded-md border bg-background px-3 py-2 shadow-sm">
+				<div
+					className={cn(
+						"flex h-12 w-full items-center justify-between gap-3 rounded-md border bg-background px-3 py-2 shadow-sm",
+						className,
+					)}
+				>
 					<div
 						className="mr-2 flex grow cursor-pointer items-center gap-3 overflow-hidden"
 						onClick={() => setOpen(true)}
 					>
-						<AvatarFallback className="h-10 w-10 shrink-0" text={initials(selected.guestName)} />
+						<AvatarFallback className="size-8 shrink-0" text={initials(selected.guestName)} />
 						<div className="flex grow flex-col items-start truncate text-sm">
 							<span className="w-full truncate font-semibold">{selected.guestName}</span>
 							{selected.roomNumber ? (
@@ -180,7 +189,11 @@ export function UserSelector({ value, onChange }: UserSelectorProps) {
 					</div>
 				</div>
 			) : (
-				<Button variant="outline" className="h-10 w-full justify-start font-normal" onClick={() => setOpen(true)}>
+				<Button
+					variant="outline"
+					className={cn("h-12 w-full justify-start font-normal", className)}
+					onClick={() => setOpen(true)}
+				>
 					<Search className="mr-2 h-4 w-4 opacity-50" />
 					Select a customer...
 				</Button>
@@ -190,20 +203,22 @@ export function UserSelector({ value, onChange }: UserSelectorProps) {
 				<DialogContent className="gap-0 p-0 sm:max-w-[425px]">
 					<DialogHeader className="p-4 pb-0">
 						<DialogTitle className="sr-only">Select Customer</DialogTitle>
-						<div className="mt-2 flex gap-1">
-							<Tabs value={tab} onValueChange={setTab}>
-								<TabsList>
-									<TabsTrigger value="customer">
-										<User className="mr-2 h-3.5 w-3.5" />
-										Customer
-									</TabsTrigger>
-									<TabsTrigger value="room">
-										<Building2 className="mr-2 h-3.5 w-3.5" />
-										Room
-									</TabsTrigger>
-								</TabsList>
-							</Tabs>
-						</div>
+						{includeRoomSearch ? (
+							<div className="mt-2 flex gap-1">
+								<Tabs value={tab} onValueChange={setTab}>
+									<TabsList>
+										<TabsTrigger value="customer">
+											<User className="mr-2 h-3.5 w-3.5" />
+											Customer
+										</TabsTrigger>
+										<TabsTrigger value="room">
+											<Building2 className="mr-2 h-3.5 w-3.5" />
+											Room
+										</TabsTrigger>
+									</TabsList>
+								</Tabs>
+							</div>
+						) : null}
 
 						<div className="flex items-center border-b py-2">
 							<Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />

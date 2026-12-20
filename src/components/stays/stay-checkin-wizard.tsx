@@ -1,82 +1,40 @@
 import { actions } from "astro:actions";
-import { NumberFormField } from "@components/custom/form/number-form-field";
-import { SelectFormField } from "@components/custom/form/select-form-field";
-import { TextFormField } from "@components/custom/form/text-form-field";
+import { UserSelector } from "@components/custom/user-selector";
 import { useMutation } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@components/ui/card";
-import { Input } from "@components/ui/input";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
 import { type StayRoomEntry, stayRoomEntryDto } from "@dto/stay.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { CustomerDocument } from "@types";
 import { CustomerType } from "@types";
-import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import * as React from "react";
 import { type Resolver, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { CustomerCreateStep } from "./steps/customer-create";
+import { RoomEntryStep } from "./steps/room-entry";
 
-type Step = 1 | 2 | 3;
+type Stage = "customer" | "room";
+
+interface SelectedCustomer {
+	id: string;
+	fullName: string;
+	phone: string;
+}
+
+function StepDot({ active }: { active: boolean }) {
+	return (
+		<div className={["h-2.5 w-2.5 rounded-full transition-colors", active ? "bg-primary" : "bg-input"].join(" ")} />
+	);
+}
 
 export function StayCheckinWizard() {
-	const [step, setStep] = React.useState<Step>(1);
-	const [mode, setMode] = React.useState<"select" | "create">("select");
-	const [customer, setCustomer] = React.useState<CustomerDocument | null>(null);
-	const [results, setResults] = React.useState<CustomerDocument[]>([]);
-	const [query, setQuery] = React.useState("");
-	const [searching, setSearching] = React.useState(false);
+	const [stage, setStage] = React.useState<Stage>("customer");
+	const [createMode, setCreateMode] = React.useState(false);
+	const [customer, setCustomer] = React.useState<SelectedCustomer | null>(null);
 	const [submitting, setSubmitting] = React.useState(false);
+	const [selectorKey, setSelectorKey] = React.useState(0);
 
-	const createStay = useMutation({
-		key: "stay",
-		mutate: actions.createStay,
-		onSuccess: () => {
-			toast.success("Guest checked in successfully");
-			setStep(1);
-			setCustomer(null);
-			setResults([]);
-			setQuery("");
-			stayForm.reset();
-		},
-		onError: () => {
-			toast.error("Check-in failed");
-			setSubmitting(false);
-		},
-	});
-
-	/* ---------- Stage 1: customer search ---------- */
-	const handleSearch = async (e: React.FormEvent) => {
-		e.preventDefault();
-		if (!query.trim()) return;
-
-		setSearching(true);
-		const result = await actions.getCustomers({
-			page: 1,
-			limit: 10,
-			search: query.trim(),
-		});
-		setSearching(false);
-
-		if (result.error) {
-			toast.error(result.error.message ?? "Customer search failed");
-			return;
-		}
-		setResults(result.data?.data ?? []);
-	};
-
-	const pickCustomer = (c: CustomerDocument) => {
-		setCustomer(c);
-		setMode("select");
-		setStep(2);
-	};
-
-	const createNew = () => {
-		setCustomer(null);
-		setMode("create");
-		setStep(2);
-	};
-
-	/* ---------- Stage 2: customer details / create ---------- */
 	const createForm = useForm<CustomerRequest>({
 		resolver: zodResolver(CustomerDto),
 		values: {
@@ -90,18 +48,6 @@ export function StayCheckinWizard() {
 		},
 	});
 
-	const handleCreateCustomer = async (values: CustomerRequest) => {
-		const result = await actions.createCustomer(values);
-		if (result.error) {
-			toast.error(result.error.message ?? "Failed to create customer");
-			return;
-		}
-		toast.success("Customer created");
-		setCustomer(result.data);
-		setStep(3);
-	};
-
-	/* ---------- Stage 3: room entry ---------- */
 	const stayForm = useForm<StayRoomEntry>({
 		resolver: zodResolver(stayRoomEntryDto) as Resolver<StayRoomEntry>,
 		defaultValues: {
@@ -113,239 +59,148 @@ export function StayCheckinWizard() {
 		},
 	});
 
+	const resetWizard = React.useCallback(() => {
+		setStage("customer");
+		setCustomer(null);
+		setCreateMode(false);
+		setSelectorKey((k) => k + 1);
+		createForm.reset({
+			fullName: "",
+			phone: "",
+			email: "",
+			nicPassport: "",
+			nationality: "",
+			address: "",
+			customerType: CustomerType.WALK_IN,
+		});
+		stayForm.reset();
+	}, [createForm, stayForm]);
+
+	const createStay = useMutation({
+		key: "stay",
+		mutate: actions.createStay,
+		onSuccess: () => {
+			toast.success("Guest checked in successfully");
+			resetWizard();
+		},
+		onError: () => {
+			toast.error("Check-in failed");
+			setSubmitting(false);
+		},
+	});
+
+	const handleCustomerSelect = (value: { customerId: string | null; guestName: string; phone: string } | null) => {
+		if (!value?.customerId) {
+			resetWizard();
+			return;
+		}
+
+		setCustomer({
+			id: value.customerId,
+			fullName: value.guestName,
+			phone: value.phone,
+		});
+		setCreateMode(false);
+		createForm.reset({
+			fullName: value.guestName,
+			phone: value.phone,
+			email: "",
+			nicPassport: "",
+			nationality: "",
+			address: "",
+			customerType: CustomerType.WALK_IN,
+		});
+		setStage("customer");
+	};
+
+	const handleCreateCustomer = async (values: CustomerRequest) => {
+		const result = await actions.createCustomer(values);
+		if (result.error) {
+			toast.error(result.error.message ?? "Failed to create customer");
+			return;
+		}
+		const created = result.data as CustomerDocument;
+		toast.success("Customer created");
+		setCustomer({
+			id: created._id.toString(),
+			fullName: created.fullName,
+			phone: created.phone,
+		});
+		setCreateMode(false);
+		setStage("room");
+	};
+
 	const handleCheckIn = async (values: StayRoomEntry) => {
 		if (!customer) return;
 
 		setSubmitting(true);
 		await createStay({
-			customerId: customer._id.toString(),
+			customerId: customer.id,
 			...values,
 		});
 		setSubmitting(false);
 	};
 
-	const goBack = () => setStep((s) => (s <= 1 ? 1 : ((s - 1) as Step)));
-
 	return (
 		<div className="mx-auto max-w-2xl space-y-6">
-			{/* Stepper */}
-			<div className="flex items-center gap-2 text-sm">
-				{[1, 2, 3].map((n) => (
-					<React.Fragment key={n}>
-						<div
-							className={[
-								"flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
-								step >= n ? "bg-primary text-primary-foreground border-primary" : "border-input text-muted-foreground",
-							].join(" ")}
-						>
-							{n}
-						</div>
-						{n < 3 && <ArrowRight className="h-3 w-3 text-muted-foreground" />}
-					</React.Fragment>
-				))}
-			</div>
-
-			{/* Stage 1 — search for a customer */}
-			{step === 1 && (
-				<Card>
-					<CardHeader>
-						<CardTitle>Find Customer</CardTitle>
-						<CardDescription>Search by name, phone or email</CardDescription>
-					</CardHeader>
-					<CardContent className="space-y-4">
-						<form onSubmit={handleSearch} className="space-y-4">
-							<div className="flex flex-col gap-2 sm:flex-row">
-								<Input
-									value={query}
-									onChange={(e) => setQuery(e.target.value)}
-									placeholder="Search customers..."
-									className="flex-1"
-								/>
-								<Button type="submit" disabled={searching}>
-									{searching ? "Searching…" : "Search"}
-								</Button>
-							</div>
-
-							{results.length > 0 && (
-								<section>
-									<h3 className="mb-3 text-xs font-medium">Matching customers</h3>
-									<div className="space-y-2">
-										{results.map((c) => (
-											<div
-												key={c._id.toString()}
-												className="flex items-center justify-between rounded-md border border-input bg-muted/50 p-3"
-											>
-												<div>
-													<p className="font-medium">{c.fullName}</p>
-													<p className="text-xs text-muted-foreground">
-														{c.phone} · {c.email}
-													</p>
-												</div>
-												<Button size="sm" onClick={() => pickCustomer(c)}>
-													Select
-												</Button>
-											</div>
-										))}
-									</div>
-								</section>
-							)}
-
-							{query.trim() && results.length === 0 && (
-								<p className="text-sm text-muted-foreground">No customers found</p>
-							)}
-
-							<Button type="button" variant="outline" onClick={createNew}>
-								<Plus className="mr-2 h-4 w-4" /> Create new customer
-							</Button>
-						</form>
-					</CardContent>
-				</Card>
-			)}
-
-			{/* Stage 2 — existing customer: show full details */}
-			{step === 2 && mode === "select" && customer && (
-				<Card>
-					<CardHeader>
-						<CardTitle>Customer Details</CardTitle>
-						<CardDescription>Review the guest before check-in</CardDescription>
-					</CardHeader>
-					<CardContent className="space-y-4">
-						<dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-							<dt className="text-muted-foreground">Full Name</dt>
-							<dd className="font-medium">{customer.fullName}</dd>
-							<dt className="text-muted-foreground">Phone</dt>
-							<dd>{customer.phone}</dd>
-							<dt className="text-muted-foreground">Email</dt>
-							<dd>{customer.email}</dd>
-							<dt className="text-muted-foreground">NIC / Passport</dt>
-							<dd>{customer.nicPassport}</dd>
-							<dt className="text-muted-foreground">Nationality</dt>
-							<dd>{customer.nationality}</dd>
-							<dt className="text-muted-foreground">Address</dt>
-							<dd className="col-span-2">{customer.address}</dd>
-							<dt className="text-muted-foreground">Type</dt>
-							<dd>{customer.customerType}</dd>
-						</dl>
-					</CardContent>
-					<CardFooter>
-						<Button type="button" variant="outline" onClick={goBack}>
-							<ArrowLeft className="mr-2 h-4 w-4" /> Back
+			{/* Stage 1 — select or create a customer */}
+			{stage === "customer" && (
+				<>
+					<div className="flex max-w-lg items-center gap-2">
+						<UserSelector
+							key={selectorKey}
+							value={null}
+							onChange={handleCustomerSelect}
+							includeRoomSearch={false}
+							className="shrink grow"
+						/>
+						<Button variant="outline" size="icon-lg" className="size-10" onClick={() => setCreateMode(true)}>
+							<Plus className="size-4" />
 						</Button>
-						<Button onClick={() => setStep(3)}>Enter Room</Button>
-					</CardFooter>
-				</Card>
+					</div>
+					<CustomerCreateStep form={createForm} onSubmit={handleCreateCustomer} readonly={!createMode} />
+
+					{/* Button row: reset on left, dots in center, next/create on right */}
+					<div className="flex items-center justify-between pt-4">
+						<Button variant="outline" onClick={resetWizard}>
+							Reset
+						</Button>
+						<div className="flex gap-2">
+							<StepDot active={true} />
+							<StepDot active={false} />
+						</div>
+						{createMode ? (
+							<Button form="create-form" type="submit">
+								Create Customer
+							</Button>
+						) : customer ? (
+							<Button onClick={() => setStage("room")}>Next</Button>
+						) : (
+							<Button disabled>Next</Button>
+						)}
+					</div>
+				</>
 			)}
 
-			{/* Stage 2 — customer not found: create the customer */}
-			{step === 2 && mode === "create" && (
-				<Card>
-					<CardHeader>
-						<CardTitle>Create Customer</CardTitle>
-						<CardDescription>Customer not found — enter their details</CardDescription>
-					</CardHeader>
-					<CardContent>
-						<form onSubmit={createForm.handleSubmit(handleCreateCustomer)} className="space-y-4">
-							<TextFormField
-								label="Full Name"
-								error={createForm.formState.errors.fullName?.message}
-								{...createForm.register("fullName")}
-							/>
-							<TextFormField
-								label="Phone"
-								error={createForm.formState.errors.phone?.message}
-								{...createForm.register("phone")}
-								placeholder="e.g. +1 234 567 8900"
-							/>
-							<TextFormField
-								label="Email"
-								error={createForm.formState.errors.email?.message}
-								{...createForm.register("email")}
-								type="email"
-								placeholder="e.g. john@example.com"
-							/>
-							<TextFormField
-								label="NIC / Passport"
-								error={createForm.formState.errors.nicPassport?.message}
-								{...createForm.register("nicPassport")}
-							/>
-							<TextFormField
-								label="Nationality"
-								error={createForm.formState.errors.nationality?.message}
-								{...createForm.register("nationality")}
-							/>
-							<TextFormField
-								label="Address"
-								error={createForm.formState.errors.address?.message}
-								{...createForm.register("address")}
-							/>
-							<SelectFormField
-								label="Customer Type"
-								error={createForm.formState.errors.customerType?.message}
-								value={createForm.watch("customerType") ?? undefined}
-								onValueChange={(value) => createForm.setValue("customerType", value as CustomerType)}
-								options={Object.values(CustomerType).map((type) => ({ value: type, label: type }))}
-							/>
-						</form>
-					</CardContent>
-					<CardFooter>
-						<Button type="button" variant="outline" onClick={goBack}>
+			{/* Stage 2 — enter the room and check in */}
+			{stage === "room" && customer && (
+				<>
+					<RoomEntryStep form={stayForm} onSubmit={handleCheckIn} />
+
+					{/* Button row: back on left, dots in center, check in on right */}
+					<div className="flex items-center justify-between pt-4">
+						<Button variant="outline" onClick={resetWizard}>
 							Back
 						</Button>
-						<Button type="submit">Create Customer</Button>
-					</CardFooter>
-				</Card>
-			)}
-
-			{/* Stage 3 — enter the room and check in */}
-			{step === 3 && customer && (
-				<Card>
-					<CardHeader>
-						<CardTitle>Enter Room</CardTitle>
-						<CardDescription>Check in {customer.fullName}</CardDescription>
-					</CardHeader>
-					<CardContent>
-						<form onSubmit={stayForm.handleSubmit(handleCheckIn)} className="space-y-4">
-							<TextFormField
-								label="Room Number"
-								error={stayForm.formState.errors.roomNumber?.message}
-								{...stayForm.register("roomNumber")}
-								placeholder="e.g. 101"
-							/>
-							<NumberFormField
-								label="Room Charge Total"
-								error={stayForm.formState.errors.roomChargeTotal?.message}
-								{...stayForm.register("roomChargeTotal")}
-								placeholder="0.00"
-							/>
-							<TextFormField
-								label="Expected Check-Out Date"
-								error={stayForm.formState.errors.expectedCheckOutDate?.message}
-								{...stayForm.register("expectedCheckOutDate")}
-								type="date"
-							/>
-							<TextFormField
-								label="Reservation Reference"
-								error={stayForm.formState.errors.externalReservationRef?.message}
-								{...stayForm.register("externalReservationRef")}
-								placeholder="Optional"
-							/>
-							<TextFormField
-								label="Notes"
-								error={stayForm.formState.errors.notes?.message}
-								{...stayForm.register("notes")}
-								placeholder="Optional"
-							/>
-						</form>
-					</CardContent>
-					<CardFooter>
-						<Button type="button" variant="outline" onClick={goBack}>
-							<ArrowLeft className="mr-2 h-4 w-4" /> Back
-						</Button>
-						<Button type="submit" disabled={submitting}>
+						<div className="flex gap-2">
+							<StepDot active={true} />
+							<StepDot active={true} />
+						</div>
+						<Button form="stay-form" type="submit" disabled={submitting}>
 							{submitting ? "Checking in…" : "Check In Guest"}
 						</Button>
-					</CardFooter>
-				</Card>
+					</div>
+				</>
 			)}
 		</div>
 	);
