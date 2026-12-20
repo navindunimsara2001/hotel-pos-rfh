@@ -3,25 +3,27 @@ import { type CustomerRequest, type ListCustomersParams, listCustomersParamsDto 
 import type { Paginated } from "@dto/paginated.dto";
 import { Customer } from "@entities/customer.entity";
 import { getRepository } from "@lib/db";
-import { paginateQueryBuilder } from "@lib/pagination";
+import { paginate } from "@lib/pagination";
+import type { FindOptionsOrder, FindOptionsWhere } from "typeorm";
+import { Like } from "typeorm";
 
 export const getCustomers = async (rawParams: Partial<ListCustomersParams> = {}): Promise<Paginated<Customer>> => {
 	const params = listCustomersParamsDto.parse(rawParams);
 	const customerRepo = await getRepository(Customer);
 
-	const qb = customerRepo.createQueryBuilder("c");
-
 	const search = params.search?.trim();
+	const sort: FindOptionsOrder<Customer> = { [params.sortBy]: params.sortOrder === "desc" ? "DESC" : "ASC" };
+
 	if (search) {
-		qb.where("c.fullName LIKE :search OR c.phone LIKE :search OR c.email LIKE :search", {
-			search: `%${search}%`,
-		});
+		const filter: FindOptionsWhere<Customer>[] = [
+			{ fullName: Like(`%${search}%`) },
+			{ phone: Like(`%${search}%`) },
+			{ email: Like(`%${search}%`) },
+		];
+		return await paginate(customerRepo, params, filter as FindOptionsWhere<Customer>, sort);
 	}
 
-	const direction = params.sortOrder === "desc" ? "DESC" : "ASC";
-	qb.orderBy(`c.${params.sortBy}`, direction);
-
-	return await paginateQueryBuilder(qb, params);
+	return await paginate(customerRepo, params, {}, sort);
 };
 
 export const getCustomerById = async (id: string): Promise<Customer | null> => {

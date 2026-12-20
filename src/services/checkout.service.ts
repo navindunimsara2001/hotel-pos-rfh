@@ -4,7 +4,7 @@ import { ServiceOrder } from "@entities/service-order.entity";
 import { Stay } from "@entities/stay.entity";
 import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
-import { generateId, num} from "@lib/util";
+import { generateId, num } from "@lib/util";
 import { applyCharges } from "@services/bill.service";
 import { BillStatus, BillType, LineType, OrderItemStatus, OrderStatus, PaymentType, StayStatus } from "@types";
 import { IsNull } from "typeorm";

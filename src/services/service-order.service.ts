@@ -15,11 +15,11 @@ import { ServiceOrder } from "@entities/service-order.entity";
 import { Stay } from "@entities/stay.entity";
 import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
-import { paginateQueryBuilder } from "@lib/pagination";
+import { paginate } from "@lib/pagination";
 import { generateId, num, round2 } from "@lib/util";
 import { BillingMode, Category, OrderItemStatus, OrderStatus, StayStatus } from "@types";
-import type { DeepPartial } from "typeorm";
-import { In, IsNull, Not } from "typeorm";
+import type { DeepPartial, FindOptionsOrder, FindOptionsWhere } from "typeorm";
+import { Between, In, IsNull, LessThanOrEqual, Like, MoreThanOrEqual, Not } from "typeorm";
 
 const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -88,36 +88,53 @@ export const getServiceOrders = async (
 	const serviceOrderRepo = await getRepository(ServiceOrder);
 	const { where, ...rest } = params;
 
-	const qb = serviceOrderRepo.createQueryBuilder("o");
-	if (where.category) qb.andWhere("o.category = :category", { category: where.category });
-	if (where.status) qb.andWhere("o.status = :status", { status: where.status });
-	if (where.billingMode) qb.andWhere("o.billingMode = :billingMode", { billingMode: where.billingMode });
-	if (where.stayId) qb.andWhere("o.stayId = :stayId", { stayId: where.stayId });
-	if (where.customerId) qb.andWhere("o.customerId = :customerId", { customerId: where.customerId });
-	if (where.billed !== undefined) {
-		qb.andWhere(where.billed ? "o.billId IS NOT NULL" : "o.billId IS NULL");
-	}
-	if (where.createdFrom) qb.andWhere("o.createdAt >= :createdFrom", { createdFrom: where.createdFrom });
-	if (where.createdTo) qb.andWhere("o.createdAt <= :createdTo", { createdTo: where.createdTo });
-
 	const search = rest.search?.trim();
+	const sort: FindOptionsOrder<ServiceOrder> = { [rest.sortBy]: rest.sortOrder === "desc" ? "DESC" : "ASC" };
+
 	if (search) {
-		qb.andWhere("o.orderNo LIKE :search OR o.notes LIKE :search", { search: `%${escapeRegex(search)}%` });
+		const baseFilter: FindOptionsWhere<ServiceOrder> = {};
+		if (where.category) baseFilter.category = where.category;
+		if (where.status) baseFilter.status = where.status;
+		if (where.billingMode) baseFilter.billingMode = where.billingMode;
+		if (where.stayId) baseFilter.stayId = where.stayId;
+		if (where.customerId) baseFilter.customerId = where.customerId;
+		if (where.billed !== undefined) {
+			baseFilter.billId = where.billed ? Not(IsNull()) : IsNull();
+		}
+		if (where.createdFrom) baseFilter.createdAt = MoreThanOrEqual(where.createdFrom);
+		if (where.createdTo) {
+			if (baseFilter.createdAt) {
+				baseFilter.createdAt = Between(where.createdFrom, where.createdTo) as unknown as Date;
+			} else {
+				baseFilter.createdAt = LessThanOrEqual(where.createdTo);
+			}
+		}
+
+		const likePattern = `%${escapeRegex(search)}%`;
+		const filter: FindOptionsWhere<ServiceOrder>[] = [
+			{ ...baseFilter, orderNo: Like(likePattern) },
+			{ ...baseFilter, notes: Like(likePattern) },
+		];
+		return await paginate(serviceOrderRepo, params, filter as FindOptionsWhere<ServiceOrder>, sort);
 	}
 
-	qb.orderBy(`o.${rest.sortBy}`, rest.sortOrder === "desc" ? "DESC" : "ASC");
-	const paginated = await paginateQueryBuilder(qb, params);
-
-	return {
-		...paginated,
-		data: paginated.data.map(
-			(order) =>
-				({
-					...order,
-					total: orderTotal(order),
-				}) as unknown as ServiceOrder,
-		),
-	};
+	const filter: FindOptionsWhere<ServiceOrder> = {};
+	if (where.category) filter.category = where.category;
+	if (where.status) filter.status = where.status;
+	if (where.billingMode) filter.billingMode = where.billingMode;
+	if (where.stayId) filter.stayId = where.stayId;
+	if (where.customerId) filter.customerId = where.customerId;
+	if (where.billed !== undefined) {
+		filter.billId = where.billed ? Not(IsNull()) : IsNull();
+	}
+	if (where.createdFrom && where.createdTo) {
+		filter.createdAt = Between(where.createdFrom, where.createdTo) as unknown as Date;
+	} else if (where.createdFrom) {
+		filter.createdAt = MoreThanOrEqual(where.createdFrom);
+	} else if (where.createdTo) {
+		filter.createdAt = LessThanOrEqual(where.createdTo);
+	}
+	return await paginate(serviceOrderRepo, params, filter, sort);
 };
 
 export const getServiceOrderById = async (id: string): Promise<ServiceOrder | null> => {
@@ -138,11 +155,10 @@ export const searchCustomers = async (params: SearchCustomersParams): Promise<Se
 	const like = `%${escapeRegex(trimmed)}%`;
 	const results: SearchCustomerResult[] = [];
 
-	const customerQb = customerRepo
-		.createQueryBuilder("c")
-		.where("c.fullName LIKE :like OR c.phone LIKE :like", { like })
-		.take(limit);
-	const customers = await customerQb.getMany();
+	const customers = await customerRepo.find({
+		where: [{ fullName: Like(like) }, { phone: Like(like) }],
+		take: limit,
+	});
 
 	for (const c of customers) {
 		results.push({
@@ -155,12 +171,13 @@ export const searchCustomers = async (params: SearchCustomersParams): Promise<Se
 		});
 	}
 
-	const stayQb = stayRepo
-		.createQueryBuilder("s")
-		.where("s.status = :status", { status: StayStatus.CHECKED_IN })
-		.andWhere("s.roomNumber LIKE :like OR s.guestName LIKE :like", { like })
-		.take(limit);
-	const stays = await stayQb.getMany();
+	const stays = await stayRepo.find({
+		where: [
+			{ status: StayStatus.CHECKED_IN, roomNumber: Like(like) },
+			{ status: StayStatus.CHECKED_IN, guestName: Like(like) },
+		],
+		take: limit,
+	});
 
 	for (const s of stays) {
 		results.push({

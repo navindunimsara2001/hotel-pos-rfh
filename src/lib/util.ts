@@ -21,10 +21,10 @@ export const round2 = (n: number): number => Math.round(Number((n * 100).toPreci
 // before returning from server actions ensures clean serialization to the client.
 export const toPOJO = <T>(value: T): T => {
 	if (value === null || value === undefined) return value;
-  if (Array.isArray(value)) return value.map((item) => toPOJO(item)) as unknown as T;
+	if (Array.isArray(value)) return value.map((item) => toPOJO(item)) as unknown as T;
 
-  if (typeof value !== "object") return value;
-  if (value instanceof Date) return value;
+	if (typeof value !== "object") return value;
+	if (value instanceof Date) return value;
 
 	const result: Record<string, unknown> = {};
 	for (const key of Object.keys(value)) {

@@ -11,10 +11,11 @@ import { Customer } from "@entities/customer.entity";
 import { ServiceOrder } from "@entities/service-order.entity";
 import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
-import { paginate, paginateQueryBuilder } from "@lib/pagination";
+import { paginate } from "@lib/pagination";
 import { generateId, num, round2 } from "@lib/util";
 import { BillStatus, BillType, LineType, OrderStatus, PaymentType } from "@types";
 import type { DeepPartial, FindOptionsOrder, FindOptionsWhere } from "typeorm";
+import { Like } from "typeorm";
 
 const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -58,18 +59,21 @@ export const getBills = async (rawParams: Partial<ListBillsParams> = {}): Promis
 	const { where, ...rest } = params;
 
 	const search = rest.search?.trim();
+	const sort: FindOptionsOrder<Bill> = { [rest.sortBy]: rest.sortOrder === "desc" ? "DESC" : "ASC" };
+
 	if (search) {
-		const qb = billRepo
-			.createQueryBuilder("b")
-			.where("b.billNo LIKE :search OR b.customerName LIKE :search OR b.notes LIKE :search", {
-				search: `%${escapeRegex(search)}%`,
-			});
-		if (where.billType) qb.andWhere("b.billType = :billType", { billType: where.billType });
-		if (where.status) qb.andWhere("b.status = :status", { status: where.status });
-		if (where.customerId) qb.andWhere("b.customerId = :customerId", { customerId: where.customerId });
-		if (where.stayId) qb.andWhere("b.stayId = :stayId", { stayId: where.stayId });
-		qb.orderBy(`b.${rest.sortBy}`, rest.sortOrder === "desc" ? "DESC" : "ASC");
-		return await paginateQueryBuilder(qb, params);
+		const baseFilter: FindOptionsWhere<Bill> = {};
+		if (where.billType) baseFilter.billType = where.billType;
+		if (where.status) baseFilter.status = where.status;
+		if (where.customerId) baseFilter.customerId = where.customerId;
+		if (where.stayId) baseFilter.stayId = where.stayId;
+
+		const filter: FindOptionsWhere<Bill>[] = [
+			{ ...baseFilter, billNo: Like(`%${escapeRegex(search)}%`) },
+			{ ...baseFilter, customerName: Like(`%${escapeRegex(search)}%`) },
+			{ ...baseFilter, notes: Like(`%${escapeRegex(search)}%`) },
+		];
+		return await paginate(billRepo, params, filter as FindOptionsWhere<Bill>, sort);
 	}
 
 	const filter: FindOptionsWhere<Bill> = {};
@@ -77,7 +81,6 @@ export const getBills = async (rawParams: Partial<ListBillsParams> = {}): Promis
 	if (where.status) filter.status = where.status;
 	if (where.customerId) filter.customerId = where.customerId;
 	if (where.stayId) filter.stayId = where.stayId;
-	const sort: FindOptionsOrder<Bill> = { [rest.sortBy]: rest.sortOrder === "desc" ? "DESC" : "ASC" };
 	return await paginate(billRepo, params, filter, sort);
 };
 

@@ -10,11 +10,11 @@ import {
 import { Customer } from "@entities/customer.entity";
 import { Stay } from "@entities/stay.entity";
 import { getRepository } from "@lib/db";
-import { paginate, paginateQueryBuilder } from "@lib/pagination";
+import { paginate } from "@lib/pagination";
 import { generateId, round2 } from "@lib/util";
 import { StayStatus } from "@types";
 import type { FindOptionsOrder, FindOptionsWhere } from "typeorm";
-import { Between, LessThanOrEqual, MoreThanOrEqual } from "typeorm";
+import { Between, LessThanOrEqual, Like, MoreThanOrEqual } from "typeorm";
 
 const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -25,19 +25,20 @@ export const getStays = async (rawParams: Partial<ListStaysParams> = {}): Promis
 	const { where, ...rest } = params;
 
 	const search = rest.search.trim();
+	const sort: FindOptionsOrder<Stay> = { [rest.sortBy]: rest.sortOrder === "desc" ? "DESC" : "ASC" };
+
 	if (search) {
-		const qb = stayRepo
-			.createQueryBuilder("s")
-			.where("s.guestName LIKE :search OR s.roomNumber LIKE :search OR s.externalReservationRef LIKE :search", {
-				search: `%${escapeRegex(search)}%`,
-			});
-		if (where.status) qb.andWhere("s.status = :status", { status: where.status });
-		if (where.roomNumber) qb.andWhere("s.roomNumber = :roomNumber", { roomNumber: where.roomNumber });
-		if (where.customerId) qb.andWhere("s.customerId = :customerId", { customerId: where.customerId });
-		if (where.checkInFrom) qb.andWhere("s.checkInAt >= :checkInFrom", { checkInFrom: where.checkInFrom });
-		if (where.checkInTo) qb.andWhere("s.checkInAt <= :checkInTo", { checkInTo: where.checkInTo });
-		qb.orderBy(`s.${rest.sortBy}`, rest.sortOrder === "desc" ? "DESC" : "ASC");
-		return await paginateQueryBuilder(qb, params);
+		const baseFilter: FindOptionsWhere<Stay> = {};
+		if (where.status) baseFilter.status = where.status;
+		if (where.roomNumber) baseFilter.roomNumber = where.roomNumber;
+		if (where.customerId) baseFilter.customerId = where.customerId;
+
+		const filter: FindOptionsWhere<Stay>[] = [
+			{ ...baseFilter, guestName: Like(`%${escapeRegex(search)}%`) },
+			{ ...baseFilter, roomNumber: Like(`%${escapeRegex(search)}%`) },
+			{ ...baseFilter, externalReservationRef: Like(`%${escapeRegex(search)}%`) },
+		];
+		return await paginate(stayRepo, params, filter as FindOptionsWhere<Stay>, sort);
 	}
 
 	const filter: FindOptionsWhere<Stay> = {};
@@ -53,7 +54,6 @@ export const getStays = async (rawParams: Partial<ListStaysParams> = {}): Promis
 			filter.checkInAt = LessThanOrEqual(where.checkInTo) as unknown as Date;
 		}
 	}
-	const sort: FindOptionsOrder<Stay> = { [rest.sortBy]: rest.sortOrder === "desc" ? "DESC" : "ASC" };
 	return await paginate(stayRepo, params, filter, sort);
 };
 

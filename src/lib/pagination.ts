@@ -24,26 +24,3 @@ export async function paginate<T extends ObjectLiteral>(
 		totalPages: Math.ceil(total / limit),
 	};
 }
-
-export async function paginateQueryBuilder<T extends ObjectLiteral>(
-	qb: Parameters<Repository<T>["createQueryBuilder"]>[0] extends never
-		? never
-		: ReturnType<Repository<T>["createQueryBuilder"]>,
-	params: PaginationParams,
-): Promise<Paginated<T>> {
-	const page = params.page ?? 1;
-	const limit = params.limit ?? 10;
-	const skip = (page - 1) * limit;
-
-	qb.skip(skip).take(limit);
-
-	const [rawItems, total] = await qb.getManyAndCount();
-
-	return {
-		data: rawItems,
-		total,
-		page,
-		limit,
-		totalPages: Math.ceil(total / limit),
-	};
-}

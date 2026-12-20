@@ -8,7 +8,9 @@ import type { Paginated } from "@dto/paginated.dto";
 import { CatalogItem } from "@entities/catalog-item.entity";
 import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
-import { paginate, paginateQueryBuilder } from "@lib/pagination";
+import { paginate } from "@lib/pagination";
+import type { FindOptionsOrder, FindOptionsWhere } from "typeorm";
+import { Like } from "typeorm";
 
 export const getCatalogItems = async (
 	rawParams: Partial<ListCatalogItemsParams> = {},
@@ -17,19 +19,22 @@ export const getCatalogItems = async (
 
 	const search = params.search?.trim();
 	const catalogRepo = await getRepository(CatalogItem);
+	const sort: FindOptionsOrder<CatalogItem> = { [params.sortBy]: params.sortOrder === "desc" ? "DESC" : "ASC" };
 
 	if (search) {
-		const qb = catalogRepo
-			.createQueryBuilder("c")
-			.where("c.code LIKE :search OR c.name LIKE :search OR c.description LIKE :search", { search: `%${search}%` });
-		if (params.where.category) qb.andWhere("c.category = :category", { category: params.where.category });
-		qb.orderBy(`c.${params.sortBy}`, params.sortOrder === "desc" ? "DESC" : "ASC");
-		return await paginateQueryBuilder(qb, params);
+		const baseFilter: FindOptionsWhere<CatalogItem> = {};
+		if (params.where.category) baseFilter.category = params.where.category;
+
+		const filter: FindOptionsWhere<CatalogItem>[] = [
+			{ ...baseFilter, code: Like(`%${search}%`) },
+			{ ...baseFilter, name: Like(`%${search}%`) },
+			{ ...baseFilter, description: Like(`%${search}%`) },
+		];
+		return await paginate(catalogRepo, params, filter as FindOptionsWhere<CatalogItem>, sort);
 	}
 
-	const filter: Record<string, unknown> = {};
+	const filter: FindOptionsWhere<CatalogItem> = {};
 	if (params.where.category) filter.category = params.where.category;
-	const sort = { [params.sortBy]: params.sortOrder === "desc" ? "DESC" : "ASC" };
 	return await paginate(catalogRepo, params, filter, sort);
 };
 
