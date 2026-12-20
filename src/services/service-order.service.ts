@@ -355,6 +355,57 @@ export const cancelServiceOrder = async (id: string): Promise<ServiceOrderDocume
 	return serialize(order);
 };
 
+// ---------- stay checkout summary ----------
+
+export interface StayCheckoutSummary {
+	stayId: string;
+	roomNumber: string;
+	guestName: string;
+	status: StayStatus;
+	roomChargeTotal: number;
+	unbilledServices: number;
+	unbilledOrderCount: number;
+	runningTotal: number;
+	advancePaid: number;
+	estimatedBalanceDue: number;
+	byCategory: Array<{ category: string; total: number; count: number }>;
+}
+
+export const getStayCheckoutSummary = async (stayId: string): Promise<StayCheckoutSummary | null> => {
+	const balance = await getStayBalance(stayId);
+	if (!balance) return null;
+
+	const orders = await ServiceOrder.find({
+		stayId: new Types.ObjectId(stayId),
+		billId: null,
+		status: { $ne: OrderStatus.CANCELLED },
+		billingMode: BillingMode.CHARGE_TO_ROOM,
+	}).lean();
+
+	const byCategoryMap = new Map<string, { total: number; count: number }>();
+	for (const order of orders) {
+		for (const item of order.items) {
+			if (item.status === OrderItemStatus.CANCELLED) continue;
+			const cat = item.category;
+			const existing = byCategoryMap.get(cat) || { total: 0, count: 0 };
+			existing.total += Number(item.lineTotal);
+			existing.count += 1;
+			byCategoryMap.set(cat, existing);
+		}
+	}
+
+	const byCategory = Array.from(byCategoryMap.entries()).map(([category, data]) => ({
+		category,
+		total: round2(data.total),
+		count: data.count,
+	}));
+
+	return {
+		...balance,
+		byCategory,
+	};
+};
+
 // ---------- stay balance (GET /stays/:id/balance) ----------
 
 export interface StayBalance {

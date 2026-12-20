@@ -14,7 +14,7 @@ import {
 	updateOrderStatusRequestDto,
 } from "@dto/service-order.dto";
 import type { ServiceOrderDocument } from "@models/service_order.model";
-import type { StayBalance } from "@services/service-order.service";
+import type { StayBalance, StayCheckoutSummary } from "@services/service-order.service";
 import {
 	addOrderItems,
 	cancelServiceOrder,
@@ -23,6 +23,7 @@ import {
 	getServiceOrderById,
 	getServiceOrders,
 	getStayBalance,
+	getStayCheckoutSummary,
 	searchCustomers,
 	updateOrderItem,
 	updateOrderStatus,
@@ -112,6 +113,15 @@ const server = {
 		},
 	}),
 
+	// GET /stays/:id/checkout-summary
+	getStayCheckoutSummary: defineAction({
+		accept: "json",
+		input: serviceOrderIdParamDto,
+		handler: async (input) => {
+			return await getStayCheckoutSummary(input.id);
+		},
+	}),
+
 	// GET /orders/search-customers  (combined customer + stay search for POS)
 	searchCustomers: defineAction({
 		accept: "json",
@@ -131,4 +141,5 @@ export type {
 	SearchCustomersParams,
 	ServiceOrderDocument,
 	StayBalance,
+	StayCheckoutSummary,
 };

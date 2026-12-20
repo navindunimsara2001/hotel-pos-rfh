@@ -1,21 +1,14 @@
 import { defineModel } from "@models/common";
 import { type Document, type InferSchemaType, type Model, Schema } from "mongoose";
 
-// Key/value configuration: SERVICE_CHARGE_PERCENT, TAX_PERCENT, CURRENCY, ...
+// Known configuration keys: serviceChargePercentage, taxPercentage
 const settingSchema = new Schema(
 	{
-		_id: { type: String }, // the key
-		value: { type: Schema.Types.Mixed, required: true },
-		description: String,
+		serviceChargePercentage: { type: Number, required: true, min: 0, default: 0 },
+		taxPercentage: { type: Number, required: true, min: 0, default: 0 },
 	},
 	{ versionKey: false, timestamps: true },
 );
-
-settingSchema.statics.getNumber = async function (key, fallback = 0) {
-	const doc = await this.findById(key).lean();
-	const n = Number(doc && doc.value);
-	return Number.isFinite(n) ? n : fallback;
-};
 
 export type SettingDocument = InferSchemaType<typeof settingSchema> & Document;
 export type SettingModel = Model<SettingDocument>;

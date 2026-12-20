@@ -1,16 +1,18 @@
 ---
 import HotelLogo from "@components/HotelLogo.astro";
 import UserProfile from "@components/UserProfile.astro";
-import { Bed, Home, LayoutDashboard, LogIn, Sandwich, ShoppingCart, Users } from "@lucide/astro";
+import { Bed, Home, LayoutDashboard, LogIn, LogOut, Sandwich, Settings, ShoppingCart, Users } from "@lucide/astro";
 
 const navigation = [
 	{ href: "/", label: "Home", icon: Home },
 	{ href: "/customers", label: "Customers", icon: Users },
 	{ href: "/catalog-items", label: "Catalog Items", icon: ShoppingCart },
 	{ href: "/checkin", label: "Check In", icon: LogIn },
+	{ href: "/checkout", label: "Check Out", icon: LogOut },
 	{ href: "/stays", label: "Stays", icon: Bed },
 	{ href: "/service-orders", label: "Service Orders", icon: LayoutDashboard },
 	{ href: "/dining", label: "Dining", icon: Sandwich },
+	{ href: "/settings", label: "Settings", icon: Settings },
 ];
 ---
 

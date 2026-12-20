@@ -18,6 +18,7 @@ export interface CustomerSelection {
 	roomNumber: string;
 	guestName: string;
 	phone: string;
+	type: string;
 }
 
 interface SearchResult extends SearchCustomerResult {

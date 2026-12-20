@@ -7,6 +7,8 @@ import {
 	stayRequestDto,
 	updateStayRequestDto,
 } from "@dto/stay.dto";
+import { toJSON } from "@lib/util";
+import { Stay } from "@models/stay.model";
 import {
 	addAdvancePayment,
 	changeRoomCharge,
@@ -16,6 +18,7 @@ import {
 	getStays,
 	updateStay,
 } from "@services/stay.service";
+import { StayStatus } from "@types";
 import { z } from "astro/zod";
 
 const server = {
@@ -75,6 +78,15 @@ const server = {
 		handler: async (input) => {
 			const { id, ...data } = input;
 			return await addAdvancePayment(id, data);
+		},
+	}),
+
+	getCustomerActiveStay: defineAction({
+		accept: "json",
+		input: z.object({ customerId: z.string() }),
+		handler: async (input) => {
+			const stay = await Stay.findOne({ customerId: input.customerId, status: StayStatus.CHECKED_IN });
+			return stay ? toJSON(stay) : null;
 		},
 	}),
 };
