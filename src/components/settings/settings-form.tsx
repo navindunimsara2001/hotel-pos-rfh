@@ -7,6 +7,7 @@ import { Input } from "@components/ui/input";
 import { Label } from "@components/ui/label";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as React from "react";
+import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -22,8 +23,10 @@ export function SettingsForm() {
 	const [submitting, setSubmitting] = React.useState(false);
 	const [loaded, setLoaded] = React.useState(false);
 
+	const resolver = zodResolver(settingsFormSchema) as unknown as Resolver<SettingsFormValues>;
+
 	const form = useForm<SettingsFormValues>({
-		resolver: zodResolver(settingsFormSchema),
+		resolver,
 		defaultValues: {
 			serviceChargePercentage: 0,
 			taxPercentage: 0,

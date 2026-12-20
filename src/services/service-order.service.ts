@@ -349,12 +349,15 @@ export const getStayCheckoutSummary = async (stayId: string): Promise<StayChecko
 	const balance = await getStayBalance(stayId);
 	if (!balance) return null;
 
-	const orders = await ServiceOrder.find({
-		stayId: new Types.ObjectId(stayId),
-		billId: null,
-		status: { $ne: OrderStatus.CANCELLED },
-		billingMode: BillingMode.CHARGE_TO_ROOM,
-	}).lean();
+	const serviceOrderRepo = await getRepository(ServiceOrder);
+	const orders = await serviceOrderRepo.find({
+		where: {
+			stayId,
+			billId: IsNull(),
+			status: Not(OrderStatus.CANCELLED),
+			billingMode: BillingMode.CHARGE_TO_ROOM,
+		},
+	});
 
 	const byCategoryMap = new Map<string, { total: number; count: number }>();
 	for (const order of orders) {

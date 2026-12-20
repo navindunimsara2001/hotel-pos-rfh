@@ -13,7 +13,7 @@ import { Minus, Plus, Search, ShoppingCart, Trash2, User } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 import { LabeledSelect } from "../custom/form/labeled-select";
-import { UserSelector } from "../custom/user-selector";
+import { type CustomerSelection, UserSelector } from "../custom/user-selector";
 
 interface CartItem {
 	itemId: string;
@@ -22,13 +22,6 @@ interface CartItem {
 	quantity: number;
 	discountAmount: number;
 	notes: string;
-}
-
-interface CustomerSelection {
-	stayId: string | null;
-	customerId: string | null;
-	roomNumber: string;
-	guestName: string;
 }
 
 export function PosOrderForm() {

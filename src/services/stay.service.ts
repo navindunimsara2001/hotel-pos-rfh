@@ -62,6 +62,11 @@ export const getStayById = async (id: string): Promise<Stay | null> => {
 	return await stayRepo.findOneBy({ id });
 };
 
+export const getCustomerActiveStay = async (customerId: string): Promise<Stay | null> => {
+	const stayRepo = await getRepository(Stay);
+	return await stayRepo.findOne({ where: { customerId, status: StayStatus.CHECKED_IN } });
+};
+
 // CHECK-IN. The room charge is typed in manually; the first history entry is logged here
 // (was previously a schema pre-validate hook). Returns null when the customer does not exist.
 export const createStay = async (input: StayRequest): Promise<Stay | null> => {

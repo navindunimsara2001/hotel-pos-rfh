@@ -12,6 +12,7 @@ import {
 	addAdvancePayment,
 	changeRoomCharge,
 	createStay,
+	getCustomerActiveStay,
 	getRoomChargeHistory,
 	getStayById,
 	getStays,
@@ -33,6 +34,14 @@ const server = {
 		input: stayIdParamDto,
 		handler: async (input) => {
 			return toPOJO(await getStayById(input.id));
+		},
+	}),
+
+	getCustomerActiveStay: defineAction({
+		accept: "json",
+		input: z.object({ customerId: z.string() }),
+		handler: async (input) => {
+			return toPOJO(await getCustomerActiveStay(input.customerId));
 		},
 	}),
 

@@ -25,7 +25,6 @@ export function StayCheckinDialog() {
 	const [customer, setCustomer] = React.useState<Customer | null>(null);
 	const [results, setResults] = React.useState<Customer[]>([]);
 	const [query, setQuery] = React.useState("");
-	const [submitting, setSubmitting] = React.useState(false);
 
 	const createForm = useForm<CustomerRequest>({
 		resolver: zodResolver(CustomerDto),
@@ -61,7 +60,6 @@ export function StayCheckinDialog() {
 		},
 		onError: () => {
 			toast.error("Check-in failed");
-			setSubmitting(false);
 		},
 	});
 
@@ -71,7 +69,6 @@ export function StayCheckinDialog() {
 		setCustomer(null);
 		setResults([]);
 		setQuery("");
-		setSubmitting(false);
 		createForm.reset({
 			fullName: "",
 			phone: "",
@@ -125,12 +122,10 @@ export function StayCheckinDialog() {
 	const handleCheckIn = async (values: StayRoomEntry) => {
 		if (!customer) return;
 
-		setSubmitting(true);
 		await createStay({
 			customerId: customer.id,
 			...values,
 		});
-		setSubmitting(false);
 	};
 
 	const goBack = () => setStep((s) => (s <= 1 ? 1 : ((s - 1) as Step)));
@@ -175,12 +170,8 @@ export function StayCheckinDialog() {
 					{step === 2 && mode === "select" && customer && (
 						<CustomerDetailsStep customer={customer} onBack={goBack} onEnterRoom={() => setStep(3)} />
 					)}
-					{step === 2 && mode === "create" && (
-						<CustomerCreateStep form={createForm} onSubmit={handleCreateCustomer} onBack={goBack} />
-					)}
-					{step === 3 && customer && (
-						<RoomEntryStep form={stayForm} onSubmit={handleCheckIn} onBack={goBack} submitting={submitting} />
-					)}
+					{step === 2 && mode === "create" && <CustomerCreateStep form={createForm} onSubmit={handleCreateCustomer} />}
+					{step === 3 && customer && <RoomEntryStep form={stayForm} onSubmit={handleCheckIn} />}
 				</div>
 			</DialogContent>
 		</Dialog>
