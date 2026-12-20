@@ -124,7 +124,13 @@ export function UserSelector({ value, onChange, includeRoomSearch = true, classN
 		if (filteredResults.length === 0) {
 			return (
 				<div className="py-6 text-center text-sm text-muted-foreground">
-					{tab === "customer" ? "No customers found." : "No rooms found."}
+					{!inputValue.trim()
+						? tab === "customer"
+							? "Type to search customers..."
+							: "Type to search rooms..."
+						: tab === "customer"
+							? "No customers found."
+							: "No rooms found."}
 				</div>
 			);
 		}
