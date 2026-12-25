@@ -4,10 +4,10 @@ import { StayTable } from "@components/stays/stay-table";
 import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
 import { getStays } from "@services/stay.service";
-import type { StayDocument } from "@types";
+import type { Stay } from "@types";
 
 const stays = await getStays({ page: 1, limit: 10 });
-const paginated = stays as Paginated<StayDocument>;
+const paginated = stays as Paginated<Stay>;
 ---
 
 <MainLayout title="Stays">

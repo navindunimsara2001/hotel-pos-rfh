@@ -3,10 +3,10 @@ import { ServiceOrderTable } from "@components/service-orders/service-order-tabl
 import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
 import { getServiceOrders } from "@services/service-order.service";
-import type { ServiceOrderDocument } from "@types";
+import type { ServiceOrder } from "@types";
 
 const orders = await getServiceOrders({ page: 1, limit: 10 });
-const paginated = orders as Paginated<ServiceOrderDocument>;
+const paginated = orders as Paginated<ServiceOrder>;
 ---
 
 <MainLayout title="Service Orders">

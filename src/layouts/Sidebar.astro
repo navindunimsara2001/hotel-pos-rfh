@@ -15,18 +15,45 @@ import {
 	Users,
 } from "@lucide/astro";
 
-const navigation = [
-	{ href: "/", label: "Home", icon: Home },
-	{ href: "/customers", label: "Customers", icon: Users },
-	{ href: "/catalog-items", label: "Catalog Items", icon: ShoppingCart },
-	{ href: "/checkin", label: "Check In", icon: LogIn },
-	{ href: "/checkout", label: "Check Out", icon: LogOut },
-	{ href: "/stays", label: "Stays", icon: Bed },
-	{ href: "/service-orders", label: "Service Orders", icon: LayoutDashboard },
-	{ href: "/dining", label: "Dining", icon: Sandwich },
-	{ href: "/service-bookings", label: "Service Bookings", icon: Calendar },
-	{ href: "/staff", label: "Staff", icon: UserCog },
-	{ href: "/settings", label: "Settings", icon: Settings },
+type NavItem = {
+	href: string;
+	label: string;
+	icon: typeof Home;
+};
+
+type NavGroup = {
+	title: string;
+	items: NavItem[];
+};
+
+const topLevelItems: NavItem[] = [{ href: "/", label: "Home", icon: Home }];
+
+const navigation: NavGroup[] = [
+	{
+		title: "Front Desk",
+		items: [
+			{ href: "/checkin", label: "Check In", icon: LogIn },
+			{ href: "/checkout", label: "Check Out", icon: LogOut },
+			{ href: "/stays", label: "Stays", icon: Bed },
+			{ href: "/customers", label: "Customers", icon: Users },
+		],
+	},
+	{
+		title: "Service",
+		items: [
+			{ href: "/services/dining", label: "Dining", icon: Sandwich },
+			{ href: "/services/service-bookings", label: "Service Bookings", icon: Calendar },
+		],
+	},
+	{
+		title: "Admin",
+		items: [
+			{ href: "/admin/catalog-items", label: "Catalog Items", icon: ShoppingCart },
+			{ href: "/admin/service-orders", label: "Service Orders", icon: LayoutDashboard },
+			{ href: "/admin/staff", label: "Staff", icon: UserCog },
+			{ href: "/admin/settings", label: "Settings", icon: Settings },
+		],
+	},
 ];
 ---
 
@@ -58,7 +85,7 @@ const navigation = [
   </div>
 
   <nav class="mt-4 space-y-1 px-3">
-    {navigation.map((item) => {
+    {topLevelItems.map((item) => {
       const Icon = item.icon;
       return (
         <a
@@ -70,6 +97,28 @@ const navigation = [
         </a>
       );
     })}
+
+    {navigation.map((group) => (
+      <section>
+        <h2 class="mx-3 mb-0.5 mt-4 px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          {group.title}
+        </h2>
+        <div>
+          {group.items.map((item) => {
+            const Icon = item.icon;
+            return (
+              <a
+                href={item.href}
+                class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              >
+                <Icon class="size-4 shrink-0" />
+                <span>{item.label}</span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    ))}
   </nav>
 
   <UserProfile />
