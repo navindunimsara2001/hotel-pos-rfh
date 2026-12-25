@@ -11,7 +11,6 @@ import {
 	BillStatus,
 	BillType,
 	Category,
-	CustomerType,
 	DishType,
 	OrderStatus,
 	PaymentMethod,
@@ -27,7 +26,6 @@ const customerInput = {
 	nicPassport: "AB1234567",
 	nationality: "American",
 	address: "123 Main Street",
-	customerType: CustomerType.WALK_IN,
 };
 
 const dishInput: CatalogItemCreateRequest = {

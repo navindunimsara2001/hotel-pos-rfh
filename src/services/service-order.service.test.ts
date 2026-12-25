@@ -17,7 +17,6 @@ import { getTestRepo } from "@test/setup";
 import {
 	BillingMode,
 	Category,
-	CustomerType,
 	DishType,
 	OrderItemStatus,
 	OrderStatus,
@@ -33,7 +32,6 @@ const customerInput = {
 	nicPassport: "AB1234567",
 	nationality: "American",
 	address: "123 Main Street",
-	customerType: CustomerType.WALK_IN,
 };
 
 const dishInput: CatalogItemCreateRequest = {

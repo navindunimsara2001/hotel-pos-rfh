@@ -5,7 +5,6 @@ import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
 import { type StayRoomEntry, stayRoomEntryDto } from "@dto/stay.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Customer } from "@types";
-import { CustomerType } from "@types";
 import { ArrowRight } from "lucide-react";
 import * as React from "react";
 import type { Resolver } from "react-hook-form";
@@ -35,7 +34,6 @@ export function StayCheckinDialog() {
 			nicPassport: "",
 			nationality: "",
 			address: "",
-			customerType: CustomerType.WALK_IN,
 		},
 	});
 
@@ -76,7 +74,6 @@ export function StayCheckinDialog() {
 			nicPassport: "",
 			nationality: "",
 			address: "",
-			customerType: CustomerType.WALK_IN,
 		});
 		stayForm.reset({
 			roomNumber: "",

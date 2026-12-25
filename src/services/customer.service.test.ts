@@ -6,7 +6,7 @@ import {
 	getCustomers,
 	updateCustomer,
 } from "@services/customer.service";
-import { CustomerSortBy, CustomerType, SortOrder } from "@types";
+import { CustomerSortBy, SortOrder } from "@types";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const customerInput: CustomerRequest = {
@@ -16,7 +16,6 @@ const customerInput: CustomerRequest = {
 	nicPassport: "AB1234567",
 	nationality: "American",
 	address: "123 Main Street",
-	customerType: CustomerType.WALK_IN,
 };
 
 const residentInput: CustomerRequest = {
@@ -24,7 +23,6 @@ const residentInput: CustomerRequest = {
 	fullName: "Jane Smith",
 	email: "jane.smith@example.com",
 	phone: "+1 555-0101",
-	customerType: CustomerType.RESIDENT,
 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -41,7 +39,6 @@ describe("customer service", () => {
 			expect(customer.nicPassport).toBe("AB1234567");
 			expect(customer.nationality).toBe("American");
 			expect(customer.address).toBe("123 Main Street");
-			expect(customer.customerType).toBe(CustomerType.WALK_IN);
 			expect(customer.createdAt).toBeInstanceOf(Date);
 			expect(customer.updatedAt).toBeInstanceOf(Date);
 		});
@@ -53,13 +50,6 @@ describe("customer service", () => {
 			});
 
 			expect(customer.email).toBe("john.doe@example.com");
-		});
-
-		it("defaults customer type to WALK_IN", async () => {
-			const { customerType, ...input } = customerInput;
-			const customer = await createCustomer(input as CustomerRequest);
-
-			expect(customer.customerType).toBe(CustomerType.WALK_IN);
 		});
 	});
 
