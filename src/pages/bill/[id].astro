@@ -1,0 +1,512 @@
+---
+import { num, round2 } from "@lib/util";
+import { getBillById } from "@services/bill.service";
+import { BillStatus, BillType } from "@types";
+
+const { id } = Astro.params;
+
+interface BillLine {
+	id: string;
+	lineType: string;
+	category?: string;
+	itemId?: string;
+	itemName?: string;
+	orderId?: string;
+	orderItemId?: string;
+	description: string;
+	quantity: number;
+	unitPrice: number;
+	discountAmount: number;
+	lineTotal: number;
+	serviceDate: Date;
+}
+
+interface BillPayment {
+	id: string;
+	paymentType: string;
+	method: string;
+	amount: number;
+	referenceNo?: string;
+	paidAt: Date;
+}
+
+interface Bill {
+	id: string;
+	billNo: string;
+	billType: string;
+	customerId?: string;
+	customerName?: string;
+	stayId?: string;
+	stayInfo: {
+		roomNumber: string;
+		checkInAt: Date;
+		checkOutAt: Date;
+		nights: number;
+		roomCharge: number;
+	} | null;
+	subtotal: number;
+	discountAmount: number;
+	serviceCharge: number;
+	taxAmount: number;
+	grandTotal: number;
+	amountPaid: number;
+	status: string;
+	isActive: boolean;
+	issuedAt: Date;
+	paidAt?: Date;
+	notes?: string;
+	lines: BillLine[];
+	payments: BillPayment[];
+	createdAt: Date;
+	updatedAt: Date;
+}
+
+let bill: Bill | null = null;
+let error: string | null = null;
+
+if (id) {
+	const fetched = await getBillById(id);
+	if (fetched) {
+		bill = fetched as unknown as Bill;
+	} else {
+		error = "Bill not found";
+	}
+}
+
+const formatMoney = (n: number): string =>
+	new Intl.NumberFormat("en-US", { style: "currency", currency: "LKR" }).format(n);
+
+const categoryLabels: Record<string, string> = {
+	DINING: "Dining",
+	TOUR: "Tour",
+	MASSAGE: "Massage",
+	SERVICE: "Service",
+	ROOM: "Room",
+};
+
+const paymentTypeLabels: Record<string, string> = {
+	ADVANCE: "Advance",
+	BILL_PAYMENT: "Payment",
+	REFUND: "Refund",
+};
+
+const balanceDue = bill ? round2(Math.max(num(bill.grandTotal) - num(bill.amountPaid), 0)) : 0;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Bill #{bill?.billNo ?? id}</title>
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+				font-size: 12px;
+				color: #111;
+				line-height: 1.4;
+				margin: 0;
+				padding: 20px;
+				background: #fff;
+			}
+			@media print {
+				body {
+					padding: 0;
+				}
+				.no-print {
+					display: none !important;
+				}
+			}
+			.invoice-container {
+				max-width: 800px;
+				margin: 0 auto;
+				padding: 40px;
+				border: 2px solid #111;
+				background: #fff;
+			}
+			.invoice-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: flex-start;
+				margin-bottom: 30px;
+				border-bottom: 2px solid #111;
+				padding-bottom: 20px;
+			}
+			.hotel-info h1 {
+				margin: 0;
+				font-size: 24px;
+				font-weight: bold;
+				text-transform: uppercase;
+				letter-spacing: 2px;
+			}
+			.hotel-info p {
+				margin: 2px 0;
+				color: #555;
+				font-size: 11px;
+			}
+			.invoice-meta {
+				text-align: right;
+			}
+			.invoice-meta .bill-no {
+				font-size: 18px;
+				font-weight: bold;
+				margin: 0 0 4px 0;
+			}
+			.invoice-meta .bill-date {
+				font-size: 11px;
+				color: #555;
+				margin: 0;
+			}
+			.invoice-meta .bill-type {
+				font-size: 10px;
+				text-transform: uppercase;
+				letter-spacing: 1px;
+				color: #777;
+				margin-top: 8px;
+			}
+			.customer-info {
+				display: flex;
+				justify-content: space-between;
+				margin-bottom: 30px;
+			}
+			.customer-info div {
+				flex: 1;
+			}
+			.customer-info h3 {
+				margin: 0 0 4px 0;
+				font-size: 12px;
+				text-transform: uppercase;
+				letter-spacing: 1px;
+				color: #777;
+			}
+			.customer-info p {
+				margin: 0;
+				font-size: 13px;
+			}
+			.stay-info {
+				background: #f5f5f5;
+				padding: 12px 16px;
+				border-radius: 4px;
+				margin-bottom: 24px;
+				font-size: 12px;
+			}
+			.stay-info p {
+				margin: 2px 0;
+			}
+			table.invoice-table {
+				width: 100%;
+				border-collapse: collapse;
+				margin-bottom: 24px;
+			}
+			table.invoice-table th {
+				background: #f5f5f5;
+				border: 1px solid #ddd;
+				padding: 8px 10px;
+				text-align: left;
+				font-size: 11px;
+				text-transform: uppercase;
+				letter-spacing: 0.5px;
+				color: #555;
+			}
+			table.invoice-table td {
+				border: 1px solid #ddd;
+				padding: 8px 10px;
+				font-size: 12px;
+				vertical-align: top;
+			}
+			table.invoice-table tr:nth-child(even) td {
+				background: #fafafa;
+			}
+			.text-right {
+				text-align: right;
+			}
+			.text-center {
+				text-align: center;
+			}
+			.totals {
+				margin-top: 20px;
+			}
+			.totals-table {
+				width: 100%;
+				border-collapse: collapse;
+			}
+			.totals-table td {
+				padding: 6px 10px;
+				font-size: 12px;
+				border-bottom: 1px solid #eee;
+			}
+			.totals-table .label {
+				text-align: right;
+				color: #555;
+				width: 60%;
+			}
+			.totals-table .value {
+				text-align: right;
+				font-weight: 500;
+			}
+			.totals-table .grand-total {
+				font-size: 14px;
+				font-weight: bold;
+				border-top: 2px solid #111;
+				border-bottom: 2px solid #111;
+				background: #f5f5f5;
+			}
+			.balance-due {
+				margin-top: 16px;
+				font-size: 13px;
+				font-weight: bold;
+				text-align: right;
+			}
+			.payments-section {
+				margin-top: 24px;
+				border-top: 1px solid #ddd;
+				padding-top: 16px;
+			}
+			.payments-section h3 {
+				margin: 0 0 12px 0;
+				font-size: 12px;
+				text-transform: uppercase;
+				letter-spacing: 1px;
+				color: #777;
+			}
+			table.payment-table {
+				width: 100%;
+				border-collapse: collapse;
+			}
+			table.payment-table th {
+				border: 1px solid #ddd;
+				padding: 6px 10px;
+				text-align: left;
+				font-size: 11px;
+				text-transform: uppercase;
+				color: #555;
+				background: #f5f5f5;
+			}
+			table.payment-table td {
+				border: 1px solid #ddd;
+				padding: 6px 10px;
+				font-size: 12px;
+			}
+			.footer {
+				margin-top: 40px;
+				border-top: 1px solid #ddd;
+				padding-top: 16px;
+				font-size: 10px;
+				color: #777;
+				text-align: center;
+			}
+			.status-badge {
+				display: inline-block;
+				padding: 4px 8px;
+				border-radius: 4px;
+				font-size: 10px;
+				font-weight: bold;
+				text-transform: uppercase;
+			}
+			.status-open {
+				background: #e7f3ff;
+				color: #0066cc;
+			}
+			.status-paid {
+				background: #e8f5e9;
+				color: #2e7d32;
+			}
+			.status-partially {
+				background: #fff3e0;
+				color: #ef6c00;
+			}
+			.status-void {
+				background: #fdecea;
+				color: #c62828;
+			}
+			.no-print {
+				text-align: center;
+				margin-top: 20px;
+			}
+			.no-print button {
+				padding: 8px 16px;
+				font-size: 12px;
+				cursor: pointer;
+			}
+		</style>
+	</head>
+	<body>
+		{error ? (
+			<div style="padding: 40px; text-align: center; font-family: sans-serif;">
+				<h2>Bill Not Found</h2>
+				<p>{error}</p>
+			</div>
+		) : bill ? (
+			<div class="invoice-container">
+				<div class="invoice-header">
+					<div class="hotel-info">
+						<h1>Hotel POS</h1>
+						<p>Restaurant &amp; Service Billing</p>
+						<p>Phone: +94 11 234 5678</p>
+					</div>
+					<div class="invoice-meta">
+						<div class="bill-no">Bill #{bill.billNo}</div>
+						<div class="bill-date">
+							{new Date(bill.issuedAt).toLocaleDateString("en-LK", {
+								year: "numeric",
+								month: "long",
+								day: "numeric",
+							})}
+						</div>
+						<div class="bill-type">{bill.billType === BillType.STAY ? "Stay Bill" : "Service Bill"}</div>
+					</div>
+				</div>
+
+				<div class="customer-info">
+					<div>
+						<h3>Customer</h3>
+						<p>{bill.customerName ?? "Walk-in Customer"}</p>
+						{bill.customerId ? <p>Customer ID: {bill.customerId}</p> : null}
+					</div>
+					<div class="text-right">
+						<h3>Status</h3>
+						<p>
+							<span
+								class={`status-badge ${
+									bill.status === BillStatus.PAID
+										? "status-paid"
+										: bill.status === BillStatus.PARTIALLY_PAID
+											? "status-partially"
+											: bill.status === BillStatus.VOID
+												? "status-void"
+												: "status-open"
+								}`}
+							>
+								{bill.status.charAt(0).toUpperCase() + bill.status.slice(1).toLowerCase()}
+							</span>
+						</p>
+					</div>
+				</div>
+
+				{bill.stayId && bill.stayInfo ? (
+					<div class="stay-info">
+						<p><strong>Room:</strong> {bill.stayInfo.roomNumber}</p>
+						<p>
+							<strong>Check-in:</strong> {new Date(bill.stayInfo.checkInAt).toLocaleDateString(
+								"en-LK",
+							)}&nbsp;&nbsp;|&nbsp;&nbsp;<strong>Check-out:</strong>{" "}
+							{new Date(bill.stayInfo.checkOutAt).toLocaleDateString("en-LK")}
+						</p>
+						<p><strong>Nights:</strong> {bill.stayInfo.nights}</p>
+					</div>
+				) : null}
+
+				<table class="invoice-table">
+					<thead>
+						<tr>
+							<th style="width: 8%">#</th>
+							<th style="width: 34%">Description</th>
+							<th class="text-center" style="width: 10%">Qty</th>
+							<th class="text-right" style="width: 14%">Unit Price</th>
+							<th class="text-right" style="width: 14%">Discount</th>
+							<th class="text-right" style="width: 16%">Total</th>
+						</tr>
+					</thead>
+					<tbody>
+						{bill.lines.map((line, idx) => (
+							<tr>
+								<td class="text-center">{idx + 1}</td>
+								<td>
+									{line.description}
+									{line.category ? (
+										<br />
+										<span style={{ fontSize: "10px", color: "#777" }}>
+											{categoryLabels[line.category] ?? line.category}
+										</span>
+									) : null}
+								</td>
+								<td class="text-center">{line.quantity}</td>
+								<td class="text-right">{formatMoney(line.unitPrice)}</td>
+								<td class="text-right">{formatMoney(line.discountAmount)}</td>
+								<td class="text-right">{formatMoney(line.lineTotal)}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+
+				<div class="totals">
+					<table class="totals-table">
+						<tr>
+							<td class="label">Subtotal</td>
+							<td class="value">{formatMoney(bill.subtotal)}</td>
+						</tr>
+						{bill.discountAmount > 0 ? (
+							<tr>
+								<td class="label">Discount</td>
+								<td class="value">- {formatMoney(bill.discountAmount)}</td>
+							</tr>
+						) : null}
+						{bill.serviceCharge > 0 ? (
+							<tr>
+								<td class="label">Service Charge</td>
+								<td class="value">{formatMoney(bill.serviceCharge)}</td>
+							</tr>
+						) : null}
+						{bill.taxAmount > 0 ? (
+							<tr>
+								<td class="label">Tax</td>
+								<td class="value">{formatMoney(bill.taxAmount)}</td>
+							</tr>
+						) : null}
+						<tr class="grand-total">
+							<td class="label">Grand Total</td>
+							<td class="value">{formatMoney(bill.grandTotal)}</td>
+						</tr>
+						{bill.amountPaid > 0 ? (
+							<tr>
+								<td class="label">Amount Paid</td>
+								<td class="value">{formatMoney(bill.amountPaid)}</td>
+							</tr>
+						) : null}
+					</table>
+					{balanceDue > 0 ? (
+						<div class="balance-due">Balance Due: {formatMoney(balanceDue)}</div>
+					) : (
+						<div class="balance-due" style="color: #2e7d32">Paid in Full</div>
+					)}
+				</div>
+
+				{bill.payments && bill.payments.length > 0 ? (
+					<div class="payments-section">
+						<h3>Payments</h3>
+						<table class="payment-table">
+							<thead>
+								<tr>
+									<th style="width: 20%">Date</th>
+									<th style="width: 20%">Type</th>
+									<th style="width: 20%">Method</th>
+									<th class="text-right" style="width: 20%">Amount</th>
+									<th style="width: 20%">Reference</th>
+								</tr>
+							</thead>
+							<tbody>
+								{bill.payments.map((p) => (
+									<tr>
+										<td>{new Date(p.paidAt).toLocaleDateString("en-LK")}</td>
+										<td>{paymentTypeLabels[p.paymentType] ?? p.paymentType}</td>
+										<td>{p.method}</td>
+										<td class="text-right">{formatMoney(p.amount)}</td>
+										<td>{p.referenceNo ?? "-"}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				) : null}
+
+				<div class="footer">
+					<p>Thank you for your business!</p>
+					<p>This is a computer-generated bill and does not require a signature.</p>
+				</div>
+			</div>
+		) : null}
+	</body>
+</html>

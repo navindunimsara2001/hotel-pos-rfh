@@ -34,10 +34,15 @@ global.__ds ??= (async () => {
 		return ds;
 	}
 
-	console.log("Connecting to SQLite");
+  console.log("Connecting to SQLite");
+  const url = import.meta.env.SQLITE_PATH;
+  if (!url && !import.meta.env.DEV) {
+    throw new Error("SQLITE_PATH is required")
+  }
+
 	const ds = new DataSource({
 		type: "better-sqlite3",
-		database: import.meta.env.SQLITE_PATH ?? ":memory:",
+		database:  url ?? ":memory:",
 		entities: ENTITIES,
 		synchronize: true,
 		logging: false,

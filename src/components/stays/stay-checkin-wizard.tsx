@@ -158,7 +158,12 @@ export function StayCheckinWizard() {
 							<Plus className="size-4" />
 						</Button>
 					</div>
-					<CustomerCreateStep form={createForm} onSubmit={handleCreateCustomer} readonly={!createMode} overlay={!createMode} />
+					<CustomerCreateStep
+						form={createForm}
+						onSubmit={handleCreateCustomer}
+						readonly={!createMode}
+						overlay={!createMode}
+					/>
 
 					{/* Button row: reset on left, dots in center, next/create on right */}
 					<div className="flex items-center justify-between pt-4">

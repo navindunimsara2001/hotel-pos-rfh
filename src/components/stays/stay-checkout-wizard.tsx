@@ -1,12 +1,12 @@
 import { actions } from "astro:actions";
 import type { CustomerSelection } from "@components/custom/user-selector";
 import { UserSelector } from "@components/custom/user-selector";
-import { useMutation } from "@components/hooks/use-query";
+import { BillPrintButton } from "@components/ui/bill-print-button";
 import { Button } from "@components/ui/button";
 import * as React from "react";
 import { toast } from "sonner";
 
-type Stage = "search" | "checkout";
+type Stage = "search" | "checkout" | "printed";
 
 interface StayCheckoutSummary {
 	stayId: string;
@@ -47,11 +47,6 @@ function StepDot({ active }: { active: boolean }) {
 	);
 }
 
-type GetStayCheckoutSummary = (input: { id: string }) => Promise<{
-	data: StayCheckoutSummary | null;
-	error: { message: string } | null;
-}>;
-
 export function StayCheckoutWizard() {
 	const [stage, setStage] = React.useState<Stage>("search");
 	const [stay, setStay] = React.useState<{ id: string; roomNumber: string; guestName: string; status: string } | null>(
@@ -62,6 +57,7 @@ export function StayCheckoutWizard() {
 	const [submitting, setSubmitting] = React.useState(false);
 	const [selectorKey, setSelectorKey] = React.useState(0);
 	const [noStayFound, setNoStayFound] = React.useState(false);
+	const [billId, setBillId] = React.useState<string | null>(null);
 
 	const resetWizard = React.useCallback(() => {
 		setStage("search");
@@ -69,20 +65,33 @@ export function StayCheckoutWizard() {
 		setSummary(null);
 		setNoStayFound(false);
 		setSelectorKey((k) => k + 1);
+		setBillId(null);
 	}, []);
 
-	const checkoutStay = useMutation({
-		key: "stay",
-		mutate: actions.checkoutStay,
-		onSuccess: () => {
+	const handleCheckout = async () => {
+		if (!stay?.id || !settings) return;
+
+		setSubmitting(true);
+		try {
+			const result = await actions.checkoutStay({
+				stayId: stay.id,
+				serviceChargePercent: settings.serviceChargePercentage,
+				taxPercent: settings.taxPercentage,
+			});
+			if (result.error) {
+				toast.error(result.error.message ?? "Checkout failed");
+				setSubmitting(false);
+				return;
+			}
+			const checkoutResult = result.data as { bill: { id: string } };
+			setBillId(checkoutResult.bill.id);
 			toast.success("Stay checked out successfully");
-			resetWizard();
-		},
-		onError: () => {
-			toast.error("Checkout failed");
+			setStage("printed");
+		} catch (err) {
+			toast.error(err instanceof Error ? err.message : "Checkout failed");
 			setSubmitting(false);
-		},
-	});
+		}
+	};
 
 	React.useEffect(() => {
 		let cancelled = false;
@@ -96,7 +105,11 @@ export function StayCheckoutWizard() {
 		};
 	}, []);
 
-	const getStayCheckoutSummary = actions as unknown as { getStayCheckoutSummary: GetStayCheckoutSummary };
+	const getStayCheckoutSummary = actions as unknown as {
+		getStayCheckoutSummary: (input: {
+			id: string;
+		}) => Promise<{ data: StayCheckoutSummary | null; error: { message: string } | null }>;
+	};
 
 	const handleCustomerSelect = async (value: CustomerSelection | null) => {
 		if (!value) {
@@ -150,18 +163,6 @@ export function StayCheckoutWizard() {
 		setStay(found.data as { id: string; roomNumber: string; guestName: string; status: string });
 		setSummary(summaryResult.data as StayCheckoutSummary);
 		setStage("checkout");
-	};
-
-	const handleCheckout = async () => {
-		if (!stay?.id || !settings) return;
-
-		setSubmitting(true);
-		await checkoutStay({
-			stayId: stay.id,
-			serviceChargePercent: settings.serviceChargePercentage,
-			taxPercent: settings.taxPercentage,
-		});
-		setSubmitting(false);
 	};
 
 	const subtotal = summary?.runningTotal ?? 0;
@@ -288,6 +289,32 @@ export function StayCheckoutWizard() {
 								"Check Out"
 							)}
 						</Button>
+					</div>
+				</>
+			)}
+
+			{/* Stage 3 — checkout complete, show print button */}
+			{stage === "printed" && stay && summary && settings && (
+				<>
+					<h2 className="text-xl font-semibold">Checkout Complete</h2>
+					<p className="text-sm text-muted-foreground">The guest has been checked out and a bill has been generated.</p>
+					<div className="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+						<dt className="text-muted-foreground">Guest</dt>
+						<dd className="font-medium">{summary.guestName}</dd>
+						<dt className="text-muted-foreground">Room</dt>
+						<dd className="font-medium">{summary.roomNumber}</dd>
+					</div>
+					<div className="space-y-1 border-t pt-2">
+						<div className="flex justify-between text-sm font-semibold">
+							<span>Total</span>
+							<span>{formatMoney(grandTotal)}</span>
+						</div>
+					</div>
+					<div className="flex flex-col gap-2 pt-6 sm:flex-row sm:items-center sm:justify-between">
+						<Button variant="outline" onClick={() => resetWizard()}>
+							New Checkout
+						</Button>
+						{billId && <BillPrintButton billId={billId} label="Print Bill" className="w-auto" />}
 					</div>
 				</>
 			)}

@@ -1,7 +1,7 @@
 "use client";
 
 import { actions } from "astro:actions";
-import { useMutation, useQuery } from "@components/hooks/use-query";
+import { useQuery } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card";
 import { Input } from "@components/ui/input";
@@ -14,6 +14,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { LabeledSelect } from "../custom/form/labeled-select";
 import { type CustomerSelection, UserSelector } from "../custom/user-selector";
+import { BillPrintButton } from "../ui/bill-print-button";
 
 interface CartItem {
 	itemId: string;
@@ -30,27 +31,13 @@ export function PosOrderForm() {
 	const [walkIn, setWalkIn] = React.useState(true);
 	const [itemSearch, setItemSearch] = React.useState("");
 	const [cart, setCart] = React.useState<CartItem[]>([]);
+	const [billId, setBillId] = React.useState<string | null>(null);
+	const [submitting, setSubmitting] = React.useState(false);
 
 	const catalogQuery = useQuery({
 		key: "pos-catalog",
 		load: actions.getCatalogItems,
 		query: { where: { category: Category.DINING }, limit: 30 },
-	});
-
-	const createOrder = useMutation({
-		key: "service-order",
-		mutate: actions.createServiceOrder,
-		onSuccess: () => {
-			toast.success("Order created");
-			setCart([]);
-			setCustomerSelection(null);
-			setBillingMode(BillingMode.PAY_NOW);
-			setWalkIn(true);
-		},
-		onError: (error) => {
-			const message = error instanceof Error ? error.message : String(error);
-			toast.error(message ?? "Failed to create order");
-		},
 	});
 
 	const handleSubmit = async () => {
@@ -69,20 +56,50 @@ export function PosOrderForm() {
 			return;
 		}
 
-		const items = cart.map((item) => ({
-			itemId: item.itemId,
-			quantity: item.quantity,
-			discountAmount: item.discountAmount,
-			notes: item.notes,
-		}));
+		setSubmitting(true);
+		try {
+			const orderResult = await actions.createServiceOrder({
+				category: Category.DINING,
+				billingMode,
+				customerId: walkIn ? undefined : customerSelection?.customerId || undefined,
+				stayId: customerSelection?.stayId || undefined,
+				items: cart.map((item) => ({
+					itemId: item.itemId,
+					quantity: item.quantity,
+					discountAmount: item.discountAmount,
+					notes: item.notes,
+				})),
+			});
 
-		await createOrder({
-			category: Category.DINING,
-			billingMode,
-			customerId: walkIn ? undefined : customerSelection?.customerId || undefined,
-			stayId: customerSelection?.stayId || undefined,
-			items,
-		});
+			if (orderResult.error) {
+				toast.error(orderResult.error.message ?? "Failed to create order");
+				return;
+			}
+
+			const order = orderResult.data as { id: string };
+			toast.success("Order created");
+
+			// Generate a service bill for PAY_NOW orders so they can be printed.
+			if (billingMode === BillingMode.PAY_NOW) {
+				const billResult = await actions.createServiceBill({ orderId: order.id });
+				if (billResult.error) {
+					toast.error(billResult.error.message ?? "Failed to generate bill");
+				} else {
+					const bill = billResult.data as { id: string };
+					setBillId(bill.id);
+					toast.success("Bill generated");
+				}
+			}
+
+			setCart([]);
+			setCustomerSelection(null);
+			setBillingMode(BillingMode.PAY_NOW);
+			setWalkIn(true);
+		} catch (err) {
+			toast.error(err instanceof Error ? err.message : "Failed to create order");
+		} finally {
+			setSubmitting(false);
+		}
 	};
 
 	const addToCart = (item: { id: string; name: string; price: number }) => {
@@ -295,6 +312,7 @@ export function PosOrderForm() {
 							type="button"
 							onClick={handleSubmit}
 							disabled={
+								submitting ||
 								cart.length === 0 ||
 								(billingMode === BillingMode.CHARGE_TO_ROOM && (!customerSelection || !customerSelection.stayId)) ||
 								(billingMode === BillingMode.PAY_NOW &&
@@ -303,8 +321,18 @@ export function PosOrderForm() {
 							}
 							className="w-full"
 						>
-							{billingMode === BillingMode.CHARGE_TO_ROOM ? "Charge to Room" : "Create Order"}
+							{submitting
+								? "Processing..."
+								: billingMode === BillingMode.CHARGE_TO_ROOM
+									? "Charge to Room"
+									: "Create Order"}
 						</Button>
+
+						{billId && (
+							<div className="mt-4">
+								<BillPrintButton billId={billId} label="Print Bill" className="w-full" />
+							</div>
+						)}
 					</CardContent>
 				</Card>
 			</div>
