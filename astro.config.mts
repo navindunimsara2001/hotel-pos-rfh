@@ -6,11 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   output: "server",
   session: {
-    driver: sessionDrivers.mongodb({
-      connectionString: process.env.MONGODB_URI!,
-      collectionName: "sessions",
-      databaseName: "hotel-pos-rfh",
-    }),
+    driver: sessionDrivers.lruCache(),
   },
   vite: {
     plugins: [tailwindcss()],
