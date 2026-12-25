@@ -1,12 +1,11 @@
 import { paginationParamsSchema } from "@dto/paginated.dto";
-import { StaffRole, StaffSortBy } from "@types";
+import { StaffSortBy } from "@types";
 import { z } from "zod";
 
 export const StaffDto = z.object({
 	fullName: z.string().trim().min(1, "Full name is required"),
 	email: z.string().trim().toLowerCase().pipe(z.email("Valid email is required")),
-	phone: z.string().trim(),
-	role: z.enum(StaffRole),
+	password: z.string().min(8, "Password must be at least 8 characters"),
 	active: z.boolean().default(true),
 });
 

@@ -14,15 +14,7 @@ import {
 } from "@services/service-order.service";
 import { createStay } from "@services/stay.service";
 import { getTestRepo } from "@test/setup";
-import {
-	BillingMode,
-	Category,
-	DishType,
-	OrderItemStatus,
-	OrderStatus,
-	ServiceOrderSortBy,
-	SortOrder,
-} from "@types";
+import { BillingMode, Category, DishType, OrderItemStatus, OrderStatus, ServiceOrderSortBy, SortOrder } from "@types";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const customerInput = {

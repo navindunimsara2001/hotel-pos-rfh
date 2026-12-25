@@ -112,16 +112,9 @@ export enum StaySortBy {
 	CREATED_AT = "createdAt",
 }
 
-export enum StaffRole {
-	ADMIN = "ADMIN",
-	STAFF = "STAFF",
-}
-
 export enum StaffSortBy {
 	FULL_NAME = "fullName",
 	EMAIL = "email",
-	PHONE = "phone",
-	ROLE = "role",
 	ACTIVE = "active",
 	CREATED_AT = "createdAt",
 	UPDATED_AT = "updatedAt",

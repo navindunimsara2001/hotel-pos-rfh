@@ -79,8 +79,8 @@ export const createStay = async (input: StayRequest): Promise<Stay | null> => {
 	const stay = stayRepo.create({
 		id: generateId(),
 		...input,
-    guestName: customer.fullName,
-    checkInAt: now,
+		guestName: customer.fullName,
+		checkInAt: now,
 		roomChargeHistory: [
 			{
 				previousAmount: null,

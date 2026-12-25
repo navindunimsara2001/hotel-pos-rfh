@@ -1,21 +1,19 @@
 import type { StaffRequest } from "@dto/staff.dto";
 import { createStaff, deleteStaff, getStaff, getStaffById, updateStaff } from "@services/staff.service";
-import { SortOrder, StaffRole, StaffSortBy } from "@types";
+import { SortOrder, StaffSortBy } from "@types";
 import { describe, expect, it } from "vitest";
 
 const adminInput: StaffRequest = {
 	fullName: "Alice Admin",
 	email: "alice@example.com",
-	phone: "+1 555-0100",
-	role: StaffRole.ADMIN,
+	password: "adminPass123",
 	active: true,
 };
 
 const staffInput: StaffRequest = {
 	fullName: "Bob Staff",
 	email: "bob@example.com",
-	phone: "+1 555-0101",
-	role: StaffRole.STAFF,
+	password: "staffPass123",
 	active: true,
 };
 
@@ -27,23 +25,21 @@ describe("staff service", () => {
 			expect(staff.id).toBeDefined();
 			expect(staff.fullName).toBe("Alice Admin");
 			expect(staff.email).toBe("alice@example.com");
-			expect(staff.phone).toBe("+1 555-0100");
-			expect(staff.role).toBe(StaffRole.ADMIN);
+			expect(staff.password).not.toBe("adminPass123");
 			expect(staff.active).toBe(true);
 			expect(staff.createdAt).toBeInstanceOf(Date);
 			expect(staff.updatedAt).toBeInstanceOf(Date);
 		});
 
-		it("normalizes email to lowercase and defaults role to STAFF and active to true", async () => {
+		it("normalizes email to lowercase and defaults active to true", async () => {
 			const staff = await createStaff({
 				fullName: "Carol",
 				email: "Carol@Example.COM",
-				phone: "123",
-				role: StaffRole.STAFF,
+				password: "carolPass123",
 			} as StaffRequest);
 
 			expect(staff.email).toBe("carol@example.com");
-			expect(staff.role).toBe(StaffRole.STAFF);
+			expect(staff.password).not.toBe("carolPass123");
 			expect(staff.active).toBe(true);
 		});
 
@@ -74,13 +70,11 @@ describe("staff service", () => {
 			const created = await createStaff(adminInput);
 			const updated = await updateStaff(created.id, {
 				fullName: "Alice Updated",
-				role: StaffRole.STAFF,
 				active: false,
 			});
 
 			expect(updated?.id).toBe(created.id);
 			expect(updated?.fullName).toBe("Alice Updated");
-			expect(updated?.role).toBe(StaffRole.STAFF);
 			expect(updated?.active).toBe(false);
 			expect(updated?.email).toBe("alice@example.com");
 		});
@@ -138,13 +132,12 @@ describe("staff service", () => {
 			expect(second.data).toHaveLength(1);
 		});
 
-		it("filters by search term across name, email, and phone", async () => {
+		it("filters by search term across name and email", async () => {
 			await createStaff(adminInput);
 			await createStaff(staffInput);
 
 			expect((await getStaff({ search: "Alice" })).data).toHaveLength(1);
 			expect((await getStaff({ search: "BOB@EXAMPLE" })).data[0].fullName).toBe("Bob Staff");
-			expect((await getStaff({ search: "555-0101" })).data[0].fullName).toBe("Bob Staff");
 			expect((await getStaff({ search: "zzz" })).data).toHaveLength(0);
 		});
 

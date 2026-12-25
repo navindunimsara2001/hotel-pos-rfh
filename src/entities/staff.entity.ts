@@ -1,4 +1,3 @@
-import { StaffRole } from "@types";
 import { Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn } from "typeorm";
 
 @Entity()
@@ -13,10 +12,7 @@ export class Staff {
 	email!: string;
 
 	@Column({ type: "varchar" })
-	phone!: string;
-
-	@Column({ type: "varchar", default: StaffRole.STAFF })
-	role!: StaffRole;
+	password!: string;
 
 	@Column({ type: "boolean", default: true })
 	active!: boolean;

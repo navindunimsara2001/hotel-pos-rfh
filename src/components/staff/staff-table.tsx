@@ -22,18 +22,6 @@ const STAFF_COLUMNS = [
 		cell: (row: Staff) => row.email,
 	},
 	{
-		key: StaffSortBy.PHONE,
-		header: "Phone",
-		sortable: true,
-		cell: (row: Staff) => row.phone,
-	},
-	{
-		key: StaffSortBy.ROLE,
-		header: "Role",
-		sortable: true,
-		cell: (row: Staff) => row.role,
-	},
-	{
 		key: StaffSortBy.ACTIVE,
 		header: "Status",
 		sortable: true,
