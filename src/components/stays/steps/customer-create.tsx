@@ -8,13 +8,24 @@ interface CustomerCreateStepProps {
 	form: UseFormReturn<CustomerRequest>;
 	onSubmit: (values: CustomerRequest) => void;
 	readonly?: boolean;
+	overlay?: boolean;
 }
 
-export function CustomerCreateStep({ form, onSubmit, readonly }: CustomerCreateStepProps) {
+export function CustomerCreateStep({ form, onSubmit, readonly, overlay }: CustomerCreateStepProps) {
 	const { register, handleSubmit, watch, setValue, formState } = form;
 
 	return (
-		<form id="create-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+		<form id="create-form" onSubmit={handleSubmit(onSubmit)} className="relative px-4 py-10">
+			{overlay && (
+				<div className="absolute inset-0 z-10 flex items-center justify-center border border-dashed bg-background/85">
+					<div className="px-6 text-center">
+						<p className="text-sm font-medium text-muted-foreground">
+							Search for an existing customer or create a new one to begin check-in.
+						</p>
+					</div>
+				</div>
+			)}
+
 			<TextFormField
 				label="Full Name"
 				error={formState.errors.fullName?.message}
