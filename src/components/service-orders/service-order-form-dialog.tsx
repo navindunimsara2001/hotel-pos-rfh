@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { Paginated } from "@dto/paginated.dto";
 import { type ServiceOrderCreateRequest, serviceOrderCreateRequestDto } from "@dto/service-order.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { CatalogItemDocument } from "@types";
+import type { CatalogItem } from "@types";
 import { BillingMode, Category, StayStatus } from "@types";
 import { CheckCircle2, Loader2, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
@@ -34,7 +34,7 @@ type ServiceOrderDialogProps = {
 
 export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialogProps) {
 	const [submitting, setSubmitting] = React.useState(false);
-	const [catalogItems, setCatalogItems] = React.useState<CatalogItemDocument[]>([]);
+	const [catalogItems, setCatalogItems] = React.useState<CatalogItem[]>([]);
 
 	const form = useForm<FormValues>({
 		resolver: zodResolver(serviceOrderCreateRequestDto) as unknown as Resolver<FormValues, unknown, FormValues>,
@@ -62,14 +62,14 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 	});
 
 	const customers = React.useMemo(
-		() => customersQuery.items.map((c) => ({ _id: c._id.toString(), fullName: c.fullName })),
+		() => customersQuery.items.map((c) => ({ id: c.id, fullName: c.fullName })),
 		[customersQuery.items],
 	);
 
 	const stays = React.useMemo(
 		() =>
 			staysQuery.items.map((s) => ({
-				_id: s._id.toString(),
+				id: s.id,
 				roomNumber: s.roomNumber,
 				guestName: s.guestName,
 			})),
@@ -84,7 +84,7 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 			where: { category: form.getValues("category") as Category },
 		});
 		if (result.error) return;
-		const data = result.data as Paginated<CatalogItemDocument>;
+		const data = result.data as Paginated<CatalogItem>;
 		setCatalogItems(data.data);
 	}, [form]);
 
@@ -184,7 +184,7 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 								<SelectContent>
 									<SelectItem value="">Walk-in (no customer)</SelectItem>
 									{customers.map((c) => (
-										<SelectItem key={c._id} value={c._id}>
+										<SelectItem key={c.id} value={c.id}>
 											{c.fullName}
 										</SelectItem>
 									))}
@@ -214,7 +214,7 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 									</SelectTrigger>
 									<SelectContent>
 										{stays.map((s) => (
-											<SelectItem key={s._id} value={s._id}>
+											<SelectItem key={s.id} value={s.id}>
 												Room {s.roomNumber} - {s.guestName}
 											</SelectItem>
 										))}
@@ -259,7 +259,7 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 												{filteredItems.map((i) => {
 													const price = i.price?.toFixed?.(2) ?? "0.00";
 													return (
-														<SelectItem key={i._id.toString()} value={i._id.toString()}>
+														<SelectItem key={i.id} value={i.id}>
 															{i.name} - LKR {price}
 														</SelectItem>
 													);

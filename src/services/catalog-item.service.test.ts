@@ -52,7 +52,7 @@ describe("catalog-item service", () => {
 		it("creates a dish and generates a code", async () => {
 			const item = await createCatalogItem(dishInput);
 
-			expect(item._id).toBeDefined();
+			expect(item.id).toBeDefined();
 			expect(item.code).toMatch(/^D-\d{4}$/);
 			expect(item.name).toBe("Margherita Pizza");
 			expect(item.description).toBe("Classic Italian pizza");
@@ -97,10 +97,10 @@ describe("catalog-item service", () => {
 	describe("getCatalogItemById", () => {
 		it("returns the item when it exists", async () => {
 			const created = await createCatalogItem(dishInput);
-			const item = await getCatalogItemById(created._id.toString());
+			const item = await getCatalogItemById(created.id);
 
 			expect(item).not.toBeNull();
-			expect(item?._id.toString()).toBe(created._id.toString());
+			expect(item?.id).toBe(created.id);
 			expect(item?.name).toBe("Margherita Pizza");
 		});
 
@@ -114,14 +114,14 @@ describe("catalog-item service", () => {
 	describe("updateCatalogItem", () => {
 		it("updates an existing item and returns the updated document", async () => {
 			const created = await createCatalogItem(dishInput);
-			const updated = await updateCatalogItem(created._id.toString(), {
+			const updated = await updateCatalogItem(created.id, {
 				...dishInput,
 				name: "Margherita Pizza Updated",
 				price: 14.0,
 			});
 
 			expect(updated).not.toBeNull();
-			expect(updated?._id.toString()).toBe(created._id.toString());
+			expect(updated?.id).toBe(created.id);
 			expect(updated?.name).toBe("Margherita Pizza Updated");
 			expect(updated?.price).toBe(14.0);
 			expect(updated?.code).toBe(created.code);
@@ -140,10 +140,10 @@ describe("catalog-item service", () => {
 	describe("deleteCatalogItem", () => {
 		it("deletes an existing item and returns true", async () => {
 			const created = await createCatalogItem(dishInput);
-			const deleted = await deleteCatalogItem(created._id.toString());
+			const deleted = await deleteCatalogItem(created.id);
 
 			expect(deleted).toBe(true);
-			expect(await getCatalogItemById(created._id.toString())).toBeNull();
+			expect(await getCatalogItemById(created.id)).toBeNull();
 		});
 
 		it("returns false when the item does not exist", async () => {

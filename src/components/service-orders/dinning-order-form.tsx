@@ -13,7 +13,7 @@ import { Minus, Plus, Search, ShoppingCart, Trash2, User } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 import { LabeledSelect } from "../custom/form/labeled-select";
-import { UserSelector } from "../custom/user-selector";
+import { type CustomerSelection, UserSelector } from "../custom/user-selector";
 
 interface CartItem {
 	itemId: string;
@@ -22,13 +22,6 @@ interface CartItem {
 	quantity: number;
 	discountAmount: number;
 	notes: string;
-}
-
-interface CustomerSelection {
-	stayId: string | null;
-	customerId: string | null;
-	roomNumber: string;
-	guestName: string;
 }
 
 export function PosOrderForm() {
@@ -92,15 +85,15 @@ export function PosOrderForm() {
 		});
 	};
 
-	const addToCart = (item: { _id: { toString: () => string }; name: string; price: number }) => {
-		const existing = cart.find((c) => c.itemId === item._id.toString());
+	const addToCart = (item: { id: string; name: string; price: number }) => {
+		const existing = cart.find((c) => c.itemId === item.id);
 		if (existing) {
-			setCart(cart.map((c) => (c.itemId === item._id.toString() ? { ...c, quantity: c.quantity + 1 } : c)));
+			setCart(cart.map((c) => (c.itemId === item.id ? { ...c, quantity: c.quantity + 1 } : c)));
 		} else {
 			setCart([
 				...cart,
 				{
-					itemId: item._id.toString(),
+					itemId: item.id,
 					name: item.name,
 					price: Number(item.price),
 					quantity: 1,
@@ -179,10 +172,7 @@ export function PosOrderForm() {
 								) : (
 									<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 										{filteredItems.map((item) => (
-											<div
-												key={item._id.toString()}
-												className="mb-2 flex flex-col gap-2 rounded-lg border bg-background p-3"
-											>
+											<div key={item.id} className="mb-2 flex flex-col gap-2 rounded-lg border bg-background p-3">
 												{item.image ? (
 													<img src={item.image} alt={item.name} className="mb-2 h-24 w-full rounded-md object-cover" />
 												) : (
@@ -192,7 +182,7 @@ export function PosOrderForm() {
 												)}
 												<div className="font-medium">{item.name}</div>
 												<div className="text-sm text-muted-foreground">LKR {Number(item.price).toFixed(2)}</div>
-												<Button type="button" onClick={() => addToCart(item as never)} className="w-full">
+												<Button type="button" onClick={() => addToCart(item)} className="w-full">
 													<Plus className="mr-2 h-4 w-4" />
 													Add
 												</Button>

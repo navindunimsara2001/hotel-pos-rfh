@@ -1,9 +1,9 @@
 import { Button } from "@components/ui/button";
-import type { CustomerDocument } from "@types";
+import type { Customer } from "@types";
 import { ArrowLeft } from "lucide-react";
 
 interface CustomerDetailsStepProps {
-	customer: CustomerDocument;
+	customer: Customer;
 	onBack: () => void;
 	onEnterRoom: () => void;
 }

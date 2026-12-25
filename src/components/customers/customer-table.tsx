@@ -1,7 +1,7 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import { useMutation, useQuery } from "@components/hooks/use-query";
-import type { CustomerDocument } from "@types";
+import type { Customer } from "@types";
 import { CustomerSortBy } from "@types";
 import { DeleteIcon, Edit3Icon } from "lucide-react";
 import * as React from "react";
@@ -13,42 +13,42 @@ const CUSTOMER_COLUMNS = [
 		key: CustomerSortBy.FULL_NAME,
 		header: "Full Name",
 		sortable: true,
-		cell: (row: CustomerDocument) => row.fullName,
+		cell: (row: Customer) => row.fullName,
 	},
 	{
 		key: CustomerSortBy.PHONE,
 		header: "Phone",
 		sortable: true,
-		cell: (row: CustomerDocument) => row.phone ?? "-",
+		cell: (row: Customer) => row.phone,
 	},
 	{
 		key: CustomerSortBy.EMAIL,
 		header: "Email",
 		sortable: true,
-		cell: (row: CustomerDocument) => row.email ?? "-",
+		cell: (row: Customer) => row.email,
 	},
 	{
 		key: CustomerSortBy.CUSTOMER_TYPE,
 		header: "Type",
 		sortable: true,
-		cell: (row: CustomerDocument) => row.customerType,
+		cell: (row: Customer) => row.customerType,
 	},
 	{
 		key: CustomerSortBy.CREATED_AT,
 		header: "Created",
 		sortable: true,
-		cell: (row: CustomerDocument) => new Date(row.createdAt).toLocaleDateString(),
+		cell: (row: Customer) => new Date(row.createdAt).toLocaleDateString(),
 	},
 ];
 
 interface CustomerTableProps {
-	initialData: CustomerDocument[];
+	initialData: Customer[];
 	initialTotal: number;
 }
 
 export function CustomerTable({ initialData, initialTotal }: CustomerTableProps) {
 	const [openDialog, setOpenDialog] = React.useState(false);
-	const [editingCustomer, setEditingCustomer] = React.useState<CustomerDocument | undefined>(undefined);
+	const [editingCustomer, setEditingCustomer] = React.useState<Customer | undefined>(undefined);
 
 	const customerQuery = useQuery({
 		key: "customer",
@@ -74,7 +74,7 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
 			label: "Edit",
 			icon: Edit3Icon,
 			variant: "outline" as const,
-			onClick: (row: CustomerDocument) => {
+			onClick: (row: Customer) => {
 				setEditingCustomer(row);
 				setOpenDialog(true);
 			},
@@ -83,7 +83,7 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
 			label: "Delete",
 			icon: DeleteIcon,
 			variant: "destructive" as const,
-			onClick: (row: CustomerDocument) => handleDelete(row._id.toString()),
+			onClick: (row: Customer) => handleDelete(row.id),
 		},
 	];
 

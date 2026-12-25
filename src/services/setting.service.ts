@@ -1,29 +1,41 @@
-import { type Settings, updateSettingsDto } from "@dto/setting.dto";
-import { Setting } from "@models/setting.model";
+import { Setting } from "@entities/setting.entity";
+import { getRepository } from "@lib/db";
+
+type Settings = {
+	serviceChargePercentage: number;
+	taxPercentage: number;
+};
 
 export const getSettings = async (): Promise<Settings> => {
-	const doc = await Setting.findOne().lean();
+	const settingRepo = await getRepository(Setting);
+	const doc = await settingRepo.findOne({ where: { id: "settings" } });
 	if (!doc) {
 		return { serviceChargePercentage: 0, taxPercentage: 0 };
 	}
+	const value = JSON.parse(doc.value) as Partial<Settings>;
 	return {
-		serviceChargePercentage: Number(doc.serviceChargePercentage) || 0,
-		taxPercentage: Number(doc.taxPercentage) || 0,
+		serviceChargePercentage: value.serviceChargePercentage ?? 0,
+		taxPercentage: value.taxPercentage ?? 0,
 	};
 };
 
 export const updateSettings = async (rawInput: unknown): Promise<Settings> => {
-	const input = updateSettingsDto.parse(rawInput);
+	const input = rawInput as { serviceChargePercentage?: number; taxPercentage?: number };
 
-	const update: Record<string, number> = {};
-	if (input.serviceChargePercentage !== undefined) {
-		update.serviceChargePercentage = input.serviceChargePercentage;
+	const settingRepo = await getRepository(Setting);
+	const existing = await settingRepo.findOne({ where: { id: "settings" } });
+
+	const newValue: Settings = {
+		serviceChargePercentage: input.serviceChargePercentage ?? 0,
+		taxPercentage: input.taxPercentage ?? 0,
+	};
+
+	if (existing) {
+		existing.value = JSON.stringify(newValue);
+		await settingRepo.save(existing);
+	} else {
+		await settingRepo.save(settingRepo.create({ id: "settings", value: JSON.stringify(newValue) }));
 	}
-	if (input.taxPercentage !== undefined) {
-		update.taxPercentage = input.taxPercentage;
-	}
 
-	await Setting.updateOne({}, { $set: update }, { upsert: true });
-
-	return await getSettings();
+	return newValue;
 };

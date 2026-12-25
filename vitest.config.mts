@@ -9,6 +9,8 @@ export default defineConfig({
             "@lib": path.resolve("./src/lib"),
             "@services": path.resolve("./src/services"),
             "@types": path.resolve("./src/types"),
+                        "@entities": path.resolve("./src/entities"),
+            "@test": path.resolve("./src/test"),
         },
     },
     test: {

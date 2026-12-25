@@ -2,12 +2,16 @@
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"],
+  "emitDecoratorMetadata": true,
+  "experimentalDecorators": true,
 
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "alwaysStrict": true,
     "noImplicitAny": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
     "noUnusedLocals": true,
     "useUnknownInCatchVariables": true,
     "allowJs": false,
@@ -22,7 +26,11 @@
       "@components/*": ["./src/components/*"],
       "@layouts/*": ["./src/layouts/*"],
       "@types": ["./src/types"],
-      "@constants": ["./src/constants"]
-    },
-  },
+      "@constants": ["./src/constants"],
+      "@entities": ["./src/entities/index.ts"],
+      "@entities/*": ["./src/entities/*"],
+      "@test": ["./src/test"],
+      "@test/*": ["./src/test/*"]
+    }
+  }
 }

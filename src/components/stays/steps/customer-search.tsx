@@ -2,7 +2,7 @@ import { actions } from "astro:actions";
 import { Button } from "@components/ui/button";
 import { Input } from "@components/ui/input";
 import { useDebouncedCallback } from "@tanstack/react-pacer";
-import type { CustomerDocument } from "@types";
+import type { Customer } from "@types";
 import { Plus } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
@@ -10,10 +10,10 @@ import { toast } from "sonner";
 interface CustomerSearchStepProps {
 	query: string;
 	setQuery: (value: string) => void;
-	results: CustomerDocument[];
-	setResults: (results: CustomerDocument[]) => void;
+	results: Customer[];
+	setResults: (results: Customer[]) => void;
 	onCreateNew: () => void;
-	onPickCustomer: (customer: CustomerDocument) => void;
+	onPickCustomer: (customer: Customer) => void;
 }
 
 export function CustomerSearchStep({
@@ -67,7 +67,7 @@ export function CustomerSearchStep({
 					<div className="space-y-2">
 						{results.map((c) => (
 							<div
-								key={c._id.toString()}
+								key={c.id}
 								className="flex items-center justify-between rounded-md border border-input bg-muted/50 p-3"
 							>
 								<div>

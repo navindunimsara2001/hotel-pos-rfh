@@ -6,8 +6,8 @@ import { TextFormField } from "@components/custom/form/text-form-field";
 import { FormDialog } from "@components/custom/form-dialog";
 import { useMutation } from "@components/hooks/use-query";
 import { type MassageCreateRequest, massageInputSchema } from "@dto/catalog-item.dto";
+import type { Massage } from "@entities/catalog-item.entity";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { MassageDocument } from "@types";
 import { Category } from "@types";
 import * as React from "react";
 import { type Resolver, useForm } from "react-hook-form";
@@ -18,10 +18,10 @@ type MassageFormValues = MassageCreateRequest;
 interface MassageFormProps {
 	open: boolean;
 	onClose: () => void;
-	item?: MassageDocument;
+	item?: Massage;
 }
 
-const defaultMassageValues = (item?: MassageDocument): MassageFormValues => ({
+const defaultMassageValues = (item?: Massage): MassageFormValues => ({
 	name: item?.name ?? "",
 	description: item?.description ?? "",
 	price: item?.price ?? 0,
@@ -71,7 +71,7 @@ export function MassageForm({ open, onClose, item }: MassageFormProps) {
 		try {
 			if (isEdit && item) {
 				await updateMassage({
-					id: item._id.toString(),
+					id: item.id,
 					...values,
 				});
 			} else {

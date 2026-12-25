@@ -1,7 +1,7 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import { useQuery } from "@components/hooks/use-query";
-import type { StayDocument } from "@types";
+import type { Stay } from "@types";
 import { StaySortBy, StayStatus } from "@types";
 import { DollarSign } from "lucide-react";
 
@@ -10,19 +10,19 @@ const STAY_COLUMNS = [
 		key: "guestName",
 		header: "Guest",
 		sortable: true,
-		cell: (row: StayDocument) => row.guestName,
+		cell: (row: Stay) => row.guestName,
 	},
 	{
 		key: StaySortBy.ROOM_NUMBER,
 		header: "Room",
 		sortable: true,
-		cell: (row: StayDocument) => row.roomNumber,
+		cell: (row: Stay) => row.roomNumber,
 	},
 	{
 		key: "status",
 		header: "Status",
 		sortable: true,
-		cell: (row: StayDocument) => {
+		cell: (row: Stay) => {
 			const variant =
 				row.status === StayStatus.CHECKED_IN
 					? "border-accent/20 bg-accent/10 text-accent-foreground"
@@ -40,25 +40,24 @@ const STAY_COLUMNS = [
 		key: StaySortBy.CHECK_IN_AT,
 		header: "Check In",
 		sortable: true,
-		cell: (row: StayDocument) => new Date(row.checkInAt).toLocaleString(),
+		cell: (row: Stay) => new Date(row.checkInAt).toLocaleString(),
 	},
 	{
 		key: "expectedCheckOutDate",
 		header: "Expected Check Out",
 		sortable: true,
-		cell: (row: StayDocument) =>
-			row.expectedCheckOutDate ? new Date(row.expectedCheckOutDate).toLocaleDateString() : "-",
+		cell: (row: Stay) => (row.expectedCheckOutDate ? new Date(row.expectedCheckOutDate).toLocaleDateString() : "-"),
 	},
 	{
 		key: StaySortBy.ROOM_CHARGE_TOTAL,
 		header: "Room Charge",
 		sortable: true,
-		cell: (row: StayDocument) => row.roomChargeTotal.toFixed(2),
+		cell: (row: Stay) => row.roomChargeTotal.toFixed(2),
 	},
 ];
 
 interface StayTableProps {
-	initialData: StayDocument[];
+	initialData: Stay[];
 	initialTotal: number;
 	onCheckout?: (stayId: string) => void;
 }
@@ -80,7 +79,7 @@ export function StayTable({ initialData, initialTotal, onCheckout }: StayTablePr
 						label: "Checkout",
 						icon: DollarSign,
 						variant: "default",
-						onClick: (row) => onCheckout?.(row._id.toString()),
+						onClick: (row) => onCheckout?.(row.id),
 					},
 				]}
 			/>

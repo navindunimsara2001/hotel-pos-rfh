@@ -5,7 +5,7 @@ import { Button } from "@components/ui/button";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
 import { type StayRoomEntry, stayRoomEntryDto } from "@dto/stay.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { CustomerDocument } from "@types";
+import type { Customer } from "@types";
 import { CustomerType } from "@types";
 import { Plus } from "lucide-react";
 import * as React from "react";
@@ -119,10 +119,10 @@ export function StayCheckinWizard() {
 			toast.error(result.error.message ?? "Failed to create customer");
 			return;
 		}
-		const created = result.data as CustomerDocument;
+		const created = result.data as Customer;
 		toast.success("Customer created");
 		setCustomer({
-			id: created._id.toString(),
+			id: created.id,
 			fullName: created.fullName,
 			phone: created.phone,
 		});

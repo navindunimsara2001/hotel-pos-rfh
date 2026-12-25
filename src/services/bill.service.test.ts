@@ -1,5 +1,5 @@
 import type { CatalogItemCreateRequest } from "@dto/catalog-item.dto";
-import { num } from "@models/common";
+import { num } from "@lib/util";
 import { addPayment, createServiceBill, getBillById, getBills, voidBill } from "@services/bill.service";
 import { createCatalogItem } from "@services/catalog-item.service";
 import { createCustomer } from "@services/customer.service";
@@ -59,17 +59,17 @@ describe("bill service", () => {
 
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 2, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 2, discountAmount: 0 }],
 			});
 
-			const bill = await createServiceBill({ orderId: order._id.toString() });
+			const bill = await createServiceBill({ orderId: order.id });
 
-			expect(bill._id).toBeDefined();
+			expect(bill.id).toBeDefined();
 			expect(bill.billNo).toMatch(/^INV-\d{4}$/);
 			expect(bill.billType).toBe(BillType.SERVICE);
-			expect(bill.customerId!.toString()).toBe(customer._id.toString());
+			expect(bill.customerId).toBe(customer.id);
 			expect(bill.customerName).toBe("John Doe");
 			expect(bill.status).toBe(BillStatus.OPEN);
 			expect(bill.lines).toHaveLength(1);
@@ -89,18 +89,18 @@ describe("bill service", () => {
 
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
-			await createServiceBill({ orderId: order._id.toString() });
+			await createServiceBill({ orderId: order.id });
 
 			// Re-fetch the order to verify it was updated
 			const { getServiceOrderById } = await import("@services/service-order.service");
-			const updatedOrder = await getServiceOrderById(order._id.toString());
+			const updatedOrder = await getServiceOrderById(order.id);
 			expect(updatedOrder).not.toBeNull();
-			expect(updatedOrder!.billId!.toString()).toBeDefined();
+			expect(updatedOrder!.billId).toBeDefined();
 			expect(updatedOrder?.status).toBe(OrderStatus.COMPLETED);
 			expect(updatedOrder?.completedAt).toBeInstanceOf(Date);
 		});
@@ -113,19 +113,19 @@ describe("bill service", () => {
 
 		it("throws when the order is not PAY_NOW", async () => {
 			const customer = await createCustomer(customerInput);
-			const stay = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const stay = await createStay({ ...stayInput, customerId: customer.id });
 			if (!stay) throw new Error("createStay returned null");
 			const dish = await createCatalogItem(dishInput);
 
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
-				stayId: stay._id.toString(),
+				customerId: customer.id,
+				stayId: stay.id,
 				billingMode: BillingMode.CHARGE_TO_ROOM,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
-			await expect(createServiceBill({ orderId: order._id.toString() })).rejects.toThrow(
+			await expect(createServiceBill({ orderId: order.id })).rejects.toThrow(
 				"Only PAY_NOW orders can be billed as a SERVICE bill",
 			);
 		});
@@ -136,16 +136,14 @@ describe("bill service", () => {
 
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
-			await createServiceBill({ orderId: order._id.toString() });
+			await createServiceBill({ orderId: order.id });
 
-			await expect(createServiceBill({ orderId: order._id.toString() })).rejects.toThrow(
-				"This order has already been billed",
-			);
+			await expect(createServiceBill({ orderId: order.id })).rejects.toThrow("This order has already been billed");
 		});
 
 		it("generates sequential bill numbers", async () => {
@@ -154,19 +152,19 @@ describe("bill service", () => {
 
 			const order1 = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
-			const bill1 = await createServiceBill({ orderId: order1._id.toString() });
+			const bill1 = await createServiceBill({ orderId: order1.id });
 
 			const order2 = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
-			const bill2 = await createServiceBill({ orderId: order2._id.toString() });
+			const bill2 = await createServiceBill({ orderId: order2.id });
 
 			expect(bill2.billNo).toBe(bill1.billNo.replace(/\d+$/, (n) => String(Number(n) + 1).padStart(4, "0")));
 		});
@@ -178,16 +176,16 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
-			const created = await createServiceBill({ orderId: order._id.toString() });
+			const created = await createServiceBill({ orderId: order.id });
 
-			const bill = await getBillById(created._id.toString());
+			const bill = await getBillById(created.id);
 
 			expect(bill).not.toBeNull();
-			expect(bill?._id.toString()).toBe(created._id.toString());
+			expect(bill?.id).toBe(created.id);
 			expect(bill?.billNo).toBe(created.billNo);
 		});
 
@@ -204,14 +202,14 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
-			const bill = await createServiceBill({ orderId: order._id.toString() });
+			const bill = await createServiceBill({ orderId: order.id });
 
 			const updated = await addPayment({
-				billId: bill._id.toString(),
+				billId: bill.id,
 				paymentType: PaymentType.BILL_PAYMENT,
 				method: PaymentMethod.CASH,
 				amount: 25,
@@ -236,20 +234,20 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 2, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 2, discountAmount: 0 }],
 			});
-			const bill = await createServiceBill({ orderId: order._id.toString() }); // grandTotal = 25
+			const bill = await createServiceBill({ orderId: order.id }); // grandTotal = 25
 
 			await addPayment({
-				billId: bill._id.toString(),
+				billId: bill.id,
 				paymentType: PaymentType.BILL_PAYMENT,
 				method: PaymentMethod.CASH,
 				amount: 10,
 			});
 
-			const updated = await getBillById(bill._id.toString());
+			const updated = await getBillById(bill.id);
 			expect(updated?.status).toBe(BillStatus.PARTIALLY_PAID);
 			expect(num(updated?.amountPaid)).toBe(10);
 			expect((updated as unknown as { balanceDue: number }).balanceDue).toBe(15);
@@ -271,16 +269,16 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
-			const bill = await createServiceBill({ orderId: order._id.toString() });
-			await voidBill(bill._id.toString());
+			const bill = await createServiceBill({ orderId: order.id });
+			await voidBill(bill.id);
 
 			await expect(
 				addPayment({
-					billId: bill._id.toString(),
+					billId: bill.id,
 					paymentType: PaymentType.BILL_PAYMENT,
 					method: PaymentMethod.CASH,
 					amount: 10,
@@ -295,13 +293,13 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
-			const bill = await createServiceBill({ orderId: order._id.toString() });
+			const bill = await createServiceBill({ orderId: order.id });
 
-			const voided = await voidBill(bill._id.toString());
+			const voided = await voidBill(bill.id);
 
 			expect(voided).not.toBeNull();
 			expect(voided?.status).toBe(BillStatus.VOID);
@@ -318,14 +316,14 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
-			const bill = await createServiceBill({ orderId: order._id.toString() });
+			const bill = await createServiceBill({ orderId: order.id });
 
-			await voidBill(bill._id.toString());
-			const voidedAgain = await voidBill(bill._id.toString());
+			await voidBill(bill.id);
+			const voidedAgain = await voidBill(bill.id);
 
 			expect(voidedAgain).not.toBeNull();
 			expect(voidedAgain?.status).toBe(BillStatus.VOID);
@@ -335,10 +333,10 @@ describe("bill service", () => {
 	describe("getBills", () => {
 		beforeEach(async () => {
 			const customer = await createCustomer(customerInput);
-			const customerId = customer._id.toString();
+			const customerId = customer.id;
 			const stay = await createStay({ ...stayInput, customerId });
 			if (!stay) throw new Error("createStay returned null");
-			const stayId = stay._id.toString();
+			const stayId = stay.id;
 			const dish = await createCatalogItem(dishInput);
 
 			// SERVICE bill from PAY_NOW order
@@ -346,9 +344,9 @@ describe("bill service", () => {
 				category: Category.DINING,
 				customerId,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
-			await createServiceBill({ orderId: order1._id.toString() });
+			await createServiceBill({ orderId: order1.id });
 
 			// CHARGE_TO_ROOM order (not yet billed - no STAY bill yet)
 			await createServiceOrder({
@@ -356,7 +354,7 @@ describe("bill service", () => {
 				customerId,
 				stayId,
 				billingMode: BillingMode.CHARGE_TO_ROOM,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 		});
 
@@ -377,11 +375,11 @@ describe("bill service", () => {
 			// Create a second bill
 			const order2 = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
-			await createServiceBill({ orderId: order2._id.toString() });
+			await createServiceBill({ orderId: order2.id });
 
 			const first = await getBills({ page: 1, limit: 1 });
 			expect(first.data).toHaveLength(1);
@@ -414,16 +412,16 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
-			await createServiceBill({ orderId: order._id.toString() });
+			await createServiceBill({ orderId: order.id });
 
-			const result = await getBills({ where: { customerId: customer._id.toString() } });
+			const result = await getBills({ where: { customerId: customer.id } });
 
 			expect(result.data).toHaveLength(1);
-			expect(result.data[0].customerId!.toString()).toBe(customer._id.toString());
+			expect(result.data[0].customerId).toBe(customer.id);
 		});
 
 		it("filters by search term across billNo, customerName, and notes", async () => {
@@ -443,11 +441,11 @@ describe("bill service", () => {
 
 			const order2 = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
-			await createServiceBill({ orderId: order2._id.toString() });
+			await createServiceBill({ orderId: order2.id });
 
 			const result = await getBills({
 				sortBy: BillSortBy.ISSUED_AT,
@@ -464,19 +462,19 @@ describe("bill service", () => {
 
 			const order1 = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 1, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
-			await createServiceBill({ orderId: order1._id.toString() }); // grandTotal = 12.5
+			await createServiceBill({ orderId: order1.id }); // grandTotal = 12.5
 
 			const order2 = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				billingMode: BillingMode.PAY_NOW,
-				items: [{ itemId: dish._id.toString(), quantity: 2, discountAmount: 0 }],
+				items: [{ itemId: dish.id, quantity: 2, discountAmount: 0 }],
 			});
-			await createServiceBill({ orderId: order2._id.toString() }); // grandTotal = 25
+			await createServiceBill({ orderId: order2.id }); // grandTotal = 25
 
 			const result = await getBills({
 				sortBy: BillSortBy.GRAND_TOTAL,

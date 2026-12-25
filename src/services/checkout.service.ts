@@ -1,26 +1,28 @@
-import { toJSON } from "@lib/util";
-import { Bill, type BillDocument } from "@models/bill.model";
-import { nextNumber } from "@models/counter.model";
-import Customer from "@models/customer.model";
-import { ServiceOrder } from "@models/service_order.model";
-import { Stay } from "@models/stay.model";
-import { BillType, LineType, OrderItemStatus, OrderStatus, PaymentType, StayStatus } from "@types";
+import { Bill } from "@entities/bill.entity";
+import { Customer } from "@entities/customer.entity";
+import { ServiceOrder } from "@entities/service-order.entity";
+import { Stay } from "@entities/stay.entity";
+import { nextNumber } from "@lib/counter";
+import { getRepository } from "@lib/db";
+import { generateId, num } from "@lib/util";
+import { applyCharges } from "@services/bill.service";
+import { BillStatus, BillType, LineType, OrderItemStatus, OrderStatus, PaymentType, StayStatus } from "@types";
+import { IsNull } from "typeorm";
 
 export interface CheckoutResult {
-	bill: BillDocument;
+	bill: Bill;
 	stay: { id: string; status: string; checkOutAt: Date | null };
 	orders: string[];
 }
 
-type BillConstructorArgs = ConstructorParameters<typeof Bill>[0];
-
 interface BillLineInput {
+	id: string;
 	lineType: string;
 	category?: string;
-	itemId?: unknown;
+	itemId?: string;
 	itemName?: string;
-	orderId?: unknown;
-	orderItemId?: unknown;
+	orderId?: string;
+	orderItemId?: string;
 	description: string;
 	quantity: number;
 	unitPrice: number;
@@ -38,20 +40,21 @@ export const checkoutStay = async (
 	stayId: string,
 	{ serviceChargePercent = 0, taxPercent = 0 }: { serviceChargePercent?: number; taxPercent?: number } = {},
 ): Promise<CheckoutResult> => {
-	const stay = await Stay.findById(stayId);
+	const stayRepo = await getRepository(Stay);
+	const stay = await stayRepo.findOneBy({ id: stayId });
 	if (!stay) throw new Error(`Stay not found: ${stayId}`);
 	if (stay.status !== StayStatus.CHECKED_IN) {
 		throw new Error("Only checked-in stays can be checked out");
 	}
 
 	// All unbilled orders charged to this room.
-	const unbilledOrders = await ServiceOrder.find({
-		stayId,
-		billingMode: "CHARGE_TO_ROOM",
-		billId: null,
+	const serviceOrderRepo = await getRepository(ServiceOrder);
+	const unbilledOrders = await serviceOrderRepo.find({
+		where: { stayId, billingMode: "CHARGE_TO_ROOM", billId: IsNull() },
 	});
 
-	const customer = await Customer.findById(stay.customerId).lean();
+	const customerRepo = await getRepository(Customer);
+	const customer = await customerRepo.findOneBy({ id: stay.customerId });
 
 	const billNo = await nextNumber("BL", { withDate: false });
 
@@ -61,11 +64,12 @@ export const checkoutStay = async (
 	const lines: BillLineInput[] = [
 		// ROOM line: the stay's room charge.
 		{
+			id: generateId(),
 			lineType: LineType.ROOM,
 			description: "Room charge",
 			quantity: 1,
-			unitPrice: Number(stay.roomChargeTotal),
-			lineTotal: Number(stay.roomChargeTotal),
+			unitPrice: num(stay.roomChargeTotal),
+			lineTotal: num(stay.roomChargeTotal),
 			serviceDate: checkOutAt,
 		},
 	];
@@ -74,75 +78,75 @@ export const checkoutStay = async (
 
 	// SERVICE lines: every item from every unbilled order.
 	for (const order of unbilledOrders) {
-		orderIds.push(String(order._id));
+		orderIds.push(String(order.id));
 		for (const item of order.items) {
 			if (item.status === OrderItemStatus.CANCELLED) continue;
 			lines.push({
+				id: generateId(),
 				lineType: LineType.SERVICE,
 				category: item.category,
 				itemId: item.itemId,
 				itemName: item.name,
-				orderId: order._id,
-				orderItemId: item._id,
+				orderId: String(order.id),
+				orderItemId: item.id,
 				description: item.name,
 				quantity: item.quantity,
-				unitPrice: Number(item.unitPrice),
-				discountAmount: Number(item.discountAmount),
-				lineTotal: Number(item.lineTotal),
+				unitPrice: num(item.unitPrice),
+				discountAmount: num(item.discountAmount),
+				lineTotal: num(item.lineTotal),
 				serviceDate: checkOutAt,
 			});
 		}
 	}
 
-	const bill = new Bill({
+	const billRepo = await getRepository(Bill);
+	const bill = billRepo.create({
+		id: generateId(),
 		billNo,
 		billType: BillType.STAY,
 		customerId: stay.customerId,
-		customerName: customer?.fullName ?? null,
-		stayId: stay._id,
+		customerName: customer?.fullName ?? undefined,
+		stayId: stay.id,
 		stayInfo: {
 			roomNumber: stay.roomNumber,
 			checkInAt: stay.checkInAt,
 			checkOutAt,
 			nights,
-			roomCharge: Number(stay.roomChargeTotal),
+			roomCharge: num(stay.roomChargeTotal),
 		},
 		lines,
 		payments: stay.advancePayments.map((p) => ({
+			id: generateId(),
 			paymentType: PaymentType.ADVANCE,
 			method: p.method,
-			amount: p.amount,
-			referenceNo: p.referenceNo,
+			amount: num(p.amount),
+			referenceNo: p.referenceNo ?? undefined,
 			paidAt: p.paidAt,
 		})),
-	} as unknown as BillConstructorArgs);
-	(
-		bill as unknown as {
-			applyCharges: (opts: { serviceChargePercent: number; taxPercent: number }) => void;
-		}
-	).applyCharges({
-		serviceChargePercent,
-		taxPercent,
+		status: BillStatus.OPEN,
+		isActive: true,
+		issuedAt: new Date(),
 	});
-	await bill.save();
+	applyCharges(bill, { serviceChargePercent, taxPercent });
+	await billRepo.save(bill);
 
 	// Mark every unbilled order as billed and completed.
 	for (const order of unbilledOrders) {
-		order.billId = bill._id;
+		order.billId = bill.id;
 		order.status = OrderStatus.COMPLETED;
 		order.completedAt = checkOutAt;
-		await order.save();
+		await serviceOrderRepo.save(order);
 	}
 
 	// Check out the stay.
 	stay.status = StayStatus.CHECKED_OUT;
 	stay.checkOutAt = checkOutAt;
-	await stay.save();
+	await stayRepo.save(stay);
 
 	return {
-		bill: toJSON(bill),
+		bill: bill,
 		stay: {
-			id: String(stay._id),
+			id: String(stay.id),
 			status: stay.status,
 			checkOutAt: stay.checkOutAt,
 		},

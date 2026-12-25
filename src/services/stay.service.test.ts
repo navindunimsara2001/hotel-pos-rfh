@@ -1,6 +1,6 @@
 import type { CustomerRequest } from "@dto/customer.dto";
 import type { StayRequest } from "@dto/stay.dto";
-import { Stay } from "@models/stay.model";
+import { Stay } from "@entities/stay.entity";
 import { createCustomer } from "@services/customer.service";
 import {
 	addAdvancePayment,
@@ -11,6 +11,7 @@ import {
 	getStays,
 	updateStay,
 } from "@services/stay.service";
+import { getTestRepo } from "@test/setup";
 import { CustomerType, PaymentMethod, SortOrder, StaySortBy, StayStatus } from "@types";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -37,10 +38,10 @@ describe("stay service", () => {
 	describe("createStay", () => {
 		it("creates a stay and returns the persisted document", async () => {
 			const customer = await createCustomer(customerInput);
-			const stay = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const stay = await createStay({ ...stayInput, customerId: customer.id });
 
 			expect(stay).not.toBeNull();
-			expect(stay?._id).toBeDefined();
+			expect(stay?.id).toBeDefined();
 			expect(stay?.guestName).toBe("John Doe");
 			expect(stay?.roomNumber).toBe("101");
 			expect(stay?.roomChargeTotal).toBe(150);
@@ -55,7 +56,7 @@ describe("stay service", () => {
 
 		it("sets guestName from the customer", async () => {
 			const customer = await createCustomer(customerInput);
-			const stay = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const stay = await createStay({ ...stayInput, customerId: customer.id });
 
 			expect(stay).not.toBeNull();
 			expect(stay?.guestName).toBe(customer.fullName);
@@ -69,7 +70,7 @@ describe("stay service", () => {
 
 		it("creates the initial room charge history entry at check-in", async () => {
 			const customer = await createCustomer(customerInput);
-			const stay = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const stay = await createStay({ ...stayInput, customerId: customer.id });
 
 			expect(stay).not.toBeNull();
 			expect(stay?.roomChargeHistory).toHaveLength(1);
@@ -84,12 +85,12 @@ describe("stay service", () => {
 	describe("getStayById", () => {
 		it("returns the stay when it exists", async () => {
 			const customer = await createCustomer(customerInput);
-			const created = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const created = await createStay({ ...stayInput, customerId: customer.id });
 			if (!created) throw new Error("createStay returned null");
-			const stay = await getStayById(created._id.toString());
+			const stay = await getStayById(created.id);
 
 			expect(stay).not.toBeNull();
-			expect(stay?._id.toString()).toBe(created._id.toString());
+			expect(stay?.id).toBe(created.id);
 			expect(stay?.roomNumber).toBe("101");
 			expect(stay?.guestName).toBe("John Doe");
 		});
@@ -104,15 +105,15 @@ describe("stay service", () => {
 	describe("updateStay", () => {
 		it("updates an existing checked-in stay and returns the updated document", async () => {
 			const customer = await createCustomer(customerInput);
-			const created = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const created = await createStay({ ...stayInput, customerId: customer.id });
 			if (!created) throw new Error("createStay returned null");
-			const updated = await updateStay(created._id.toString(), {
+			const updated = await updateStay(created.id, {
 				roomNumber: "102",
 				notes: "Updated notes",
 			});
 
 			expect(updated).not.toBeNull();
-			expect(updated?._id.toString()).toBe(created._id.toString());
+			expect(updated?.id).toBe(created.id);
 			expect(updated?.roomNumber).toBe("102");
 			expect(updated?.notes).toBe("Updated notes");
 			expect(updated?.roomChargeTotal).toBe(150); // unchanged
@@ -128,11 +129,11 @@ describe("stay service", () => {
 
 		it("throws when the stay is not checked in", async () => {
 			const customer = await createCustomer(customerInput);
-			const created = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const created = await createStay({ ...stayInput, customerId: customer.id });
 			if (!created) throw new Error("createStay returned null");
-			await Stay.findByIdAndUpdate(created._id, { status: StayStatus.CHECKED_OUT });
+			await getTestRepo(Stay).update({ id: created.id }, { status: StayStatus.CHECKED_OUT });
 
-			await expect(updateStay(created._id.toString(), { roomNumber: "102" })).rejects.toThrow(
+			await expect(updateStay(created.id, { roomNumber: "102" })).rejects.toThrow(
 				"Only checked-in stays can be edited",
 			);
 		});
@@ -141,9 +142,9 @@ describe("stay service", () => {
 	describe("changeRoomCharge", () => {
 		it("changes the room charge and logs the history entry", async () => {
 			const customer = await createCustomer(customerInput);
-			const created = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const created = await createStay({ ...stayInput, customerId: customer.id });
 			if (!created) throw new Error("createStay returned null");
-			const updated = await changeRoomCharge(created._id.toString(), {
+			const updated = await changeRoomCharge(created.id, {
 				amount: 200,
 				reason: "Extended stay",
 			});
@@ -168,20 +169,20 @@ describe("stay service", () => {
 
 		it("throws when the stay is not checked in", async () => {
 			const customer = await createCustomer(customerInput);
-			const created = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const created = await createStay({ ...stayInput, customerId: customer.id });
 			if (!created) throw new Error("createStay returned null");
-			await Stay.findByIdAndUpdate(created._id, { status: StayStatus.CANCELLED });
+			await getTestRepo(Stay).update({ id: created.id }, { status: StayStatus.CANCELLED });
 
-			await expect(changeRoomCharge(created._id.toString(), { amount: 200 })).rejects.toThrow();
+			await expect(changeRoomCharge(created.id, { amount: 200 })).rejects.toThrow();
 		});
 	});
 
 	describe("getRoomChargeHistory", () => {
 		it("returns the room charge history when the stay exists", async () => {
 			const customer = await createCustomer(customerInput);
-			const created = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const created = await createStay({ ...stayInput, customerId: customer.id });
 			if (!created) throw new Error("createStay returned null");
-			const history = await getRoomChargeHistory(created._id.toString());
+			const history = await getRoomChargeHistory(created.id);
 
 			expect(history).not.toBeNull();
 			expect(history).toHaveLength(1);
@@ -199,9 +200,9 @@ describe("stay service", () => {
 	describe("addAdvancePayment", () => {
 		it("adds an advance payment to a checked-in stay", async () => {
 			const customer = await createCustomer(customerInput);
-			const created = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const created = await createStay({ ...stayInput, customerId: customer.id });
 			if (!created) throw new Error("createStay returned null");
-			const updated = await addAdvancePayment(created._id.toString(), {
+			const updated = await addAdvancePayment(created.id, {
 				method: PaymentMethod.CASH,
 				amount: 50,
 				referenceNo: "RCPT-001",
@@ -227,12 +228,12 @@ describe("stay service", () => {
 
 		it("throws when the stay is not checked in", async () => {
 			const customer = await createCustomer(customerInput);
-			const created = await createStay({ ...stayInput, customerId: customer._id.toString() });
+			const created = await createStay({ ...stayInput, customerId: customer.id });
 			if (!created) throw new Error("createStay returned null");
-			await Stay.findByIdAndUpdate(created._id, { status: StayStatus.CHECKED_OUT });
+			await getTestRepo(Stay).update({ id: created.id }, { status: StayStatus.CHECKED_OUT });
 
 			await expect(
-				addAdvancePayment(created._id.toString(), {
+				addAdvancePayment(created.id, {
 					method: PaymentMethod.CASH,
 					amount: 50,
 				}),
@@ -243,7 +244,7 @@ describe("stay service", () => {
 	describe("getStays", () => {
 		beforeEach(async () => {
 			const customer = await createCustomer(customerInput);
-			const customerId = customer._id.toString();
+			const customerId = customer.id;
 
 			// Create stays with distinct checkInAt dates so the default sort is deterministic.
 			await createStay({
@@ -265,7 +266,7 @@ describe("stay service", () => {
 				checkInAt: new Date("2024-01-12T14:00:00.000Z"),
 			});
 			if (!third) throw new Error("createStay returned null");
-			await Stay.findByIdAndUpdate(third._id, { status: StayStatus.CHECKED_OUT });
+			await getTestRepo(Stay).update({ id: third.id }, { status: StayStatus.CHECKED_OUT });
 		});
 
 		it("returns all stays with pagination metadata", async () => {
@@ -311,15 +312,15 @@ describe("stay service", () => {
 			const customer = await createCustomer(customerInput);
 			const stay = await createStay({
 				...stayInput,
-				customerId: customer._id.toString(),
+				customerId: customer.id,
 				roomNumber: "201",
 			});
 			if (!stay) throw new Error("createStay returned null");
 
-			const result = await getStays({ where: { customerId: customer._id.toString() } });
+			const result = await getStays({ where: { customerId: customer.id } });
 
 			expect(result.data).toHaveLength(1);
-			expect(result.data[0]._id.toString()).toBe(stay._id.toString());
+			expect(result.data[0].id).toBe(stay.id);
 		});
 
 		it("filters by checkIn date range", async () => {

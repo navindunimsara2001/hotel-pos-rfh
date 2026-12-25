@@ -8,7 +8,8 @@ import {
 	voidBillDto,
 } from "@dto/bill.dto";
 import type { Paginated } from "@dto/paginated.dto";
-import type { BillDocument } from "@models/bill.model";
+import type { Bill } from "@entities/bill.entity";
+import { toPOJO } from "@lib/util";
 import { addPayment, createServiceBill, getBillById, getBills, voidBill } from "@services/bill.service";
 
 const server = {
@@ -16,7 +17,7 @@ const server = {
 		accept: "json",
 		input: listBillsParamsDto,
 		handler: async (input) => {
-			return await getBills(input);
+			return toPOJO(await getBills(input));
 		},
 	}),
 
@@ -24,7 +25,7 @@ const server = {
 		accept: "json",
 		input: billIdParamDto,
 		handler: async (input) => {
-			return await getBillById(input.id);
+			return toPOJO(await getBillById(input.id));
 		},
 	}),
 
@@ -32,7 +33,7 @@ const server = {
 		accept: "json",
 		input: createServiceBillDto,
 		handler: async (input) => {
-			return await createServiceBill(input);
+			return toPOJO(await createServiceBill(input));
 		},
 	}),
 
@@ -40,7 +41,7 @@ const server = {
 		accept: "json",
 		input: addPaymentDto,
 		handler: async (input) => {
-			return await addPayment(input);
+			return toPOJO(await addPayment(input));
 		},
 	}),
 
@@ -48,11 +49,11 @@ const server = {
 		accept: "json",
 		input: voidBillDto,
 		handler: async (input) => {
-			return await voidBill(input.billId);
+			return toPOJO(await voidBill(input.billId));
 		},
 	}),
 };
 
 export default server;
 
-export type { BillDocument, ListBillsParams, Paginated };
+export type { Bill, ListBillsParams, Paginated };

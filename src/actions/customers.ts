@@ -1,7 +1,8 @@
 import { defineAction } from "astro:actions";
 import { CustomerDto, type ListCustomersParams, listCustomersParamsDto } from "@dto/customer.dto";
 import type { Paginated } from "@dto/paginated.dto";
-import type { CustomerDocument } from "@models/customer.model";
+import type { Customer } from "@entities/customer.entity";
+import { toPOJO } from "@lib/util";
 import { createCustomer, deleteCustomer, getCustomers, updateCustomer } from "@services/customer.service";
 import { z } from "astro/zod";
 
@@ -10,7 +11,7 @@ const server = {
 		accept: "json",
 		input: listCustomersParamsDto,
 		handler: async (input) => {
-			return await getCustomers(input);
+			return toPOJO(await getCustomers(input));
 		},
 	}),
 
@@ -18,7 +19,7 @@ const server = {
 		accept: "json",
 		input: CustomerDto,
 		handler: async (input) => {
-			return await createCustomer(input);
+			return toPOJO(await createCustomer(input));
 		},
 	}),
 
@@ -27,7 +28,7 @@ const server = {
 		input: CustomerDto.extend({ id: z.string() }),
 		handler: async (input) => {
 			const { id, ...data } = input;
-			return await updateCustomer(id, data);
+			return toPOJO(await updateCustomer(id, data));
 		},
 	}),
 
@@ -44,4 +45,4 @@ const server = {
 
 export default server;
 
-export type { CustomerDocument, ListCustomersParams, Paginated };
+export type { Customer, ListCustomersParams, Paginated };

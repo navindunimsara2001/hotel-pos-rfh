@@ -3,7 +3,6 @@ import type { CustomerSelection } from "@components/custom/user-selector";
 import { UserSelector } from "@components/custom/user-selector";
 import { useMutation } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
-import type { StayDocument } from "@types";
 import * as React from "react";
 import { toast } from "sonner";
 
@@ -48,9 +47,16 @@ function StepDot({ active }: { active: boolean }) {
 	);
 }
 
+type GetStayCheckoutSummary = (input: { id: string }) => Promise<{
+	data: StayCheckoutSummary | null;
+	error: { message: string } | null;
+}>;
+
 export function StayCheckoutWizard() {
 	const [stage, setStage] = React.useState<Stage>("search");
-	const [stay, setStay] = React.useState<StayDocument | null>(null);
+	const [stay, setStay] = React.useState<{ id: string; roomNumber: string; guestName: string; status: string } | null>(
+		null,
+	);
 	const [summary, setSummary] = React.useState<StayCheckoutSummary | null>(null);
 	const [settings, setSettings] = React.useState<Settings | null>(null);
 	const [submitting, setSubmitting] = React.useState(false);
@@ -90,6 +96,8 @@ export function StayCheckoutWizard() {
 		};
 	}, []);
 
+	const getStayCheckoutSummary = actions as unknown as { getStayCheckoutSummary: GetStayCheckoutSummary };
+
 	const handleCustomerSelect = async (value: CustomerSelection | null) => {
 		if (!value) {
 			resetWizard();
@@ -104,7 +112,7 @@ export function StayCheckoutWizard() {
 				toast.error(result.error.message ?? "Failed to find active stay");
 				return;
 			}
-			const found = result.data as StayDocument | null;
+			const found = result.data as { id: string; roomNumber: string; guestName: string; status: string } | null;
 			if (!found) {
 				setNoStayFound(true);
 				return;
@@ -112,9 +120,9 @@ export function StayCheckoutWizard() {
 			setNoStayFound(false);
 			setStay(found);
 
-			const summaryResult = await actions.getStayCheckoutSummary({ id: found._id.toString() });
+			const summaryResult = await getStayCheckoutSummary.getStayCheckoutSummary({ id: found.id });
 			if (summaryResult.error) {
-				toast.error(summaryResult.error.message ?? "Failed to load stay summary");
+				toast.error(summaryResult.error.message);
 				return;
 			}
 			setSummary(summaryResult.data as StayCheckoutSummary);
@@ -127,9 +135,9 @@ export function StayCheckoutWizard() {
 			return;
 		}
 
-		const result = await actions.getStayCheckoutSummary({ id: resolvedStayId });
-		if (result.error) {
-			toast.error(result.error.message ?? "Failed to load stay summary");
+		const summaryResult = await getStayCheckoutSummary.getStayCheckoutSummary({ id: resolvedStayId });
+		if (summaryResult.error) {
+			toast.error(summaryResult.error.message);
 			return;
 		}
 
@@ -139,17 +147,17 @@ export function StayCheckoutWizard() {
 			return;
 		}
 
-		setStay(found.data as StayDocument);
-		setSummary(result.data as StayCheckoutSummary);
+		setStay(found.data as { id: string; roomNumber: string; guestName: string; status: string });
+		setSummary(summaryResult.data as StayCheckoutSummary);
 		setStage("checkout");
 	};
 
 	const handleCheckout = async () => {
-		if (!stay?._id || !settings) return;
+		if (!stay?.id || !settings) return;
 
 		setSubmitting(true);
 		await checkoutStay({
-			stayId: stay._id.toString(),
+			stayId: stay.id,
 			serviceChargePercent: settings.serviceChargePercentage,
 			taxPercent: settings.taxPercentage,
 		});

@@ -8,8 +8,8 @@ import { TextFormField } from "@components/custom/form/text-form-field";
 import { FormDialog } from "@components/custom/form-dialog";
 import { useMutation } from "@components/hooks/use-query";
 import { type DishCreateRequest, dishInputSchema } from "@dto/catalog-item.dto";
+import type { Dish } from "@entities/catalog-item.entity";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { DishDocument } from "@types";
 import { Category, DishType } from "@types";
 import { Flame } from "lucide-react";
 import * as React from "react";
@@ -21,10 +21,10 @@ type DishFormValues = DishCreateRequest;
 interface DishFormProps {
 	open: boolean;
 	onClose: () => void;
-	item?: DishDocument;
+	item?: Dish;
 }
 
-const defaultDishValues = (item?: DishDocument): DishFormValues => ({
+const defaultDishValues = (item?: Dish): DishFormValues => ({
 	name: item?.name ?? "",
 	description: item?.description ?? "",
 	price: item?.price ?? 0,
@@ -75,7 +75,7 @@ export function DishForm({ open, onClose, item }: DishFormProps) {
 		try {
 			if (isEdit && item) {
 				await updateDish({
-					id: item._id.toString(),
+					id: item.id,
 					...values,
 				});
 			} else {
