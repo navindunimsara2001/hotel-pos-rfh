@@ -5,13 +5,14 @@ import { Counter } from "@entities/counter.entity";
 import { Customer } from "@entities/customer.entity";
 import { ServiceOrder } from "@entities/service-order.entity";
 import { Setting } from "@entities/setting.entity";
+import { Staff } from "@entities/staff.entity";
 import { Stay } from "@entities/stay.entity";
 import { DataSource, type EntityTarget, type ObjectLiteral } from "typeorm";
 import { afterAll, beforeAll, beforeEach } from "vitest";
 
 loadEnvFile();
 
-const ENTITIES = [Customer, CatalogItem, Bill, Counter, ServiceOrder, Setting, Stay];
+const ENTITIES = [Customer, CatalogItem, Bill, Counter, ServiceOrder, Setting, Staff, Stay];
 
 let ds: DataSource | undefined;
 

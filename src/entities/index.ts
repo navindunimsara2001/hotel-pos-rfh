@@ -6,4 +6,5 @@ export { Customer } from "./customer.entity";
 export type { OrderItem } from "./service-order.entity";
 export { ServiceOrder } from "./service-order.entity";
 export { Setting } from "./setting.entity";
+export { Staff } from "./staff.entity";
 export { Stay } from "./stay.entity";

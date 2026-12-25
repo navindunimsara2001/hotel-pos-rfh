@@ -5,6 +5,7 @@ import customerActions from "@actions/customers";
 import service_order from "@actions/service-orders";
 import serviceOrderActions from "@actions/service-orders";
 import settingsActions from "@actions/settings";
+import staffActions from "@actions/staff";
 import stayActions from "@actions/stays";
 
 export const server = {
@@ -15,5 +16,6 @@ export const server = {
 	...billActions,
 	...checkoutActions,
 	...settingsActions,
+	...staffActions,
 	...service_order,
 };

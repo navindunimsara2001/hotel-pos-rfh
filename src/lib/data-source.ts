@@ -5,6 +5,7 @@ import { Counter } from "@entities/counter.entity";
 import { Customer } from "@entities/customer.entity";
 import { ServiceOrder } from "@entities/service-order.entity";
 import { Setting } from "@entities/setting.entity";
+import { Staff } from "@entities/staff.entity";
 import { Stay } from "@entities/stay.entity";
 import { DataSource, type EntityTarget, type Repository } from "typeorm";
 
@@ -12,7 +13,7 @@ declare global {
 	var __ds: Promise<DataSource>;
 }
 
-const ENTITIES = [Customer, CatalogItem, Bill, Counter, ServiceOrder, Setting, Stay];
+const ENTITIES = [Customer, CatalogItem, Bill, Counter, ServiceOrder, Setting, Staff, Stay];
 
 const DRIVER = (import.meta.env.DB_DRIVER ?? "sqlite") as "mongodb" | "sqlite";
 

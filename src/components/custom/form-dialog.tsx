@@ -28,7 +28,9 @@ export function FormDialog({ open, onClose, isEdit, isValid, what, children, onS
 				<DialogContent>
 					<DialogHeader>
 						<DialogTitle> {isEdit ? `Edit ${what}` : `Add ${what}`}</DialogTitle>
-						<DialogDescription>{isEdit ? "Update" : "Enter"} the dish details below</DialogDescription>
+						<DialogDescription>
+							{isEdit ? "Update" : "Enter"} the {what} details below
+						</DialogDescription>
 					</DialogHeader>
 
 					<form
