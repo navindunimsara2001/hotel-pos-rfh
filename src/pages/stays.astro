@@ -1,5 +1,4 @@
 ---
-import { StayCheckoutDialog } from "@components/stays/stay-checkout-dialog";
 import { StayTable } from "@components/stays/stay-table";
 import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
@@ -19,12 +18,6 @@ const paginated = stays as Paginated<Stay>;
             window.dispatchEvent(
                 new CustomEvent("open-checkout-dialog", { detail: stayId }),
             );
-        }}
-        client:load
-    />
-    <StayCheckoutDialog
-        onComplete={() => {
-            window.dispatchEvent(new CustomEvent("reload-stays"));
         }}
         client:load
     />

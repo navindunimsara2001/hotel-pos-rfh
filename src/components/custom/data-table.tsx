@@ -105,8 +105,8 @@ export function DataTable<T extends { id: string }>({
 										variant={action.variant ?? "ghost"}
 										onClick={() => action.onClick(row)}
 										className={cn("p-1", action.className)}
-                  >
-                    {action.label}
+									>
+										{action.label}
 										<action.icon />
 									</Button>
 								))}

@@ -9,7 +9,7 @@ interface CustomerCreateStepProps {
 	overlay?: boolean;
 }
 
-export function CustomerCreateStep({ form, onSubmit, readonly, overlay }: CustomerCreateStepProps) {
+export function CustomerCreateForm({ form, onSubmit, readonly, overlay }: CustomerCreateStepProps) {
 	const { register, handleSubmit, formState } = form;
 
 	return (

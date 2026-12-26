@@ -3,7 +3,7 @@ import { DataTable } from "@components/custom/data-table";
 import { useMutation, useQuery } from "@components/hooks/use-query";
 import type { ServiceOrder } from "@types";
 import { OrderStatus, ServiceOrderSortBy } from "@types";
-import { CheckCircle2,  Trash2 } from "lucide-react";
+import { CheckCircle2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 const STATUS_VARIANTS: Record<string, string> = {
