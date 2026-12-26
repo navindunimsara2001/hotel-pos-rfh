@@ -2,6 +2,7 @@ import billActions from "@actions/bills";
 import catalogItemActions from "@actions/catalog-items";
 import checkoutActions from "@actions/checkout";
 import customerActions from "@actions/customers";
+import reportActions from "@actions/reports";
 import service_order from "@actions/service-orders";
 import serviceOrderActions from "@actions/service-orders";
 import settingsActions from "@actions/settings";
@@ -18,4 +19,5 @@ export const server = {
 	...settingsActions,
 	...staffActions,
 	...service_order,
+	...reportActions,
 };

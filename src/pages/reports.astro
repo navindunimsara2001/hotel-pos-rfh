@@ -1,0 +1,14 @@
+---
+import { ReportsDashboard } from "@components/reports/reports-dashboard";
+import MainLayout from "@layouts/MainLayout.astro";
+---
+
+<MainLayout title="Reports">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold">Reports</h1>
+        <p class="text-muted-foreground text-sm">
+            Owner's monthly analytics and end-of-day cash summary
+        </p>
+    </div>
+    <ReportsDashboard client:load />
+</MainLayout>
