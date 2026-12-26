@@ -1,5 +1,6 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
+import { StatusBadge } from "@components/custom/status-badge";
 import { useMutation, useQuery } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import type { CatalogItem, Dish, Massage, Tour } from "@entities/catalog-item.entity";
@@ -32,7 +33,7 @@ const CATALOG_ITEM_COLUMNS = [
 		key: CatalogItemSortBy.CATEGORY,
 		header: "Category",
 		sortable: true,
-		cell: (row: CatalogItem) => (row as CatalogItemRow).category,
+		cell: (row: CatalogItem) => <StatusBadge value={(row as CatalogItemRow).category} />,
 	},
 	{
 		key: CatalogItemSortBy.PRICE,
@@ -42,9 +43,9 @@ const CATALOG_ITEM_COLUMNS = [
 	},
 	{
 		key: CatalogItemSortBy.ACTIVE,
-		header: "Active",
+		header: "Status",
 		sortable: true,
-		cell: (row: CatalogItem) => (row.active ? "Yes" : "No"),
+		cell: (row: CatalogItem) => <StatusBadge value={row.active ? "Active" : "Inactive"} />,
 	},
 	{
 		key: CatalogItemSortBy.CREATED_AT,

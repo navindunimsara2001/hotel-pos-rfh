@@ -1,16 +1,21 @@
 import { sequence } from "astro:middleware";
 import { getSession } from "@lib/auth";
 import { connectDb } from "@lib/db";
-import { seedDefaultStaff } from "@lib/seed";
+import { seedDefaultStaff, seedDemoData } from "@lib/seed";
 import type { MiddlewareHandler } from "astro";
 
 const PUBLIC_PATHS = ["/login", "/logout"];
 const ASSET_PREFIXES = ["/_astro", "/favicon", "/logo.svg"];
 
 let hasSeeded = false;
+let demoSeed = undefined;
 
 const connectDbMiddlewate: MiddlewareHandler = async (_, next) => {
 	await connectDb();
+	if (import.meta.env.DEV) {
+		demoSeed ??= seedDemoData();
+		await demoSeed;
+	}
 	return await next();
 };
 

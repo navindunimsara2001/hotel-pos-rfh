@@ -34,7 +34,7 @@ function FormLabel({ className, ...props }: React.ComponentProps<"label">) {
 function FormControl({ ...props }: React.ComponentProps<"input">) {
 	return (
 		<input
-			className="h-7 w-full rounded-md border border-input bg-input/20 px-2 py-0.5 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-xs/relaxed dark:bg-input/30"
+			className="h-9 w-full rounded-lg border border-input bg-input/25 px-3 py-1.5 text-sm transition-colors outline-none focus-visible:border-primary/70 focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/35"
 			{...props}
 		/>
 	);

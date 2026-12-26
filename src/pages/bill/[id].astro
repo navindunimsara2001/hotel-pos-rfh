@@ -94,7 +94,7 @@ const balanceDue = bill ? round2(Math.max(num(bill.grandTotal) - num(bill.amount
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="light">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -333,7 +333,7 @@ const balanceDue = bill ? round2(Math.max(num(bill.grandTotal) - num(bill.amount
 			}
 		</style>
 	</head>
-	<body>
+	<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #111; line-height: 1.4; margin: 0; padding: 20px; background: #fff;">
 		{error ? (
 			<div style="padding: 40px; text-align: center; font-family: sans-serif;">
 				<h2>Bill Not Found</h2>

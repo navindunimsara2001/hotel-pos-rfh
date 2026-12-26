@@ -33,20 +33,14 @@ export function FormDialog({ open, onClose, isEdit, isValid, what, children, onS
 						</DialogDescription>
 					</DialogHeader>
 
-					<form
-						onSubmit={(e) => {
-							console.log(e);
-							onSubmit(e);
-						}}
-						className="space-y-4"
-					>
+					<form onSubmit={onSubmit} className="space-y-5">
 						{children}
 						<DialogFooter>
 							{" "}
 							<Button type="button" variant={"outline"} onClick={onClose}>
 								Cancel
 							</Button>
-							<Button type="submit" disabled={!isValid}>
+							<Button type="submit" variant="orange" disabled={!isValid}>
 								{isEdit ? "Save Changes" : `Create ${what}`}
 							</Button>
 						</DialogFooter>

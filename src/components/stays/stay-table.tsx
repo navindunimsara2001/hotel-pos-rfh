@@ -1,8 +1,9 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
+import { StatusBadge } from "@components/custom/status-badge";
 import { useQuery } from "@components/hooks/use-query";
 import type { Stay } from "@types";
-import { StaySortBy, StayStatus } from "@types";
+import { StaySortBy } from "@types";
 
 const STAY_COLUMNS = [
 	{
@@ -21,19 +22,7 @@ const STAY_COLUMNS = [
 		key: "status",
 		header: "Status",
 		sortable: true,
-		cell: (row: Stay) => {
-			const variant =
-				row.status === StayStatus.CHECKED_IN
-					? "border-accent/20 bg-accent/10 text-accent-foreground"
-					: row.status === StayStatus.CHECKED_OUT
-						? "border-secondary/20 bg-secondary/10 text-secondary-foreground"
-						: "border-destructive/20 bg-destructive/10 text-destructive";
-			return (
-				<span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${variant}`}>
-					{row.status}
-				</span>
-			);
-		},
+		cell: (row: Stay) => <StatusBadge value={row.status} />,
 	},
 	{
 		key: StaySortBy.CHECK_IN_AT,

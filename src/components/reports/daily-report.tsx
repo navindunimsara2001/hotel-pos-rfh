@@ -80,7 +80,7 @@ export function DailyReportView() {
 				</div>
 			) : (
 				<>
-					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 						<StatCard
 							title="Net Cash"
 							value={formatMoney(report.netCash)}
@@ -92,12 +92,14 @@ export function DailyReportView() {
 							value={formatMoney(report.totalCashIn)}
 							description={`Bill payments across ${report.billCount} bills`}
 							icon={CircleDollarSign}
+							odd={true}
 						/>
 						<StatCard
 							title="Refunds"
 							value={formatMoney(report.totalRefunds)}
 							description="Deducted from net cash"
 							icon={RotateCcw}
+							odd={true}
 						/>
 						<StatCard
 							title="Unbilled Advances"

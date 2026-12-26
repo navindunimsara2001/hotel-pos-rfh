@@ -1,4 +1,5 @@
 ---
+import { ThemeProvider } from "@components/theme/theme-provider";
 import { Toaster } from "@components/ui/sonner";
 import Sidebar from "@layouts/Sidebar.astro";
 import { ChevronRight, Home, PanelLeft } from "@lucide/astro";
@@ -68,6 +69,20 @@ const breadcrumbs: BreadcrumbElement[] =
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="generator" content={Astro.generator} />
         <title>{title}</title>
+        <script is:inline>
+			// Apply the stored or system theme before first paint to avoid a flash.
+			(() => {
+				try {
+					const stored = localStorage.getItem("theme");
+					const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+					const theme = stored === "dark" || stored === "light" ? stored : prefersDark ? "dark" : "light";
+					document.documentElement.classList.toggle("dark", theme === "dark");
+					document.documentElement.style.colorScheme = theme;
+				} catch {
+					// Ignore storage access errors and keep the default light theme.
+				}
+			})();
+		</script>
     </head>
     <body class="dark flex flex-row max-w-screen min-h-screen">
         <Sidebar />
@@ -118,6 +133,16 @@ const breadcrumbs: BreadcrumbElement[] =
             </div>
             </div>
         </div>
-        <Toaster client:load />
+        <ThemeProvider client:load>
+            <Toaster client:load />
+        </ThemeProvider>
     </body>
 </html>
+
+<style is:global>
+	.neon-ambient {
+		background:
+			radial-gradient(ellipse 60% 40% at 88% 0%, oklch(0.82 0.1 175 / 24%), transparent 70%),
+			radial-gradient(ellipse 40% 30% at 15% 100%, oklch(0.84 0.13 58 / 14%), transparent 70%);
+	}
+</style>

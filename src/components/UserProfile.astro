@@ -6,24 +6,21 @@ const session = await getSession(Astro.session);
 const user = session?.user;
 ---
 
-<div class="absolute bottom-0 w-full px-3 border-t border-sidebar-border">
-	<div class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors">
-		<User class="size-4 shrink-0" />
-		<div class="flex flex-col">
-			{user && (
-				<>
-					<p class="text-sm">{user.name}</p>
-					<p class="text-xs text-sidebar-foreground/70">{user.role}</p>
-				</>
-			)}
+<div class="absolute right-0 bottom-0 left-0 border-t border-sidebar-border bg-sidebar px-3 py-3">
+	<div class="flex items-center gap-3 rounded-lg px-2 py-1.5">
+		<div class="flex size-9 shrink-0 items-center justify-center rounded-full border border-teal-border bg-primary/40 text-[var(--teal-ink)]">
+			<User class="size-4 shrink-0" />
+		</div>
+		<div class="min-w-0 flex-1">
+			<p class="truncate text-sm font-semibold text-foreground">{user?.name ?? ""}</p>
 		</div>
 		<form method="POST" action="/logout" class="ml-auto" style="display: inline">
 			<button
 				type="submit"
-				class="p-1 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+				class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
 				aria-label="Logout"
 			>
-				<LogOut class="size-4 shrink-0" />
+			<LogOut class="size-4 shrink-0" />
 			</button>
 		</form>
 	</div>

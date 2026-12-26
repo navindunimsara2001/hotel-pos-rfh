@@ -1,15 +1,172 @@
 ---
+import { formatMoney } from "@components/reports/format";
 import MainLayout from "@layouts/MainLayout.astro";
-import { House } from "@lucide/astro";
+import { Bed, CalendarDays, ChartColumn, LogIn, Sandwich, Settings, Users, Wallet } from "@lucide/astro";
+import { getBills } from "@services/bill.service";
+import { getDailyReport, getMonthlyReport } from "@services/report.service";
+import { getStays } from "@services/stay.service";
+import { BillStatus, BillType, StayStatus } from "@types";
+
+const monthly = await getMonthlyReport();
+const daily = await getDailyReport();
+const [stays, recentBills] = await Promise.all([
+	getStays({ where: { status: StayStatus.CHECKED_IN }, limit: 1 }),
+	getBills({ limit: 5 }),
+]);
+
+const kpis = [
+	{
+		label: "Monthly Earnings",
+		value: formatMoney(monthly.totalEarnings),
+		hint: `${monthly.billsCount} paid bills this month`,
+		icon: Wallet,
+		tone: "teal",
+	},
+	{
+		label: "Today's Net Cash",
+		value: formatMoney(daily.netCash),
+		hint: `${daily.paymentCount} transactions today`,
+		icon: ChartColumn,
+		tone: "orange",
+	},
+	{
+		label: "In-House Guests",
+		value: String(stays.total),
+		hint: "Currently checked in",
+		icon: Bed,
+		tone: "teal",
+	},
+	{
+		label: "Resident Earnings",
+		value: formatMoney(monthly.residentEarnings),
+		hint: "From paid stay bills",
+		icon: Users,
+		tone: "orange",
+	},
+];
+
+const shortcuts = [
+	{ href: "/checkin", label: "Check In Guest", description: "Register a resident stay", icon: LogIn, tone: "orange" },
+	{
+		href: "/services/dining",
+		label: "Dining Orders",
+		description: "Create a new dining order",
+		icon: Sandwich,
+		tone: "teal",
+	},
+	{
+		href: "/services/service-bookings",
+		label: "Service Bookings",
+		description: "Tours & massages",
+		icon: CalendarDays,
+		tone: "orange",
+	},
+	{ href: "/stays", label: "Stays", description: "In-house guest list", icon: Bed, tone: "teal" },
+	{ href: "/reports", label: "Reports", description: "Monthly & daily analytics", icon: ChartColumn, tone: "orange" },
+	{ href: "/admin/settings", label: "Settings", description: "Charges & tax rates", icon: Settings, tone: "teal" },
+];
+
+const toneClasses = (tone: string) =>
+	tone === "orange"
+		? "border-orange-brand/35 bg-orange-brand/20 text-orange-brand-foreground"
+		: "border-primary/35 bg-primary/30 text-[var(--teal-ink)]";
+
+const statusClass = (status: string) =>
+	status === BillStatus.PAID
+		? "border-primary/40 bg-primary/30 text-[var(--teal-ink)]"
+		: status === BillStatus.VOID
+			? "border-destructive/30 bg-destructive/10 text-destructive"
+			: status === BillStatus.PARTIALLY_PAID
+				? "border-orange-brand/40 bg-orange-brand/20 text-orange-brand-foreground"
+				: "border-border bg-secondary text-secondary-foreground";
 ---
 
-<MainLayout
-    title="Home"
-    subtitle="Hotel management dashboard"
-    icon={House}
->
-    <a href="/customers">Customers</a>
-    <a href="/catalog-items">Catalog Items</a>
-    <a href="/stays">Stays</a>
-    <a href="/service-orders">Service Orders</a>
+<MainLayout title="Dashboard" subtitle="A live snapshot of your hotel's operations and earnings." >
+	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+		{kpis.map((kpi) => {
+			const Icon = kpi.icon;
+			return (
+				<div class="neon-surface rounded-xl bg-card p-5">
+					<div class="flex items-center justify-between">
+						<span class="text-sm font-medium text-muted-foreground">{kpi.label}</span>
+						<span class={`flex size-9 items-center justify-center rounded-lg border ${toneClasses(kpi.tone)}`}>
+							<Icon class="size-4" />
+						</span>
+					</div>
+					<p class="font-heading mt-3 text-2xl font-bold tracking-tight text-foreground">{kpi.value}</p>
+					<p class="mt-1 text-xs text-muted-foreground">{kpi.hint}</p>
+				</div>
+			);
+		})}
+	</div>
+
+	<div class="mt-6 grid gap-4 lg:grid-cols-3">
+		<div class="neon-surface rounded-xl bg-card p-5 lg:col-span-2">
+			<div class="mb-4 flex items-center justify-between">
+				<div>
+					<h2 class="font-heading text-base font-semibold">Recent Bills</h2>
+					<p class="text-sm text-muted-foreground">Latest issued service and stay bills</p>
+				</div>
+				<a href="/admin/service-orders" class="text-sm font-medium text-primary hover:underline">View orders</a>
+			</div>
+			{recentBills.data.length === 0 ? (
+				<p class="rounded-lg border border-dashed border-border py-10 text-center text-sm text-muted-foreground">
+					No bills issued yet
+				</p>
+			) : (
+				<div class="overflow-x-auto">
+					<table class="w-full text-sm">
+						<thead>
+							<tr class="border-b border-border text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+								<th class="py-2.5 pr-3">Bill No</th>
+								<th class="py-2.5 pr-3">Customer</th>
+								<th class="py-2.5 pr-3">Type</th>
+								<th class="py-2.5 pr-3 text-right">Amount</th>
+								<th class="py-2.5 text-right">Status</th>
+							</tr>
+						</thead>
+						<tbody>
+							{recentBills.data.map((bill) => (
+								<tr class="border-b border-border/60 last:border-0 hover:bg-accent/30">
+									<td class="py-2.5 pr-3 font-medium"><a href={`/bill/${bill.id}`} class="hover:text-primary">{bill.billNo}</a></td>
+									<td class="py-2.5 pr-3 text-muted-foreground">{bill.customerName ?? "Walk-in Customer"}</td>
+									<td class="py-2.5 pr-3 text-muted-foreground">{bill.billType === BillType.STAY ? "Stay" : "Service"}</td>
+									<td class="py-2.5 pr-3 text-right font-medium tabular-nums">{formatMoney(bill.grandTotal)}</td>
+									<td class="py-2.5 text-right">
+										<span class={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusClass(bill.status)}`}>
+											{bill.status.replace("_", " ")}
+										</span>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			)}
+		</div>
+
+		<div class="neon-surface rounded-xl bg-card p-5">
+			<h2 class="font-heading text-base font-semibold">Quick Actions</h2>
+			<p class="mb-4 text-sm text-muted-foreground">Jump straight into common tasks</p>
+			<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+				{shortcuts.map((item) => {
+					const Icon = item.icon;
+					return (
+						<a
+							href={item.href}
+							class="group flex items-center gap-3 rounded-lg border border-border bg-input/20 px-3 py-2.5 transition-all hover:border-orange-brand/50 hover:bg-accent/60"
+						>
+							<span class={`flex size-8 shrink-0 items-center justify-center rounded-md border ${toneClasses(item.tone)}`}>
+								<Icon class="size-4" />
+							</span>
+							<span class="min-w-0 flex-1">
+								<span class="block truncate text-sm font-medium">{item.label}</span>
+								<span class="block truncate text-xs text-muted-foreground">{item.description}</span>
+							</span>
+						</a>
+					);
+				})}
+			</div>
+		</div>
+	</div>
 </MainLayout>
