@@ -144,7 +144,8 @@ interface WizardPageProps {
 	description?: string;
 	nextLabel?: string;
 	canNext: boolean;
-	isSummary?: boolean;
+  isSummary?: boolean;
+  isFirst?: boolean;
 	onNext?: () => Promise<unknown>;
 	children: React.ReactNode;
 }
@@ -155,18 +156,19 @@ function WizardPage({
 	description,
 	nextLabel,
 	canNext = false,
-	isSummary = false,
+  isSummary = false,
+	isFirst=false,
 	onNext,
 	children,
 }: WizardPageProps) {
-	const { stepId, registerStep } = useWizard();
+	const {currentStepIndex, stepIds, registerStep } = useWizard();
 	// Register synchronously (before paint) so the first step is active on first render.
 	React.useLayoutEffect(() => {
 		const unregister = registerStep(id);
 		return unregister;
 	}, [registerStep, id]);
 
-	const isActive = stepId === id;
+	const isActive =stepIds[currentStepIndex] === id || (!stepIds.length && isFirst);
 
 	return (
 		<React.Activity mode={isActive ? "visible" : "hidden"}>

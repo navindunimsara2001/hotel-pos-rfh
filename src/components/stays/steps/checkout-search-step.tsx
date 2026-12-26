@@ -97,7 +97,7 @@ export function CheckoutSearchStep() {
 			nextLabel="Next"
 			canNext={canNext}
 			onNext={onNext}
-		>
+			isFirst	>
 			<div className="space-y-6">
 				<div className="flex flex-col items-center gap-2 sm:flex-row">
 					<UserSelector key={selectorKey} value={null} onChange={handleCustomerSelect} includeRoomSearch={true} />
