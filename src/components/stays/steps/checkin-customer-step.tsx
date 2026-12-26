@@ -94,7 +94,7 @@ export function CheckinCustomerStep() {
 			description="Select or create a guest to begin check-in."
 			nextLabel="Next"
 			canNext={canNext}
-      onNext={onNext}
+			onNext={onNext}
 			isFirst
 		>
 			<div className="space-y-6">
@@ -105,6 +105,7 @@ export function CheckinCustomerStep() {
 						value={null}
 						onChange={handleCustomerSelect}
 						includeRoomSearch={false}
+						mode="checkin"
 						className="shrink grow"
 					/>
 					<Button variant="outline" size="icon-lg" className="size-10" onClick={() => setCreateMode(true)}>

@@ -96,11 +96,18 @@ export function CheckoutSearchStep() {
 			description="Search by guest name, phone, or room number to check out a stay."
 			nextLabel="Next"
 			canNext={canNext}
-			onNext={onNext}
-			isFirst	>
+      onNext={onNext}
+			isFirst
+		>
 			<div className="space-y-6">
 				<div className="flex flex-col items-center gap-2 sm:flex-row">
-					<UserSelector key={selectorKey} value={null} onChange={handleCustomerSelect} includeRoomSearch={true} />
+					<UserSelector
+						key={selectorKey}
+						value={null}
+						onChange={handleCustomerSelect}
+						includeRoomSearch={true}
+						mode="checkout"
+					/>
 				</div>
 				{noStayFound && (
 					<div className="mt-10 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive">

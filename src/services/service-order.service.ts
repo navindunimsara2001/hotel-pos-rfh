@@ -147,35 +147,24 @@ export const getServiceOrderById = async (id: string): Promise<ServiceOrder | nu
 
 // Combined search for customers and checked-in stays, used by the POS customer selector.
 export const searchCustomers = async (params: SearchCustomersParams): Promise<SearchCustomerResult[]> => {
-	const { search, limit } = params;
+	const { search, limit, mode = "checkin" } = params;
 	const trimmed = search.trim();
-	if (!trimmed) return [];
 
 	const customerRepo = await getRepository(Customer);
 	const stayRepo = await getRepository(Stay);
-	const like = `%${escapeRegex(trimmed)}%`;
 	const results: SearchCustomerResult[] = [];
 
+	const like = trimmed ? Like(`%${escapeRegex(trimmed)}%`) : undefined;
+
 	const customers = await customerRepo.find({
-		where: [{ fullName: Like(like) }, { phone: Like(like) }],
+		where: like ? [{ fullName: like }, { phone: like }] : [],
 		take: limit,
 	});
 
-	for (const c of customers) {
-		results.push({
-			type: "customer",
-			stayId: null,
-			customerId: String(c.id),
-			roomNumber: "",
-			guestName: c.fullName,
-			phone: c.phone,
-		});
-	}
-
 	const stays = await stayRepo.find({
 		where: [
-			{ status: StayStatus.CHECKED_IN, roomNumber: Like(like) },
-			{ status: StayStatus.CHECKED_IN, guestName: Like(like) },
+			{ status: StayStatus.CHECKED_IN, ...(like ? { roomNumber: like } : {}) },
+			{ status: StayStatus.CHECKED_IN, ...(like ? { guestName: like } : {}) },
 		],
 		take: limit,
 	});
@@ -188,6 +177,27 @@ export const searchCustomers = async (params: SearchCustomersParams): Promise<Se
 			roomNumber: s.roomNumber,
 			guestName: s.guestName,
 			phone: "",
+		});
+	}
+
+	for (const c of customers) {
+		if (mode == "checkout") {
+			// FIXME: optimize
+			const count = await stayRepo.count({
+				where: [{ customerId: c.id,status: StayStatus.CHECKED_IN }],
+			});
+			if (!count) {
+				continue;
+			}
+		}
+
+		results.push({
+			type: "customer",
+			stayId: null,
+			customerId: String(c.id),
+			roomNumber: "",
+			guestName: c.fullName,
+			phone: c.phone,
 		});
 	}
 

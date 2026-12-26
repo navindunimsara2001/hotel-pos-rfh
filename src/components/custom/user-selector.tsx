@@ -29,6 +29,7 @@ interface UserSelectorProps {
 	value: CustomerSelection | null;
 	onChange: (value: CustomerSelection | null) => void;
 	includeRoomSearch?: boolean;
+	mode?: "checkout" | "checkin";
 	className?: string;
 }
 
@@ -54,7 +55,13 @@ function initials(name: string): string {
 		.slice(0, 2);
 }
 
-export function UserSelector({ value, onChange, includeRoomSearch = true, className }: UserSelectorProps) {
+export function UserSelector({
+	value,
+	onChange,
+	includeRoomSearch = true,
+	mode = "checkin",
+	className,
+}: UserSelectorProps) {
 	const [open, setOpen] = React.useState(false);
 	const [inputValue, setInputValue] = React.useState("");
 	const [tab, setTab] = React.useState<"customer" | "room">("customer");
@@ -64,14 +71,9 @@ export function UserSelector({ value, onChange, includeRoomSearch = true, classN
 
 	const debouncedSearch = useDebouncedCallback(
 		async (search: string) => {
-			if (!search.trim()) {
-				setResults([]);
-				setIsLoading(false);
-				return;
-			}
 			setIsLoading(true);
 			try {
-				const result = await actions.searchCustomers({ search, limit: 20 });
+				const result = await actions.searchCustomers({ search, limit: 20, mode });
 				if (result.error) {
 					setResults([]);
 				} else {
@@ -89,6 +91,12 @@ export function UserSelector({ value, onChange, includeRoomSearch = true, classN
 		},
 		{ wait: 250 },
 	);
+
+	React.useEffect(() => {
+		if (open && !inputValue.trim()) {
+			debouncedSearch("");
+		}
+	}, [open, inputValue, debouncedSearch]);
 
 	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setInputValue(e.target.value);
@@ -146,17 +154,17 @@ export function UserSelector({ value, onChange, includeRoomSearch = true, classN
 					>
 						<AvatarFallback className="h-8 w-8 shrink-0" text={r.avatarText} />
 						<div className="flex w-full flex-col items-start overflow-hidden">
-							{tab === "customer" ? (
-								<>
-									<span className="w-full truncate font-medium">{r.guestName}</span>
-									<span className="flex w-full gap-1 truncate text-xs text-muted-foreground">{r.phone}</span>
-								</>
-							) : (
+							{mode === "checkout" || tab === "room" ? (
 								<>
 									<span className="w-full truncate font-medium">
 										Room {r.roomNumber} - {r.guestName}
 									</span>
 									<span className="w-full truncate text-xs text-muted-foreground">Customer: {r.customerId}</span>
+								</>
+							) : (
+								<>
+									<span className="w-full truncate font-medium">{r.guestName}</span>
+									<span className="flex w-full gap-1 truncate text-xs text-muted-foreground">{r.phone}</span>
 								</>
 							)}
 						</div>
@@ -210,7 +218,7 @@ export function UserSelector({ value, onChange, includeRoomSearch = true, classN
 				<DialogContent className="gap-0 p-0 sm:max-w-[425px]">
 					<DialogHeader className="p-4 pb-0">
 						<DialogTitle className="sr-only">Select Customer</DialogTitle>
-						{includeRoomSearch ? (
+						{includeRoomSearch && mode !== "checkout" ? (
 							<div className="mt-2 flex gap-1">
 								<Tabs value={tab} onValueChange={setTab}>
 									<TabsList>
@@ -230,7 +238,7 @@ export function UserSelector({ value, onChange, includeRoomSearch = true, classN
 						<div className="flex items-center border-b py-2">
 							<Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
 							<Input
-								placeholder="Search customers..."
+								placeholder={mode === "checkout" ? "Search rooms..." : "Search customers..."}
 								value={inputValue}
 								onChange={handleInputChange}
 								className="flex-1 border-0 shadow-none focus-visible:ring-0"
