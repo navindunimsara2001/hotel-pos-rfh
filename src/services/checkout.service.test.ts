@@ -6,17 +6,7 @@ import { createCustomer } from "@services/customer.service";
 import { createServiceOrder } from "@services/service-order.service";
 import { addAdvancePayment, createStay } from "@services/stay.service";
 import { getTestRepo } from "@test/setup";
-import {
-	BillingMode,
-	BillType,
-	Category,
-	CustomerType,
-	DishType,
-	LineType,
-	OrderStatus,
-	PaymentMethod,
-	StayStatus,
-} from "@types";
+import { BillingMode, BillType, Category, DishType, LineType, OrderStatus, PaymentMethod, StayStatus } from "@types";
 import { describe, expect, it } from "vitest";
 
 const customerInput = {
@@ -26,7 +16,6 @@ const customerInput = {
 	nicPassport: "AB1234567",
 	nationality: "American",
 	address: "123 Main Street",
-	customerType: CustomerType.RESIDENT,
 };
 
 const dishInput: CatalogItemCreateRequest = {

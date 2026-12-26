@@ -4,11 +4,6 @@ export enum Category {
 	MASSAGE = "MASSAGE",
 }
 
-export enum CustomerType {
-	WALK_IN = "WALK_IN",
-	RESIDENT = "RESIDENT",
-}
-
 export enum StayStatus {
 	CHECKED_IN = "CHECKED_IN",
 	CHECKED_OUT = "CHECKED_OUT",
@@ -97,7 +92,6 @@ export enum CustomerSortBy {
 	FULL_NAME = "fullName",
 	PHONE = "phone",
 	EMAIL = "email",
-	CUSTOMER_TYPE = "customerType",
 	CREATED_AT = "createdAt",
 	UPDATED_AT = "updatedAt",
 }
@@ -118,16 +112,9 @@ export enum StaySortBy {
 	CREATED_AT = "createdAt",
 }
 
-export enum StaffRole {
-	ADMIN = "ADMIN",
-	STAFF = "STAFF",
-}
-
 export enum StaffSortBy {
 	FULL_NAME = "fullName",
 	EMAIL = "email",
-	PHONE = "phone",
-	ROLE = "role",
 	ACTIVE = "active",
 	CREATED_AT = "createdAt",
 	UPDATED_AT = "updatedAt",

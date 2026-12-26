@@ -1,7 +1,5 @@
-import { SelectFormField } from "@components/custom/form/select-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
 import { type CustomerRequest } from "@dto/customer.dto";
-import { CustomerType } from "@types";
 import { type UseFormReturn } from "react-hook-form";
 
 interface CustomerCreateStepProps {
@@ -12,7 +10,7 @@ interface CustomerCreateStepProps {
 }
 
 export function CustomerCreateStep({ form, onSubmit, readonly, overlay }: CustomerCreateStepProps) {
-	const { register, handleSubmit, watch, setValue, formState } = form;
+	const { register, handleSubmit, formState } = form;
 
 	return (
 		<form id="create-form" onSubmit={handleSubmit(onSubmit)} className="relative px-4 py-10">
@@ -68,15 +66,6 @@ export function CustomerCreateStep({ form, onSubmit, readonly, overlay }: Custom
 				label="Address"
 				error={formState.errors.address?.message}
 				{...register("address")}
-				disabled={readonly}
-				readOnly={readonly}
-			/>
-			<SelectFormField
-				label="Customer Type"
-				error={formState.errors.customerType?.message}
-				value={watch("customerType") ?? undefined}
-				onValueChange={(value) => setValue("customerType", value as CustomerType)}
-				options={Object.values(CustomerType).map((type) => ({ value: type, label: type }))}
 				disabled={readonly}
 				readOnly={readonly}
 			/>

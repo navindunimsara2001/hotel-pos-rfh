@@ -12,7 +12,7 @@ import {
 	updateStay,
 } from "@services/stay.service";
 import { getTestRepo } from "@test/setup";
-import { CustomerType, PaymentMethod, SortOrder, StaySortBy, StayStatus } from "@types";
+import { PaymentMethod, SortOrder, StaySortBy, StayStatus } from "@types";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const customerInput: CustomerRequest = {
@@ -22,7 +22,6 @@ const customerInput: CustomerRequest = {
 	nicPassport: "AB1234567",
 	nationality: "American",
 	address: "123 Main Street",
-	customerType: CustomerType.WALK_IN,
 };
 
 const stayInput: Omit<StayRequest, "customerId"> = {

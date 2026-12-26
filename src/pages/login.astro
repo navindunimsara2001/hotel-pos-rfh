@@ -1,0 +1,71 @@
+---
+import AuthLayout from "@layouts/AuthLayout.astro";
+import { authenticate, setSession } from "@lib/auth";
+import { z } from "zod";
+
+const loginSchema = z.object({
+	email: z.string().email("Invalid email"),
+	password: z.string().min(1, "Password is required"),
+});
+
+let error: string | null = null;
+let email = "";
+
+if (Astro.request.method === "POST") {
+	const formData = await Astro.request.formData();
+	email = String(formData.get("email") ?? "");
+
+	const parsed = loginSchema.safeParse({
+		email,
+		password: String(formData.get("password") ?? ""),
+	});
+
+	if (!parsed.success) {
+		error = "Email and password are required";
+	} else {
+		const user = await authenticate(parsed.data.email, parsed.data.password);
+		if (user) {
+			await setSession(Astro.session!, user);
+			return Astro.redirect("/");
+		} else {
+			error = "Invalid email or password";
+		}
+	}
+}
+---
+
+<AuthLayout title="Sign in">
+	<form method="POST" action="/login" class="space-y-4">
+		<h1 class="text-2xl font-bold">Sign in</h1>
+		<p class="text-sm text-muted-foreground">
+			Sign in to your Hotel POS account
+		</p>
+		{error && <p class="text-sm text-destructive">{error}</p>}
+		<div class="space-y-2">
+			<label class="text-sm font-medium">Email</label>
+			<input
+				name="email"
+				type="email"
+				value={email}
+				class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+				placeholder="you@example.com"
+				required
+			/>
+		</div>
+		<div class="space-y-2">
+			<label class="text-sm font-medium">Password</label>
+			<input
+				name="password"
+				type="password"
+				class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+				required
+			/>
+		</div>
+		<button
+			type="submit"
+			class="w-full rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+		>
+			Sign in
+		</button>
+	</form>
+</AuthLayout>

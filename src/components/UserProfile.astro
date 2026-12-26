@@ -2,7 +2,8 @@
 import { getSession } from "@lib/auth";
 import { LogOut, User } from "@lucide/astro";
 
-const session = getSession();
+const session = await getSession(Astro.session);
+const user = session?.user;
 ---
 
 <div class="absolute right-0 bottom-0 left-0 border-t border-sidebar-border bg-sidebar px-3 py-3">
@@ -11,15 +12,21 @@ const session = getSession();
 			<User class="size-4 shrink-0" />
 		</div>
 		<div class="min-w-0 flex-1">
-			<p class="truncate text-sm font-semibold text-foreground">{session.user.name}</p>
-			<p class="truncate text-xs text-muted-foreground">{session.user.role}</p>
+			{user && (
+				<>
+					<p class="truncate text-sm font-semibold text-foreground">{user.name}</p>
+					<p class="truncate text-xs text-muted-foreground">{user.role}</p>
+				</>
+			)}
 		</div>
-		<button
-			class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-			aria-label="Logout"
-			onclick="window.location.reload()"
-		>
-			<LogOut class="size-4 shrink-0" />
-		</button>
+		<form method="POST" action="/logout" class="ml-auto" style="display: inline">
+			<button
+				type="submit"
+				class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+				aria-label="Logout"
+			>
+				<LogOut class="size-4 shrink-0" />
+			</button>
+		</form>
 	</div>
 </div>

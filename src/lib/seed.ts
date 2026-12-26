@@ -8,21 +8,23 @@ import { Staff } from "@entities/staff.entity";
 import { Stay } from "@entities/stay.entity";
 import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
+import { hashPassword } from "@lib/password";
 import { generateId, round2 } from "@lib/util";
 import {
 	BillStatus,
 	BillType,
 	Category,
-	CustomerType,
 	DishType,
 	LineType,
 	OrderItemStatus,
 	OrderStatus,
 	PaymentMethod,
 	PaymentType,
-	StaffRole,
 	StayStatus,
 } from "@types";
+
+export const DEFAULT_ADMIN_EMAIL = import.meta.env.SEED_ADMIN_EMAIL;
+export const DEFAULT_ADMIN_PASSWORD = import.meta.env.SEED_ADMIN_PASSWORD;
 
 const daysAgo = (days: number, hour = 12): Date => {
 	const now = new Date();
@@ -132,29 +134,34 @@ export const seedDemoData = async (): Promise<void> => {
 		}),
 	);
 
+	const demoPasswordHash = await hashPassword(DEFAULT_ADMIN_PASSWORD || "admin123");
 	await staffRepo.save([
 		staffRepo.create({
 			id: generateId(),
 			fullName: "Nimal Perera",
 			email: "nimal@hotelpos.lk",
-			phone: "+94 77 123 4567",
-			role: StaffRole.ADMIN,
+			password: demoPasswordHash,
 			active: true,
 		}),
 		staffRepo.create({
 			id: generateId(),
 			fullName: "Kavindi Silva",
 			email: "kavindi@hotelpos.lk",
-			phone: "+94 77 234 5678",
-			role: StaffRole.STAFF,
+			password: demoPasswordHash,
 			active: true,
 		}),
 		staffRepo.create({
 			id: generateId(),
 			fullName: "Rohan Fernando",
 			email: "rohan@hotelpos.lk",
-			phone: "+94 77 345 6789",
-			role: StaffRole.STAFF,
+			password: demoPasswordHash,
+			active: true,
+		}),
+		staffRepo.create({
+			id: generateId(),
+			fullName: "Administrator",
+			email: (DEFAULT_ADMIN_EMAIL || "admin@hotelpos.lk").toLowerCase().trim(),
+			password: demoPasswordHash,
 			active: true,
 		}),
 	]);
@@ -168,7 +175,6 @@ export const seedDemoData = async (): Promise<void> => {
 			nicPassport: "198512345678",
 			nationality: "Sri Lankan",
 			address: "12 Galle Road, Colombo 03",
-			customerType: CustomerType.RESIDENT,
 		}),
 		customerRepo.create({
 			id: generateId(),
@@ -178,7 +184,6 @@ export const seedDemoData = async (): Promise<void> => {
 			nicPassport: "FR8492013",
 			nationality: "French",
 			address: "Paris, France",
-			customerType: CustomerType.RESIDENT,
 		}),
 		customerRepo.create({
 			id: generateId(),
@@ -188,7 +193,6 @@ export const seedDemoData = async (): Promise<void> => {
 			nicPassport: "US7921045",
 			nationality: "American",
 			address: "San Francisco, USA",
-			customerType: CustomerType.RESIDENT,
 		}),
 		customerRepo.create({
 			id: generateId(),
@@ -198,7 +202,6 @@ export const seedDemoData = async (): Promise<void> => {
 			nicPassport: "199811223344",
 			nationality: "Sri Lankan",
 			address: "45 Kandy Road, Kurunegala",
-			customerType: CustomerType.WALK_IN,
 		}),
 		customerRepo.create({
 			id: generateId(),
@@ -208,7 +211,6 @@ export const seedDemoData = async (): Promise<void> => {
 			nicPassport: "GB5539182",
 			nationality: "British",
 			address: "London, UK",
-			customerType: CustomerType.WALK_IN,
 		}),
 		customerRepo.create({
 			id: generateId(),
@@ -218,7 +220,6 @@ export const seedDemoData = async (): Promise<void> => {
 			nicPassport: "199022334455",
 			nationality: "Sri Lankan",
 			address: "8 Marine Drive, Negombo",
-			customerType: CustomerType.WALK_IN,
 		}),
 	]);
 	const [anura, sophie, david, dilan, emma, sunil] = customers;
@@ -824,3 +825,27 @@ export const seedDemoData = async (): Promise<void> => {
 		payments: [],
 	});
 };
+
+/**
+ * Creates a default admin staff member when the staff table is empty.
+ * Idempotent: safe to call on every request; only seeds once per database.
+ */
+export async function seedDefaultStaff(): Promise<void> {
+	const staffRepo = await getRepository(Staff);
+	const existing = await staffRepo.count();
+	if (existing !== 0) return;
+
+	if (!DEFAULT_ADMIN_EMAIL || !DEFAULT_ADMIN_PASSWORD) {
+		throw new Error("No staff users and SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD not set");
+	}
+
+	await staffRepo.save(
+		staffRepo.create({
+			id: generateId(),
+			fullName: "Administrator",
+			email: DEFAULT_ADMIN_EMAIL,
+			password: await hashPassword(DEFAULT_ADMIN_PASSWORD),
+			active: true,
+		}),
+	);
+}

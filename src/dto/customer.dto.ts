@@ -1,5 +1,5 @@
 import { paginationParamsSchema } from "@dto/paginated.dto";
-import { CustomerSortBy, CustomerType } from "@types";
+import { CustomerSortBy } from "@types";
 import { z } from "zod";
 
 export const CustomerDto = z.object({
@@ -9,7 +9,6 @@ export const CustomerDto = z.object({
 	nicPassport: z.string().trim(),
 	nationality: z.string().trim(),
 	address: z.string().trim(),
-	customerType: z.enum(CustomerType),
 });
 
 export type CustomerRequest = z.infer<typeof CustomerDto>;

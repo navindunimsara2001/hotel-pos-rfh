@@ -7,7 +7,6 @@ import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
 import { type StayRoomEntry, stayRoomEntryDto } from "@dto/stay.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Customer } from "@types";
-import { CustomerType } from "@types";
 import { Plus } from "lucide-react";
 import * as React from "react";
 import { type Resolver, useForm } from "react-hook-form";
@@ -45,7 +44,6 @@ export function StayCheckinWizard() {
 			nicPassport: "",
 			nationality: "",
 			address: "",
-			customerType: CustomerType.WALK_IN,
 		},
 	});
 
@@ -72,7 +70,6 @@ export function StayCheckinWizard() {
 			nicPassport: "",
 			nationality: "",
 			address: "",
-			customerType: CustomerType.WALK_IN,
 		});
 		stayForm.reset();
 	}, [createForm, stayForm]);
@@ -109,7 +106,6 @@ export function StayCheckinWizard() {
 			nicPassport: "",
 			nationality: "",
 			address: "",
-			customerType: CustomerType.WALK_IN,
 		});
 		setStage("customer");
 	};
