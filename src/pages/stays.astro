@@ -14,11 +14,6 @@ const paginated = stays as Paginated<Stay>;
     <StayTable
         initialData={paginated.data}
         initialTotal={paginated.total}
-        onCheckout={(stayId) => {
-            window.dispatchEvent(
-                new CustomEvent("open-checkout-dialog", { detail: stayId }),
-            );
-        }}
         client:load
     />
 </MainLayout>

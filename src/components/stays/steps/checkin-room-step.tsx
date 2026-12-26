@@ -1,15 +1,12 @@
 "use client";
 
-import { actions } from "astro:actions";
 import { NumberFormField } from "@components/custom/form/number-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
 import { useWizard, Wizard } from "@components/custom/wizard";
 import { stayRoomEntryDto } from "@dto/stay.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as React from "react";
 import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 
 interface RoomEntryValues {
 	roomNumber: string;
@@ -21,8 +18,7 @@ interface RoomEntryValues {
 }
 
 export function CheckinRoomStep() {
-	const { getStepData, reset } = useWizard();
-	const [submitting, setSubmitting] = React.useState(false);
+	const { getStepData } = useWizard();
 
 	const { register, handleSubmit, formState, ...stayForm } = useForm<RoomEntryValues>({
 		resolver: zodResolver(stayRoomEntryDto) as Resolver<RoomEntryValues>,
@@ -37,20 +33,10 @@ export function CheckinRoomStep() {
 
 	const customer = getStepData<{ id: string; fullName: string; phone: string } | null>("customer");
 
-	const canNext = !!customer && formState.isValid && !submitting;
-
-	const handleCheckIn = async () => {
-		if (!customer) return;
-
-		setSubmitting(true);
-		await actions.createStay({ customerId: customer.id, ...stayForm.getValues() });
-		setSubmitting(false);
-		toast.success("Guest checked in successfully");
-		reset();
-	};
+	const canNext = !!customer && formState.isValid;
 
 	const onNext = async () => {
-		await handleCheckIn();
+		return stayForm.getValues();
 	};
 
 	return (
@@ -58,7 +44,7 @@ export function CheckinRoomStep() {
 			id="room"
 			title="Room"
 			description="Assign a room and check the guest in."
-			nextLabel="Check In"
+			nextLabel="Next"
 			canNext={canNext}
 			onNext={onNext}
 		>

@@ -85,8 +85,8 @@ export function WizardRoot({ children }: WizardRootProps) {
 	const reset = React.useCallback(() => {
 		setCurrentStepIndex(0);
 		setStepDataState({});
-		setResetNo(new Date().getUTCMilliseconds());
-	}, []);
+		setResetNo(resetNo+1);
+	}, [resetNo]);
 
 	const value: WizardContextValue = {
 		currentStepIndex,
