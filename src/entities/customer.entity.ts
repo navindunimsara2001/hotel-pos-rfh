@@ -1,4 +1,3 @@
-import { CustomerType } from "@types";
 import { Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn } from "typeorm";
 
 @Entity()
@@ -23,9 +22,6 @@ export class Customer {
 
 	@Column({ type: "varchar" })
 	address!: string;
-
-	@Column({ type: "varchar", default: CustomerType.WALK_IN })
-	customerType!: CustomerType;
 
 	@CreateDateColumn()
 	createdAt!: Date;

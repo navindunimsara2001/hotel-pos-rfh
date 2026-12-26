@@ -3,6 +3,7 @@ import { type ListStaffParams, listStaffParamsDto, type StaffRequest } from "@dt
 import { Staff } from "@entities/staff.entity";
 import { getRepository } from "@lib/db";
 import { paginate } from "@lib/pagination";
+import { hashPassword } from "@lib/password";
 import { generateId } from "@lib/util";
 import type { FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Like } from "typeorm";
@@ -15,11 +16,7 @@ export const getStaff = async (rawParams: Partial<ListStaffParams> = {}): Promis
 	const sort: FindOptionsOrder<Staff> = { [params.sortBy]: params.sortOrder === "desc" ? "DESC" : "ASC" };
 
 	if (search) {
-		const filter: FindOptionsWhere<Staff>[] = [
-			{ fullName: Like(`%${search}%`) },
-			{ email: Like(`%${search}%`) },
-			{ phone: Like(`%${search}%`) },
-		];
+		const filter: FindOptionsWhere<Staff>[] = [{ fullName: Like(`%${search}%`) }, { email: Like(`%${search}%`) }];
 		return await paginate(staffRepo, params, filter as FindOptionsWhere<Staff>, sort);
 	}
 
@@ -40,6 +37,7 @@ export const createStaff = async (input: StaffRequest): Promise<Staff> => {
 	const staff = staffRepo.create({
 		...input,
 		email,
+		password: await hashPassword(input.password),
 		active: input.active ?? true,
 		id: generateId(),
 	});
@@ -57,6 +55,10 @@ export const updateStaff = async (id: string, input: Partial<StaffRequest>): Pro
 			const existing = await staffRepo.findOneBy({ email });
 			if (existing) throw new Error("A staff member with this email already exists");
 		}
+	}
+
+	if (input.password) {
+		input.password = await hashPassword(input.password);
 	}
 
 	staffRepo.merge(staff, input);

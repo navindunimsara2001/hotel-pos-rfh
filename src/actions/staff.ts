@@ -6,12 +6,21 @@ import { toPOJO } from "@lib/util";
 import { createStaff, deleteStaff, getStaff, updateStaff } from "@services/staff.service";
 import { z } from "astro/zod";
 
+const stripPassword = (staff: Staff): Omit<Staff, "password"> => {
+	const { password, ...rest } = staff;
+	return rest;
+};
+
 const server = {
 	getStaff: defineAction({
 		accept: "json",
 		input: listStaffParamsDto,
 		handler: async (input) => {
-			return toPOJO(await getStaff(input));
+			const result = toPOJO(await getStaff(input));
+			return {
+				...result,
+				data: result.data.map(stripPassword),
+			} as Paginated<Staff>;
 		},
 	}),
 
@@ -19,7 +28,7 @@ const server = {
 		accept: "json",
 		input: StaffDto,
 		handler: async (input) => {
-			return toPOJO(await createStaff(input));
+			return stripPassword(toPOJO(await createStaff(input))) as Staff;
 		},
 	}),
 
@@ -28,7 +37,9 @@ const server = {
 		input: StaffDto.extend({ id: z.string() }),
 		handler: async (input) => {
 			const { id, ...data } = input;
-			return toPOJO(await updateStaff(id, data));
+			const updated = await updateStaff(id, data);
+			if (!updated) return null;
+			return stripPassword(toPOJO(updated)) as Staff;
 		},
 	}),
 

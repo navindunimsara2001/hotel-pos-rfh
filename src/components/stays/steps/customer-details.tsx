@@ -24,8 +24,6 @@ export function CustomerDetailsStep({ customer, onBack, onEnterRoom }: CustomerD
 				<dd>{customer.nationality}</dd>
 				<dt className="text-muted-foreground">Address</dt>
 				<dd className="col-span-2">{customer.address}</dd>
-				<dt className="text-muted-foreground">Type</dt>
-				<dd>{customer.customerType}</dd>
 			</dl>
 			<div className="flex items-center gap-2">
 				<Button type="button" variant="outline" onClick={onBack}>

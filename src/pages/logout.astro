@@ -1,0 +1,6 @@
+---
+import { clearSession } from "@lib/auth";
+
+await clearSession(Astro.session!);
+return Astro.redirect("/login");
+---

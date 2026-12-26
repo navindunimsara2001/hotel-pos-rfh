@@ -1,10 +1,10 @@
 import { defineAction } from "astro:actions";
+import { z } from "astro:schema";
 import type { CheckoutStayRequest } from "@dto/checkout.dto";
 import { checkoutStayDto } from "@dto/checkout.dto";
 import { toPOJO } from "@lib/util";
 import { checkoutStay } from "@services/checkout.service";
 import { getStayCheckoutSummary } from "@services/service-order.service";
-import { z } from "astro:schema";
 
 const server = {
 	checkoutStay: defineAction({
@@ -21,7 +21,7 @@ const server = {
 	}),
 	getStayCheckoutSummary: defineAction({
 		accept: "json",
-		input: z.object({id: z.string()}),
+		input: z.object({ id: z.string() }),
 		handler: async (input) => {
 			return toPOJO(await getStayCheckoutSummary(input.id));
 		},

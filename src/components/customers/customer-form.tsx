@@ -1,12 +1,10 @@
 import { actions } from "astro:actions";
-import { SelectFormField } from "@components/custom/form/select-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
 import { FormDialog } from "@components/custom/form-dialog";
 import { useMutation } from "@components/hooks/use-query";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Customer } from "@types";
-import { CustomerType } from "@types";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -28,7 +26,6 @@ export function CustomerForm({ open, onClose, customer }: CustomerFormProps) {
 			nicPassport: customer?.nicPassport ?? "",
 			nationality: customer?.nationality ?? "",
 			address: customer?.address ?? "",
-			customerType: (customer?.customerType as CustomerType) ?? CustomerType.WALK_IN,
 		},
 	});
 
@@ -64,7 +61,6 @@ export function CustomerForm({ open, onClose, customer }: CustomerFormProps) {
 	const {
 		register,
 		handleSubmit,
-		watch,
 		formState: { errors },
 	} = form;
 
@@ -94,13 +90,6 @@ export function CustomerForm({ open, onClose, customer }: CustomerFormProps) {
 			<TextFormField label="NIC / Passport" error={errors.nicPassport?.message} {...register("nicPassport")} />
 			<TextFormField label="Nationality" error={errors.nationality?.message} {...register("nationality")} />
 			<TextFormField label="Address" error={errors.address?.message} {...register("address")} />
-			<SelectFormField
-				label="Customer Type"
-				error={errors.customerType?.message}
-				value={watch("customerType") ?? undefined}
-				onValueChange={(value) => form.setValue("customerType", value as CustomerType)}
-				options={Object.values(CustomerType).map((type) => ({ value: type, label: type }))}
-			/>
 		</FormDialog>
 	);
 }

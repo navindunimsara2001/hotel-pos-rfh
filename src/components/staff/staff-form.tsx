@@ -1,13 +1,11 @@
 import { actions } from "astro:actions";
 import { CheckboxFormField } from "@components/custom/form/checkbox-form-field";
-import { SelectFormField } from "@components/custom/form/select-form-field";
 import { TextFormField } from "@components/custom/form/text-form-field";
 import { FormDialog } from "@components/custom/form-dialog";
 import { useMutation } from "@components/hooks/use-query";
 import { StaffDto, type StaffRequest } from "@dto/staff.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Staff } from "@types";
-import { StaffRole } from "@types";
 import { type Resolver, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -25,8 +23,7 @@ export function StaffForm({ open, onClose, staff }: StaffFormProps) {
 		values: {
 			fullName: staff?.fullName ?? "",
 			email: staff?.email ?? "",
-			phone: staff?.phone ?? "",
-			role: (staff?.role as StaffRole) ?? StaffRole.STAFF,
+			password: staff?.password ?? "",
 			active: staff?.active ?? true,
 		},
 	});
@@ -85,17 +82,11 @@ export function StaffForm({ open, onClose, staff }: StaffFormProps) {
 				placeholder="e.g. staff@example.com"
 			/>
 			<TextFormField
-				label="Phone"
-				error={errors.phone?.message}
-				{...register("phone")}
-				placeholder="e.g. +1 234 567 8900"
-			/>
-			<SelectFormField
-				label="Role"
-				error={errors.role?.message}
-				value={watch("role") ?? undefined}
-				onValueChange={(value) => form.setValue("role", value as StaffRole)}
-				options={Object.values(StaffRole).map((role) => ({ value: role, label: role }))}
+				label="Password"
+				error={errors.password?.message}
+				{...register("password")}
+				type="password"
+				placeholder="••••••••"
 			/>
 			<CheckboxFormField
 				label="Active"

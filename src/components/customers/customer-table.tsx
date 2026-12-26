@@ -28,12 +28,6 @@ const CUSTOMER_COLUMNS = [
 		cell: (row: Customer) => row.email,
 	},
 	{
-		key: CustomerSortBy.CUSTOMER_TYPE,
-		header: "Type",
-		sortable: true,
-		cell: (row: Customer) => row.customerType,
-	},
-	{
 		key: CustomerSortBy.CREATED_AT,
 		header: "Created",
 		sortable: true,
