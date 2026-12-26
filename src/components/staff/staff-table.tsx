@@ -1,5 +1,6 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
+import { StatusBadge } from "@components/custom/status-badge";
 import { useMutation, useQuery } from "@components/hooks/use-query";
 import type { Staff } from "@types";
 import { StaffSortBy } from "@types";
@@ -31,13 +32,13 @@ const STAFF_COLUMNS = [
 		key: StaffSortBy.ROLE,
 		header: "Role",
 		sortable: true,
-		cell: (row: Staff) => row.role,
+		cell: (row: Staff) => <StatusBadge value={row.role} />,
 	},
 	{
 		key: StaffSortBy.ACTIVE,
 		header: "Status",
 		sortable: true,
-		cell: (row: Staff) => (row.active ? "Active" : "Inactive"),
+		cell: (row: Staff) => <StatusBadge value={row.active ? "Active" : "Inactive"} />,
 	},
 	{
 		key: StaffSortBy.CREATED_AT,

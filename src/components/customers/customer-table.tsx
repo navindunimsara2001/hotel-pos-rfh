@@ -1,5 +1,6 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
+import { StatusBadge } from "@components/custom/status-badge";
 import { useMutation, useQuery } from "@components/hooks/use-query";
 import type { Customer } from "@types";
 import { CustomerSortBy } from "@types";
@@ -31,7 +32,7 @@ const CUSTOMER_COLUMNS = [
 		key: CustomerSortBy.CUSTOMER_TYPE,
 		header: "Type",
 		sortable: true,
-		cell: (row: Customer) => row.customerType,
+		cell: (row: Customer) => <StatusBadge value={row.customerType} />,
 	},
 	{
 		key: CustomerSortBy.CREATED_AT,

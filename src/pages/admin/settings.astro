@@ -1,14 +1,10 @@
 ---
+import PageHeader from "@components/PageHeader.astro";
 import { SettingsForm } from "@components/settings/settings-form";
 import MainLayout from "@layouts/MainLayout.astro";
 ---
 
 <MainLayout title="Settings">
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold">Settings</h1>
-        <p class="text-muted-foreground text-sm">
-            Configure checkout defaults such as service charge and tax percentages.
-        </p>
-    </div>
+    <PageHeader eyebrow="Admin" title="Settings" description="Configure checkout defaults such as service charge and tax percentages." />
     <SettingsForm client:load />
 </MainLayout>

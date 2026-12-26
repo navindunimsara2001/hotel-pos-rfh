@@ -3,6 +3,7 @@ import type { CustomerSelection } from "@components/custom/user-selector";
 import { UserSelector } from "@components/custom/user-selector";
 import { BillPrintButton } from "@components/ui/bill-print-button";
 import { Button } from "@components/ui/button";
+import { Card, CardContent } from "@components/ui/card";
 import * as React from "react";
 import { toast } from "sonner";
 
@@ -173,151 +174,155 @@ export function StayCheckoutWizard() {
 	const grandTotal = round2(subtotal + serviceCharge + tax - (summary?.advancePaid ?? 0));
 
 	return (
-		<div className="mx-auto max-w-2xl space-y-6">
-			{/* Stage 1 — search for a customer or room */}
-			{stage === "search" && (
-				<>
-					<h2 className="text-xl font-semibold">Find Stay</h2>
-					<p className="text-sm text-muted-foreground">
-						Search by guest name, phone, or room number to check out a stay.
-					</p>
-					{noStayFound && (
-						<div className="mb-4 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive">
-							No active check-in found for this customer.
-						</div>
-					)}
-					<div className="flex flex-col items-center gap-2 sm:flex-row">
-						<UserSelector key={selectorKey} value={null} onChange={handleCustomerSelect} includeRoomSearch={true} />
-					</div>
-				</>
-			)}
-
-			{/* Stage 2 — stay summary and checkout */}
-			{stage === "checkout" && stay && summary && settings && (
-				<>
-					<h2 className="text-xl font-semibold">Stay Summary</h2>
-					<div className="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-						<dt className="text-muted-foreground">Guest</dt>
-						<dd className="font-medium">{summary.guestName}</dd>
-						<dt className="text-muted-foreground">Room</dt>
-						<dd className="font-medium">{summary.roomNumber}</dd>
-						<dt className="text-muted-foreground">Status</dt>
-						<dd className="font-medium capitalize">{summary.status.toLowerCase()}</dd>
-					</div>
-
-					<div className="space-y-3">
-						<h3 className="text-sm font-medium">Charges</h3>
-						<div className="space-y-2">
-							<div className="flex justify-between text-sm">
-								<span className="text-muted-foreground">Room charge</span>
-								<span>{formatMoney(summary.roomChargeTotal)}</span>
+		<Card className="mx-auto max-w-3xl">
+			<CardContent className="space-y-6">
+				{/* Stage 1 — search for a customer or room */}
+				{stage === "search" && (
+					<>
+						<h2 className="text-xl font-semibold">Find Stay</h2>
+						<p className="text-sm text-muted-foreground">
+							Search by guest name, phone, or room number to check out a stay.
+						</p>
+						{noStayFound && (
+							<div className="mb-4 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive">
+								No active check-in found for this customer.
 							</div>
-							{summary.byCategory.map((cat) => (
-								<div key={cat.category} className="flex justify-between text-sm">
-									<span className="text-muted-foreground">
-										{CATEGORY_LABELS[cat.category] ?? cat.category} ({cat.count})
-									</span>
-									<span>{formatMoney(cat.total)}</span>
+						)}
+						<div className="flex flex-col items-center gap-2 sm:flex-row">
+							<UserSelector key={selectorKey} value={null} onChange={handleCustomerSelect} includeRoomSearch={true} />
+						</div>
+					</>
+				)}
+
+				{/* Stage 2 — stay summary and checkout */}
+				{stage === "checkout" && stay && summary && settings && (
+					<>
+						<h2 className="text-xl font-semibold">Stay Summary</h2>
+						<div className="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+							<dt className="text-muted-foreground">Guest</dt>
+							<dd className="font-medium">{summary.guestName}</dd>
+							<dt className="text-muted-foreground">Room</dt>
+							<dd className="font-medium">{summary.roomNumber}</dd>
+							<dt className="text-muted-foreground">Status</dt>
+							<dd className="font-medium capitalize">{summary.status.toLowerCase()}</dd>
+						</div>
+
+						<div className="space-y-3">
+							<h3 className="text-sm font-medium">Charges</h3>
+							<div className="space-y-2">
+								<div className="flex justify-between text-sm">
+									<span className="text-muted-foreground">Room charge</span>
+									<span>{formatMoney(summary.roomChargeTotal)}</span>
 								</div>
-							))}
-							{summary.byCategory.length === 0 && (
-								<p className="text-sm text-muted-foreground">No unbilled service charges</p>
-							)}
+								{summary.byCategory.map((cat) => (
+									<div key={cat.category} className="flex justify-between text-sm">
+										<span className="text-muted-foreground">
+											{CATEGORY_LABELS[cat.category] ?? cat.category} ({cat.count})
+										</span>
+										<span>{formatMoney(cat.total)}</span>
+									</div>
+								))}
+								{summary.byCategory.length === 0 && (
+									<p className="text-sm text-muted-foreground">No unbilled service charges</p>
+								)}
+							</div>
+							<div className="space-y-1 border-t pt-2">
+								<div className="flex justify-between text-sm">
+									<span>Unbilled services</span>
+									<span>{formatMoney(summary.unbilledServices)}</span>
+								</div>
+								<div className="flex justify-between text-sm font-medium">
+									<span>Running total</span>
+									<span>{formatMoney(summary.runningTotal)}</span>
+								</div>
+								<div className="flex justify-between text-sm">
+									<span className="text-muted-foreground">Service charge ({serviceChargePercentage}%)</span>
+									<span>{formatMoney(serviceCharge)}</span>
+								</div>
+								<div className="flex justify-between text-sm">
+									<span className="text-muted-foreground">Tax ({taxPercentage}%)</span>
+									<span>{formatMoney(tax)}</span>
+								</div>
+								<div className="flex justify-between text-sm">
+									<span className="text-muted-foreground">Advance paid</span>
+									<span>- {formatMoney(summary.advancePaid)}</span>
+								</div>
+								<div className="flex justify-between text-sm font-semibold">
+									<span>Total</span>
+									<span>{formatMoney(grandTotal)}</span>
+								</div>
+							</div>
+						</div>
+
+						<div className="flex flex-col gap-2 pt-4 sm:flex-row sm:items-center sm:justify-between">
+							<Button variant="outline" onClick={() => resetWizard()}>
+								Back
+							</Button>
+							<div className="flex gap-2">
+								<StepDot active={true} />
+								<StepDot active={true} />
+							</div>
+							<Button variant="orange" onClick={handleCheckout} disabled={submitting}>
+								{submitting ? (
+									<>
+										<svg
+											className="mr-2 h-4 w-4 animate-spin"
+											xmlns="http://www.w3.org/2000/svg"
+											fill="none"
+											viewBox="0 0 24 24"
+										>
+											<circle
+												className="opacity-25"
+												cx="12"
+												cy="12"
+												r="10"
+												stroke="currentColor"
+												strokeWidth="4"
+											></circle>
+											<path
+												className="opacity-75"
+												fill="currentColor"
+												d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+											></path>
+										</svg>
+										Checking out...
+									</>
+								) : (
+									"Check Out"
+								)}
+							</Button>
+						</div>
+					</>
+				)}
+
+				{/* Stage 3 — checkout complete, show print button */}
+				{stage === "printed" && stay && summary && settings && (
+					<>
+						<h2 className="text-xl font-semibold">Checkout Complete</h2>
+						<p className="text-sm text-muted-foreground">
+							The guest has been checked out and a bill has been generated.
+						</p>
+						<div className="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+							<dt className="text-muted-foreground">Guest</dt>
+							<dd className="font-medium">{summary.guestName}</dd>
+							<dt className="text-muted-foreground">Room</dt>
+							<dd className="font-medium">{summary.roomNumber}</dd>
 						</div>
 						<div className="space-y-1 border-t pt-2">
-							<div className="flex justify-between text-sm">
-								<span>Unbilled services</span>
-								<span>{formatMoney(summary.unbilledServices)}</span>
-							</div>
-							<div className="flex justify-between text-sm font-medium">
-								<span>Running total</span>
-								<span>{formatMoney(summary.runningTotal)}</span>
-							</div>
-							<div className="flex justify-between text-sm">
-								<span className="text-muted-foreground">Service charge ({serviceChargePercentage}%)</span>
-								<span>{formatMoney(serviceCharge)}</span>
-							</div>
-							<div className="flex justify-between text-sm">
-								<span className="text-muted-foreground">Tax ({taxPercentage}%)</span>
-								<span>{formatMoney(tax)}</span>
-							</div>
-							<div className="flex justify-between text-sm">
-								<span className="text-muted-foreground">Advance paid</span>
-								<span>- {formatMoney(summary.advancePaid)}</span>
-							</div>
 							<div className="flex justify-between text-sm font-semibold">
 								<span>Total</span>
 								<span>{formatMoney(grandTotal)}</span>
 							</div>
 						</div>
-					</div>
-
-					<div className="flex flex-col gap-2 pt-4 sm:flex-row sm:items-center sm:justify-between">
-						<Button variant="outline" onClick={() => resetWizard()}>
-							Back
-						</Button>
-						<div className="flex gap-2">
-							<StepDot active={true} />
-							<StepDot active={true} />
+						<div className="flex flex-col gap-2 pt-6 sm:flex-row sm:items-center sm:justify-between">
+							<Button variant="outline" onClick={() => resetWizard()}>
+								New Checkout
+							</Button>
+							{billId && <BillPrintButton billId={billId} label="Print Bill" className="w-auto" />}
 						</div>
-						<Button onClick={handleCheckout} disabled={submitting}>
-							{submitting ? (
-								<>
-									<svg
-										className="mr-2 h-4 w-4 animate-spin"
-										xmlns="http://www.w3.org/2000/svg"
-										fill="none"
-										viewBox="0 0 24 24"
-									>
-										<circle
-											className="opacity-25"
-											cx="12"
-											cy="12"
-											r="10"
-											stroke="currentColor"
-											strokeWidth="4"
-										></circle>
-										<path
-											className="opacity-75"
-											fill="currentColor"
-											d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-										></path>
-									</svg>
-									Checking out...
-								</>
-							) : (
-								"Check Out"
-							)}
-						</Button>
-					</div>
-				</>
-			)}
-
-			{/* Stage 3 — checkout complete, show print button */}
-			{stage === "printed" && stay && summary && settings && (
-				<>
-					<h2 className="text-xl font-semibold">Checkout Complete</h2>
-					<p className="text-sm text-muted-foreground">The guest has been checked out and a bill has been generated.</p>
-					<div className="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-						<dt className="text-muted-foreground">Guest</dt>
-						<dd className="font-medium">{summary.guestName}</dd>
-						<dt className="text-muted-foreground">Room</dt>
-						<dd className="font-medium">{summary.roomNumber}</dd>
-					</div>
-					<div className="space-y-1 border-t pt-2">
-						<div className="flex justify-between text-sm font-semibold">
-							<span>Total</span>
-							<span>{formatMoney(grandTotal)}</span>
-						</div>
-					</div>
-					<div className="flex flex-col gap-2 pt-6 sm:flex-row sm:items-center sm:justify-between">
-						<Button variant="outline" onClick={() => resetWizard()}>
-							New Checkout
-						</Button>
-						{billId && <BillPrintButton billId={billId} label="Print Bill" className="w-auto" />}
-					</div>
-				</>
-			)}
-		</div>
+					</>
+				)}
+			</CardContent>
+		</Card>
 	);
 }

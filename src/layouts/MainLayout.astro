@@ -1,4 +1,5 @@
 ---
+import { ThemeProvider } from "@components/theme/theme-provider";
 import { Toaster } from "@components/ui/sonner";
 import Sidebar from "@layouts/Sidebar.astro";
 import "../styles/global.css";
@@ -8,18 +9,45 @@ const { title } = Astro.props;
 
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="generator" content={Astro.generator} />
-        <title>{title}</title>
-    </head>
-    <body class="dark flex flex-row max-w-screen">
-        <Sidebar />
-        <div class="container mx-auto px-4 py-6 md:ml-48">
-            <Toaster />
-            <slot />
-        </div>
-    </body>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title} · Hotel POS</title>
+		<script is:inline>
+			// Apply the stored or system theme before first paint to avoid a flash.
+			(() => {
+				try {
+					const stored = localStorage.getItem("theme");
+					const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+					const theme = stored === "dark" || stored === "light" ? stored : prefersDark ? "dark" : "light";
+					document.documentElement.classList.toggle("dark", theme === "dark");
+					document.documentElement.style.colorScheme = theme;
+				} catch {
+					// Ignore storage access errors and keep the default light theme.
+				}
+			})();
+		</script>
+	</head>
+	<body class="flex min-h-screen flex-row bg-background text-foreground">
+		<Sidebar />
+		<div class="neon-ambient pointer-events-none fixed inset-0 z-0"></div>
+		<main class="relative z-1 min-w-0 flex-1 px-5 py-6 md:ml-60 lg:px-8 lg:py-8">
+			<ThemeProvider client:load>
+				<Toaster />
+			</ThemeProvider>
+			<div class="mx-auto w-full max-w-[1600px]">
+				<slot />
+			</div>
+		</main>
+	</body>
 </html>
+
+<style is:global>
+	.neon-ambient {
+		background:
+			radial-gradient(ellipse 60% 40% at 88% 0%, oklch(0.82 0.1 175 / 24%), transparent 70%),
+			radial-gradient(ellipse 40% 30% at 15% 100%, oklch(0.84 0.13 58 / 14%), transparent 70%);
+	}
+</style>

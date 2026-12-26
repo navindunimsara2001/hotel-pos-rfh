@@ -2,6 +2,7 @@ import { actions } from "astro:actions";
 import { UserSelector } from "@components/custom/user-selector";
 import { useMutation } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
+import { Card, CardContent } from "@components/ui/card";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
 import { type StayRoomEntry, stayRoomEntryDto } from "@dto/stay.dto";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -142,71 +143,75 @@ export function StayCheckinWizard() {
 	};
 
 	return (
-		<div className="mx-auto max-w-2xl space-y-6">
-			{/* Stage 1 — select or create a customer */}
-			{stage === "customer" && (
-				<>
-					<div className="flex max-w-lg items-center gap-2">
-						<UserSelector
-							key={selectorKey}
-							value={null}
-							onChange={handleCustomerSelect}
-							includeRoomSearch={false}
-							className="shrink grow"
-						/>
-						<Button variant="outline" size="icon-lg" className="size-10" onClick={() => setCreateMode(true)}>
-							<Plus className="size-4" />
-						</Button>
-					</div>
-					<CustomerCreateStep
-						form={createForm}
-						onSubmit={handleCreateCustomer}
-						readonly={!createMode}
-						overlay={!createMode}
-					/>
-
-					{/* Button row: reset on left, dots in center, next/create on right */}
-					<div className="flex items-center justify-between pt-4">
-						<Button variant="outline" onClick={resetWizard}>
-							Reset
-						</Button>
-						<div className="flex gap-2">
-							<StepDot active={true} />
-							<StepDot active={false} />
-						</div>
-						{createMode ? (
-							<Button form="create-form" type="submit">
-								Create Customer
+		<Card className="mx-auto max-w-3xl">
+			<CardContent className="space-y-6">
+				{/* Stage 1 — select or create a customer */}
+				{stage === "customer" && (
+					<>
+						<div className="flex max-w-lg items-center gap-2">
+							<UserSelector
+								key={selectorKey}
+								value={null}
+								onChange={handleCustomerSelect}
+								includeRoomSearch={false}
+								className="shrink grow"
+							/>
+							<Button variant="outline" size="icon-lg" className="size-10" onClick={() => setCreateMode(true)}>
+								<Plus className="size-4" />
 							</Button>
-						) : customer ? (
-							<Button onClick={() => setStage("room")}>Next</Button>
-						) : (
-							<Button disabled>Next</Button>
-						)}
-					</div>
-				</>
-			)}
-
-			{/* Stage 2 — enter the room and check in */}
-			{stage === "room" && customer && (
-				<>
-					<RoomEntryStep form={stayForm} onSubmit={handleCheckIn} />
-
-					{/* Button row: back on left, dots in center, check in on right */}
-					<div className="flex items-center justify-between pt-4">
-						<Button variant="outline" onClick={resetWizard}>
-							Back
-						</Button>
-						<div className="flex gap-2">
-							<StepDot active={true} />
-							<StepDot active={true} />
 						</div>
-						<Button form="stay-form" type="submit" disabled={submitting}>
-							{submitting ? "Checking in…" : "Check In Guest"}
-						</Button>
-					</div>
-				</>
-			)}
-		</div>
+						<CustomerCreateStep
+							form={createForm}
+							onSubmit={handleCreateCustomer}
+							readonly={!createMode}
+							overlay={!createMode}
+						/>
+
+						{/* Button row: reset on left, dots in center, next/create on right */}
+						<div className="flex items-center justify-between pt-4">
+							<Button variant="outline" onClick={resetWizard}>
+								Reset
+							</Button>
+							<div className="flex gap-2">
+								<StepDot active={true} />
+								<StepDot active={false} />
+							</div>
+							{createMode ? (
+								<Button form="create-form" type="submit" variant="orange">
+									Create Customer
+								</Button>
+							) : customer ? (
+								<Button variant="orange" onClick={() => setStage("room")}>
+									Next
+								</Button>
+							) : (
+								<Button disabled>Next</Button>
+							)}
+						</div>
+					</>
+				)}
+
+				{/* Stage 2 — enter the room and check in */}
+				{stage === "room" && customer && (
+					<>
+						<RoomEntryStep form={stayForm} onSubmit={handleCheckIn} />
+
+						{/* Button row: back on left, dots in center, check in on right */}
+						<div className="flex items-center justify-between pt-4">
+							<Button variant="outline" onClick={resetWizard}>
+								Back
+							</Button>
+							<div className="flex gap-2">
+								<StepDot active={true} />
+								<StepDot active={true} />
+							</div>
+							<Button form="stay-form" type="submit" variant="orange" disabled={submitting}>
+								{submitting ? "Checking in…" : "Check In Guest"}
+							</Button>
+						</div>
+					</>
+				)}
+			</CardContent>
+		</Card>
 	);
 }

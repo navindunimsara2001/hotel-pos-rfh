@@ -86,24 +86,28 @@ export function DailyReportView() {
 							value={formatMoney(report.netCash)}
 							description={`${formatDate(report.date)} · ${report.paymentCount} transactions`}
 							icon={Wallet}
+							tone="teal"
 						/>
 						<StatCard
 							title="Cash In"
 							value={formatMoney(report.totalCashIn)}
 							description={`Bill payments across ${report.billCount} bills`}
 							icon={CircleDollarSign}
+							tone="orange"
 						/>
 						<StatCard
 							title="Refunds"
 							value={formatMoney(report.totalRefunds)}
 							description="Deducted from net cash"
 							icon={RotateCcw}
+							tone="orange"
 						/>
 						<StatCard
 							title="Unbilled Advances"
 							value={formatMoney(report.unbilledAdvanceDeposits)}
 							description={`${report.unbilledAdvanceCount} deposits held on checked-in stays`}
 							icon={Banknote}
+							tone="teal"
 						/>
 					</div>
 

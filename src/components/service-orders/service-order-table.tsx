@@ -1,5 +1,6 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
+import { StatusBadge } from "@components/custom/status-badge";
 import { useMutation, useQuery } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import type { ServiceOrder } from "@types";
@@ -8,14 +9,6 @@ import { CheckCircle2, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 import { ServiceOrderFormDialog } from "./service-order-form-dialog";
-
-const STATUS_VARIANTS: Record<string, string> = {
-	[OrderStatus.PENDING]: "border-input/20 bg-input/10 text-muted-foreground",
-	[OrderStatus.CONFIRMED]: "border-primary/20 bg-primary/10 text-primary-foreground",
-	[OrderStatus.IN_PROGRESS]: "border-accent/20 bg-accent/10 text-accent-foreground",
-	[OrderStatus.COMPLETED]: "border-secondary/20 bg-secondary/10 text-secondary-foreground",
-	[OrderStatus.CANCELLED]: "border-destructive/20 bg-destructive/10 text-destructive",
-};
 
 const SERVICE_ORDER_COLUMNS = [
 	{
@@ -28,7 +21,7 @@ const SERVICE_ORDER_COLUMNS = [
 		key: ServiceOrderSortBy.CATEGORY,
 		header: "Category",
 		sortable: true,
-		cell: (row: ServiceOrder) => <span className="text-xs capitalize">{row.category}</span>,
+		cell: (row: ServiceOrder) => <span className="text-sm capitalize">{row.category}</span>,
 	},
 	{
 		key: "customerName",
@@ -40,20 +33,13 @@ const SERVICE_ORDER_COLUMNS = [
 		key: ServiceOrderSortBy.BILLING_MODE,
 		header: "Billing",
 		sortable: true,
-		cell: (row: ServiceOrder) => <span className="text-xs capitalize">{row.billingMode}</span>,
+		cell: (row: ServiceOrder) => <span className="text-sm capitalize">{row.billingMode}</span>,
 	},
 	{
 		key: ServiceOrderSortBy.STATUS,
 		header: "Status",
 		sortable: true,
-		cell: (row: ServiceOrder) => {
-			const variant = STATUS_VARIANTS[row.status] || STATUS_VARIANTS[OrderStatus.PENDING];
-			return (
-				<span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${variant}`}>
-					{row.status}
-				</span>
-			);
-		},
+		cell: (row: ServiceOrder) => <StatusBadge value={row.status} />,
 	},
 	{
 		key: "total",

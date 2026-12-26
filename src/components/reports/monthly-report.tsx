@@ -25,7 +25,7 @@ const share = (part: number, total: number) => (total > 0 ? `${((part * 100) / t
 function DemandedItemsTable({ title, items }: { title: string; items: TopItem[] }) {
 	return (
 		<div className="space-y-2">
-			<h3 className="font-heading text-xs font-semibold">{title}</h3>
+			<h3 className="font-heading text-sm font-semibold">{title}</h3>
 			{items.length === 0 ? (
 				<p className="rounded-md border border-dashed px-3 py-6 text-center text-muted-foreground">
 					No paid items recorded
@@ -139,18 +139,21 @@ export function MonthlyReportView() {
 							value={formatMoney(report.totalEarnings)}
 							description={`${report.billsCount} paid, non-void bills in ${MONTH_NAMES[report.period.month - 1]} ${report.period.year}`}
 							icon={Wallet}
+							tone="teal"
 						/>
 						<StatCard
 							title="Walk-in Earnings"
 							value={formatMoney(report.walkInEarnings)}
 							description={`${share(report.walkInEarnings, report.totalEarnings)} of total · service bills`}
 							icon={UserRound}
+							tone="orange"
 						/>
 						<StatCard
 							title="Resident Earnings"
 							value={formatMoney(report.residentEarnings)}
 							description={`${share(report.residentEarnings, report.totalEarnings)} of total · stay bills`}
 							icon={BedDouble}
+							tone="teal"
 						/>
 						<StatCard
 							title="Top Category"
@@ -163,6 +166,7 @@ export function MonthlyReportView() {
 									: "No paid revenue this month"
 							}
 							icon={Trophy}
+							tone="orange"
 						/>
 					</div>
 
@@ -192,7 +196,7 @@ export function MonthlyReportView() {
 													<div className="flex items-center justify-end gap-2">
 														<div className="h-1.5 w-14 overflow-hidden rounded-full bg-muted">
 															<div
-																className="h-full bg-primary"
+																className="h-full bg-teal-ink"
 																style={{ width: `${Math.min(100, entry.sharePercent)}%` }}
 															/>
 														</div>

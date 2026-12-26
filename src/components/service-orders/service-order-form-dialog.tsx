@@ -239,7 +239,7 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 							{watch("items").map((item, index) => (
 								<div key={item.itemId} className="flex items-center gap-3">
 									<div className="flex-1">
-										<Label className="text-xs">Catalog Item</Label>
+										<Label className="text-sm">Catalog Item</Label>
 										<Select
 											onValueChange={(value) => {
 												const items = form.getValues("items");
@@ -272,12 +272,12 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 									</div>
 
 									<div className="w-24">
-										<Label className="text-xs">Qty</Label>
+										<Label className="text-sm">Qty</Label>
 										<Input
 											{...form.register(`items.${index}.quantity`)}
 											type="number"
 											min="1"
-											className="h-8 text-xs"
+											className="h-9 text-sm"
 										/>
 										{form.formState.errors.items?.[index]?.quantity && (
 											<FormMessage>{form.formState.errors.items?.[index]?.quantity?.message}</FormMessage>
@@ -285,12 +285,12 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 									</div>
 
 									<div className="w-24">
-										<Label className="text-xs">Discount</Label>
+										<Label className="text-sm">Discount</Label>
 										<Input
 											{...form.register(`items.${index}.discountAmount`)}
 											type="number"
 											min="0"
-											className="h-8 text-xs"
+											className="h-9 text-sm"
 										/>
 									</div>
 
@@ -321,7 +321,7 @@ export function ServiceOrderFormDialog({ open, onOpenChange }: ServiceOrderDialo
 						<Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
 							Cancel
 						</Button>
-						<Button type="submit" disabled={submitting}>
+						<Button type="submit" variant="orange" disabled={submitting}>
 							{submitting ? (
 								<>
 									<Loader2 className="mr-2 h-4 w-4 animate-spin" />

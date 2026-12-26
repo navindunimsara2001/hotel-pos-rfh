@@ -1,4 +1,5 @@
 ---
+import PageHeader from "@components/PageHeader.astro";
 import { StayCheckoutDialog } from "@components/stays/stay-checkout-dialog";
 import { StayTable } from "@components/stays/stay-table";
 import type { Paginated } from "@dto/paginated.dto";
@@ -11,12 +12,7 @@ const paginated = stays as Paginated<Stay>;
 ---
 
 <MainLayout title="Stays">
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold">Stays</h1>
-        <p class="text-muted-foreground text-sm">
-            Manage checked-in guests and rooms
-        </p>
-    </div>
+    <PageHeader eyebrow="Front Desk" title="Stays" description="Manage checked-in guests, rooms, and running balances." />
     <StayTable
         initialData={paginated.data}
         initialTotal={paginated.total}

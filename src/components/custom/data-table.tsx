@@ -39,8 +39,8 @@ export interface RowAction<T> {
 }
 
 const PAGE_SIZES = [10, 25, 50, 100];
-const ROW_HEIGHT_PX = 40;
-const ROW_HEIGHT = "h-[40px]";
+const ROW_HEIGHT_PX = 48;
+const ROW_HEIGHT = "h-12";
 
 export function DataTable<T extends { id: string }>({
 	columns,
@@ -49,12 +49,12 @@ export function DataTable<T extends { id: string }>({
 	query: data,
 }: DataTableProps<T>) {
 	const canGoBack = data.query.page > 1;
-	const totalPages = Math.ceil(data.total / data.query.limit);
+	const totalPages = Math.max(1, Math.ceil(data.total / data.query.limit));
 	const canGoForward = data.query.page < totalPages;
 	const isLoading = data.loading;
 	const error = data.error;
 
-	const paddingCount = Math.max(0, Math.max(0, 10 - data.items.length));
+	const paddingCount = Math.max(0, 10 - data.items.length);
 	const totalCols = columns.length + (rowActions ? 1 : 0);
 
 	let tableBody: React.ReactNode;
@@ -63,15 +63,15 @@ export function DataTable<T extends { id: string }>({
 			<>
 				{Array.from({ length: 10 }).map((_, i) => (
 					// biome-ignore lint/suspicious/noArrayIndexKey: static placeholder row
-					<TableRow key={`skeleton-${i}`} className={cn(ROW_HEIGHT, "hover:bg-background")}>
+					<TableRow key={`skeleton-${i}`} className={cn(ROW_HEIGHT, "hover:bg-transparent")}>
 						{columns.map((column) => (
-							<TableCell key={column.key} className={cn("p-2", column.className)}>
+							<TableCell key={column.key} className={cn("py-2", column.className)}>
 								<Skeleton className="h-5 w-full" />
 							</TableCell>
 						))}
 						{rowActions && (
-							<TableCell className="flex items-center gap-2 p-2">
-								<Skeleton className="h-6 w-16" />
+							<TableCell className="py-2">
+								<Skeleton className="h-7 w-16" />
 							</TableCell>
 						)}
 					</TableRow>
@@ -80,10 +80,10 @@ export function DataTable<T extends { id: string }>({
 		);
 	} else if (error) {
 		tableBody = (
-			<TableRow className={"border-none hover:bg-background"} style={{ height: `${ROW_HEIGHT_PX * paddingCount}px` }}>
+			<TableRow className="border-none hover:bg-transparent" style={{ height: `${ROW_HEIGHT_PX * paddingCount}px` }}>
 				<TableCell colSpan={totalCols} className="p-4 text-center text-destructive">
-					<div className="text-lg">An error occurred while loading data</div>
-					{error}
+					<div className="text-base font-medium">An error occurred while loading data</div>
+					<div className="mt-1 text-sm">{error}</div>
 				</TableCell>
 			</TableRow>
 		);
@@ -98,18 +98,21 @@ export function DataTable<T extends { id: string }>({
 							</TableCell>
 						))}
 						{rowActions && (
-							<TableCell className="flex items-center gap-2">
-								{rowActions.map((action) => (
-									<Button
-										key={action.label}
-										variant={action.variant ?? "ghost"}
-										size="icon-sm"
-										onClick={() => action.onClick(row)}
-										className={cn("p-1", action.className)}
-									>
-										<action.icon />
-									</Button>
-								))}
+							<TableCell className="py-1.5">
+								<div className="flex items-center gap-1.5">
+									{rowActions.map((action) => (
+										<Button
+											key={action.label}
+											title={action.label}
+											variant={action.variant ?? "ghost"}
+											size="icon-sm"
+											onClick={() => action.onClick(row)}
+											className={cn(action.className)}
+										>
+											<action.icon />
+										</Button>
+									))}
+								</div>
 							</TableCell>
 						)}
 					</TableRow>
@@ -117,7 +120,7 @@ export function DataTable<T extends { id: string }>({
 
 				{data.items.length !== 0 && paddingCount > 0 && (
 					<TableRow
-						className={"border-none hover:bg-background"}
+						className="border-none hover:bg-transparent"
 						style={{ height: `${ROW_HEIGHT_PX * paddingCount}px` }}
 					>
 						<TableCell className="p-2" colSpan={totalCols} />
@@ -126,10 +129,10 @@ export function DataTable<T extends { id: string }>({
 
 				{data.items.length === 0 && (
 					<TableRow
-						className={"border-none hover:bg-background"}
+						className="border-none hover:bg-transparent"
 						style={{ height: `${ROW_HEIGHT_PX * paddingCount}px` }}
 					>
-						<TableCell colSpan={totalCols} className="text-center text-muted-foreground">
+						<TableCell colSpan={totalCols} className="text-center text-sm text-muted-foreground">
 							No results found
 						</TableCell>
 					</TableRow>
@@ -141,36 +144,38 @@ export function DataTable<T extends { id: string }>({
 	return (
 		<div className="space-y-4">
 			{/* Toolbar */}
-			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+			<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-border bg-card px-4 py-3">
 				<div className="flex items-center gap-2">
 					{addAction && (
-						<Button variant="outline" size="sm" onClick={addAction.onAdd}>
-							<Plus className="mr-2 h-4 w-4" />
+						<Button variant="orange" size="default" onClick={addAction.onAdd}>
+							<Plus />
 							{addAction.label ?? "Add New"}
 						</Button>
 					)}
 				</div>
 
-				<div className="flex items-center gap-4">
-					<div className="flex items-center gap-2">
-						<Search className="h-4 w-4" />
+				<div className="flex flex-wrap items-center gap-3">
+					<div className="relative flex items-center">
+						<Search className="pointer-events-none absolute left-3 size-4 text-muted-foreground" />
 						<Input
 							type="search"
 							placeholder="Search..."
 							onChange={(e) => data.setQuery(e.target.value)}
-							className="w-64"
+							className="w-60 pl-9 sm:w-72"
 						/>
 					</div>
 
 					<div className="flex items-center gap-2">
-						<Label htmlFor="page-size">Rows per page</Label>
+						<Label htmlFor="page-size" className="text-muted-foreground">
+							Rows
+						</Label>
 						<Select
 							value={data.query.limit.toString()}
 							onValueChange={(value) => {
 								data.updateQuery({ limit: Number(value), page: 1 });
 							}}
 						>
-							<SelectTrigger className="w-20">
+							<SelectTrigger id="page-size" className="w-20">
 								<SelectValue placeholder={data.query.limit.toString()} />
 							</SelectTrigger>
 							<SelectContent>
@@ -186,16 +191,17 @@ export function DataTable<T extends { id: string }>({
 			</div>
 
 			{/* Table */}
-			<div className="relative overflow-hidden rounded-md border">
+			<div className="relative overflow-hidden rounded-xl border border-teal-border bg-card">
 				<Table>
-					<TableHeader>
+					<TableHeader className="bg-primary/[0.04]">
 						<tr>
 							{columns.map((column) => (
 								<TableHead
 									key={column.key}
 									className={cn(
-										"cursor-pointer select-none hover:bg-muted",
-										column.sortable && "hover:bg-muted",
+										"transition-colors select-none",
+										column.sortable && "cursor-pointer hover:text-primary",
+										data.query.sortBy === column.key && "text-primary",
 										column.headerClassName,
 									)}
 									onClick={
@@ -210,61 +216,71 @@ export function DataTable<T extends { id: string }>({
 											: undefined
 									}
 								>
-									<div className="flex items-center gap-1">
+									<div className="flex items-center gap-1.5">
 										{column.header}
 										{column.sortable && (
 											<ArrowUpDown
 												className={cn(
-													"h-4 w-4 opacity-50",
+													"size-3.5",
 													data.query.sortBy === column.key
 														? data.query.sortOrder === SortOrder.Asc
-															? "rotate-180"
-															: ""
-														: "opacity-20",
+															? "rotate-180 text-primary opacity-100"
+															: "text-primary opacity-100"
+														: "opacity-30",
 												)}
 											/>
 										)}
 									</div>
 								</TableHead>
 							))}
-							{rowActions && <TableHead className="w-24" />}
+							{rowActions && <TableHead className="w-24 text-right">Actions</TableHead>}
 						</tr>
 					</TableHeader>
 					<TableBody>{tableBody}</TableBody>
 				</Table>
 				{isLoading && (
-					<div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80">
-						<Loader2 className="mb-2 h-8 w-8 animate-spin" />
+					<div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/75">
+						<Loader2 className="mb-2 size-8 animate-spin text-primary" />
 						<p className="text-sm text-muted-foreground">Loading...</p>
 					</div>
 				)}
 			</div>
 
 			{/* Pagination */}
-			<div className="flex items-center justify-between">
-				<div className="flex items-center gap-2 text-xs text-muted-foreground">
-					Showing <strong>{((data.query.page - 1) * data.query.limit + 1).toLocaleString()}</strong> to{" "}
-					<strong>{Math.min(data.query.page * data.query.limit, data.total).toLocaleString()}</strong> of{" "}
-					<strong>{data.total.toLocaleString()}</strong> results
+			<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-border bg-card px-4 py-3">
+				<div className="text-sm text-muted-foreground">
+					Showing{" "}
+					<strong className="text-foreground">
+						{data.total === 0 ? 0 : (data.query.page - 1) * data.query.limit + 1}
+					</strong>{" "}
+					to <strong className="text-foreground">{Math.min(data.query.page * data.query.limit, data.total)}</strong> of{" "}
+					<strong className="text-foreground">{data.total.toLocaleString()}</strong> results
 				</div>
 
-				<div className="flex items-center gap-2">
-					<Button
-						variant="outline"
-						size="sm"
-						disabled={!canGoBack}
-						onClick={() => data.updateQuery({ page: data.query.page - 1 })}
-					>
-						<ChevronLeft className="h-4 w-4" />
-					</Button>
-					<Button
-						variant="outline"
-						size="sm"
-						disabled={!canGoForward}
-						onClick={() => data.updateQuery({ page: data.query.page + 1 })}
-					>
-						<ChevronRight className="h-4 w-4" />
-					</Button>
+				<div className="flex items-center gap-3">
+					<span className="text-sm text-muted-foreground">
+						Page {data.query.page} / {totalPages}
+					</span>
+					<div className="flex items-center gap-2">
+						<Button
+							variant="outline"
+							size="icon-sm"
+							aria-label="Previous page"
+							disabled={!canGoBack}
+							onClick={() => data.updateQuery({ page: data.query.page - 1 })}
+						>
+							<ChevronLeft />
+						</Button>
+						<Button
+							variant="outline"
+							size="icon-sm"
+							aria-label="Next page"
+							disabled={!canGoForward}
+							onClick={() => data.updateQuery({ page: data.query.page + 1 })}
+						>
+							<ChevronRight />
+						</Button>
+					</div>
 				</div>
 			</div>
 		</div>

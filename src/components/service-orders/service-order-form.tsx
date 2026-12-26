@@ -193,43 +193,50 @@ export function ServiceOrderForm() {
 								<TabsTrigger value={Category.MASSAGE}>Massage</TabsTrigger>
 							</TabsList>
 							<TabsContent value={Category.TOUR} className="mt-4">
-								<p className="text-xs text-muted-foreground">Tour items for checked-in guests and walk-ins.</p>
+								<p className="text-sm text-muted-foreground">Tour items for checked-in guests and walk-ins.</p>
 							</TabsContent>
 							<TabsContent value={Category.MASSAGE} className="mt-4">
-								<p className="text-xs text-muted-foreground">
+								<p className="text-sm text-muted-foreground">
 									Massage appointments for checked-in guests and walk-ins.
 								</p>
 							</TabsContent>
 						</Tabs>
 						{isLoading && (
-							<div className="flex items-center justify-center py-8 text-center text-xs text-muted-foreground">
+							<div className="flex items-center justify-center py-8 text-center text-sm text-muted-foreground">
 								Loading catalog items...
 							</div>
 						)}
-						{error && <div className="rounded bg-destructive/10 p-4 text-xs text-destructive">{error}</div>}
+						{error && (
+							<div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+								{error}
+							</div>
+						)}
 						{!isLoading && !error && (
 							<div className="space-y-2">
-								<div className="mb-3 flex items-center gap-2">
-									<Search className="h-4 w-4" />
+								<div className="relative mb-3 flex items-center">
+									<Search className="pointer-events-none absolute left-3 size-4 text-muted-foreground" />
 									<Input
 										type="search"
 										placeholder="Search items..."
 										value={itemSearch}
 										onChange={(e) => setItemSearch(e.target.value)}
-										className="w-64 pl-10"
+										className="w-full max-w-sm pl-9"
 									/>
 								</div>
 								{filteredItems.length === 0 ? (
-									<div className="py-4 text-center text-xs text-muted-foreground">No service items found</div>
+									<div className="py-4 text-center text-sm text-muted-foreground">No service items found</div>
 								) : (
 									<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 										{filteredItems.map((item) => (
-											<div key={item.id} className="mb-2 flex flex-col gap-2 rounded-lg border bg-background p-3">
+											<div
+												key={item.id}
+												className="flex flex-col gap-2 rounded-xl border border-teal-border bg-input/20 p-3 transition-all hover:border-orange-brand/50 hover:bg-accent/50"
+											>
 												{item.image ? (
 													<img src={item.image} alt={item.name} className="mb-2 h-24 w-full rounded-md object-cover" />
 												) : (
 													<div className="mb-2 flex h-24 w-full items-center justify-center rounded-md border border-dashed bg-muted/50">
-														<span className="text-center text-xs text-muted-foreground">No image set</span>
+														<span className="text-center text-sm text-muted-foreground">No image set</span>
 													</div>
 												)}
 												<div className="font-medium">{item.name}</div>
@@ -268,7 +275,7 @@ export function ServiceOrderForm() {
 						{billingMode === BillingMode.PAY_NOW ? (
 							<div className="flex items-center gap-2">
 								<Switch checked={walkIn} onCheckedChange={setWalkIn} aria-label="Walk-in customer" />
-								<Label htmlFor="walk-in" className="text-xs text-muted-foreground">
+								<Label htmlFor="walk-in" className="text-sm text-muted-foreground">
 									Walk-in (no customer)
 								</Label>
 							</div>
@@ -313,13 +320,13 @@ export function ServiceOrderForm() {
 							<Label>Items</Label>
 							<ScrollArea className="max-h-96 w-full">
 								{cart.length === 0 ? (
-									<div className="py-4 text-center text-xs text-muted-foreground">No items added</div>
+									<div className="py-4 text-center text-sm text-muted-foreground">No items added</div>
 								) : (
 									cart.map((item) => (
 										<div key={item.itemId} className="flex items-center gap-2 rounded-md border p-2">
 											<div className="min-w-0 flex-1">
 												<div className="truncate text-sm font-medium">{item.name}</div>
-												<div className="text-xs text-muted-foreground">LKR {item.price.toFixed(2)} each</div>
+												<div className="text-sm text-muted-foreground">LKR {item.price.toFixed(2)} each</div>
 											</div>
 											<div className="flex items-center gap-1">
 												<Button
@@ -336,7 +343,7 @@ export function ServiceOrderForm() {
 													readOnly
 													value={item.quantity}
 													onChange={(e) => updateQuantity(item.itemId, Math.max(1, Number(e.target.value) || 1))}
-													className="h-6 w-8 text-center text-xs"
+													className="h-9 w-14 text-center text-sm"
 												/>
 												<Button
 													type="button"
@@ -376,6 +383,7 @@ export function ServiceOrderForm() {
 
 						<Button
 							type="button"
+							variant="orange"
 							onClick={handleSubmit}
 							disabled={
 								submitting ||
