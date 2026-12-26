@@ -2,6 +2,7 @@
 import { CustomerTable } from "@components/customers/customer-table";
 import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
+import { Users } from "@lucide/astro";
 import { getCustomers } from "@services/customer.service";
 import type { Customer } from "@types";
 
@@ -9,8 +10,11 @@ const customers = await getCustomers({ page: 1, limit: 10 });
 const paginated = customers as Paginated<Customer>;
 ---
 
-<MainLayout title={"Customers"}>
-    <h1 class="text-2xl font-bold mb-6">Customers</h1>
+<MainLayout
+    title="Customers"
+    subtitle="Manage guest profiles and customer records"
+    icon={Users}
+>
     <CustomerTable
         initialData={paginated.data}
         initialTotal={paginated.total}

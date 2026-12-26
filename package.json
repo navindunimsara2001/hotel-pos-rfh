@@ -17,6 +17,7 @@
     "fmt": "biome check --write --unsafe && biome format --write"
   },
   "dependencies": {
+    "@astrojs/check": "^0.9.12",
     "@astrojs/node": "^11.1.15",
     "@astrojs/react": "^7.1.9",
     "@base-ui/react": "^1.9.0",

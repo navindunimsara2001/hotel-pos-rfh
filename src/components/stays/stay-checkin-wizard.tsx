@@ -138,7 +138,7 @@ export function StayCheckinWizard() {
 	};
 
 	return (
-		<div className="mx-auto max-w-2xl space-y-6">
+		<div className="mx-auto max-w-2xl space-y-6 ring-1 ring-foreground/10 p-8 pt-6">
 			{/* Stage 1 — select or create a customer */}
 			{stage === "customer" && (
 				<>
@@ -158,7 +158,7 @@ export function StayCheckinWizard() {
 						form={createForm}
 						onSubmit={handleCreateCustomer}
 						readonly={!createMode}
-						overlay={!createMode}
+						overlay={!createMode && !customer}
 					/>
 
 					{/* Button row: reset on left, dots in center, next/create on right */}

@@ -1,8 +1,13 @@
 ---
 import MainLayout from "@layouts/MainLayout.astro";
+import { House } from "@lucide/astro";
 ---
 
-<MainLayout title={"Home"}>
+<MainLayout
+    title="Home"
+    subtitle="Hotel management dashboard"
+    icon={House}
+>
     <a href="/customers">Customers</a>
     <a href="/catalog-items">Catalog Items</a>
     <a href="/stays">Stays</a>

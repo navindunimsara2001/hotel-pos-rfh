@@ -173,22 +173,23 @@ export function StayCheckoutWizard() {
 	const grandTotal = round2(subtotal + serviceCharge + tax - (summary?.advancePaid ?? 0));
 
 	return (
-		<div className="mx-auto max-w-2xl space-y-6">
+		<div className="mx-auto min-h-[60%] max-w-2xl p-8 pt-6 ring-1 ring-foreground/10">
 			{/* Stage 1 — search for a customer or room */}
 			{stage === "search" && (
 				<>
 					<h2 className="text-xl font-semibold">Find Stay</h2>
-					<p className="text-sm text-muted-foreground">
+					<p className="mb-2 text-sm text-muted-foreground">
 						Search by guest name, phone, or room number to check out a stay.
 					</p>
-					{noStayFound && (
-						<div className="mb-4 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive">
-							No active check-in found for this customer.
-						</div>
-					)}
+
 					<div className="flex flex-col items-center gap-2 sm:flex-row">
 						<UserSelector key={selectorKey} value={null} onChange={handleCustomerSelect} includeRoomSearch={true} />
 					</div>
+					{noStayFound && (
+						<div className="mt-10 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive">
+							No active check-in found for this customer.
+						</div>
+					)}
 				</>
 			)}
 
