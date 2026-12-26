@@ -74,7 +74,7 @@ if (id) {
 }
 
 const formatMoney = (n: number): string =>
-	new Intl.NumberFormat("en-US", { style: "currency", currency: "LKR" }).format(n);
+	new Intl.NumberFormat("en-US", { style: "currency", currency: "LKR" }).format(num(n));
 
 const categoryLabels: Record<string, string> = {
 	DINING: "Dining",
