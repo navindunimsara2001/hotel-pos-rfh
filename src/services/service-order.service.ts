@@ -17,6 +17,7 @@ import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
 import { paginate } from "@lib/pagination";
 import { generateId, num, round2 } from "@lib/util";
+import { getSettings } from "@services/setting.service";
 import { BillingMode, Category, OrderItemStatus, OrderStatus, StayStatus } from "@types";
 import type { DeepPartial, FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Between, In, IsNull, LessThanOrEqual, Like, MoreThanOrEqual, Not } from "typeorm";
@@ -342,12 +343,28 @@ export interface StayCheckoutSummary {
 	runningTotal: number;
 	advancePaid: number;
 	estimatedBalanceDue: number;
+	serviceChargePercent: number;
+	taxPercent: number;
+	serviceCharge: number;
+	taxAmount: number;
+	grandTotal: number;
+	balanceDue: number;
 	byCategory: Array<{ category: string; total: number; count: number }>;
 }
 
 export const getStayCheckoutSummary = async (stayId: string): Promise<StayCheckoutSummary | null> => {
 	const balance = await getStayBalance(stayId);
 	if (!balance) return null;
+
+	// Tax and service charge are calculated here (backend) using the stored
+	// settings, so the frontend never needs to fetch settings or compute them.
+	const settings = await getSettings();
+	const serviceChargePercent = settings.serviceChargePercentage;
+	const taxPercent = settings.taxPercentage;
+	const serviceCharge = round2((balance.runningTotal * serviceChargePercent) / 100);
+	const taxAmount = round2(((balance.runningTotal + serviceCharge) * taxPercent) / 100);
+	const grandTotal = round2(balance.runningTotal + serviceCharge + taxAmount);
+	const balanceDue = round2(grandTotal - balance.advancePaid);
 
 	const serviceOrderRepo = await getRepository(ServiceOrder);
 	const orders = await serviceOrderRepo.find({
@@ -379,6 +396,12 @@ export const getStayCheckoutSummary = async (stayId: string): Promise<StayChecko
 
 	return {
 		...balance,
+		serviceChargePercent,
+		taxPercent,
+		serviceCharge,
+		taxAmount,
+		grandTotal,
+		balanceDue,
 		byCategory,
 	};
 };

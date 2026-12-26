@@ -4,9 +4,10 @@ import { ServiceOrder } from "@entities/service-order.entity";
 import { Stay } from "@entities/stay.entity";
 import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
-import { generateId, num } from "@lib/util";
+import { generateId, num, round2 } from "@lib/util";
 import { applyCharges } from "@services/bill.service";
-import { BillStatus, BillType, LineType, OrderItemStatus, OrderStatus, PaymentType, StayStatus } from "@types";
+import { getSettings } from "@services/setting.service";
+import { BillStatus, BillType, LineType, OrderItemStatus, OrderStatus, PaymentMethod, PaymentType, StayStatus } from "@types";
 import { IsNull } from "typeorm";
 
 export interface CheckoutResult {
@@ -36,10 +37,22 @@ interface BillLineInput {
  * and every unbilled service order charged to the room, carry over advance
  * payments, mark the orders as billed, and check out the stay.
  */
+type CheckoutStayOptions = {
+	paymentMethod?: string;
+	paymentType?: string;
+};
+
 export const checkoutStay = async (
 	stayId: string,
-	{ serviceChargePercent = 0, taxPercent = 0 }: { serviceChargePercent?: number; taxPercent?: number } = {},
+	options: CheckoutStayOptions = {},
 ): Promise<CheckoutResult> => {
+	const settings = await getSettings();
+	const {
+		paymentMethod = PaymentMethod.CASH,
+		paymentType = PaymentType.BILL_PAYMENT,
+	} = options;
+	const serviceChargePercent = settings.serviceChargePercentage;
+	const taxPercent = settings.taxPercentage;
 	const stayRepo = await getRepository(Stay);
 	const stay = await stayRepo.findOneBy({ id: stayId });
 	if (!stay) throw new Error(`Stay not found: ${stayId}`);
@@ -129,6 +142,23 @@ export const checkoutStay = async (
 	});
 	applyCharges(bill, { serviceChargePercent, taxPercent });
 	await billRepo.save(bill);
+
+	// Collect the remaining balance due at checkout as a bill payment so the
+	// stay is settled in full. Advance payments already carried onto the bill
+	// count toward the amount paid.
+	const balanceDue = round2(bill.grandTotal - bill.amountPaid);
+	if (balanceDue > 0) {
+		bill.payments.push({
+			id: generateId(),
+			paymentType,
+			method: paymentMethod,
+			amount: balanceDue,
+			paidAt: new Date(),
+		});
+		// Re-derive amountPaid and status from the updated payments.
+		applyCharges(bill, { serviceChargePercent, taxPercent });
+		await billRepo.save(bill);
+	}
 
 	// Mark every unbilled order as billed and completed.
 	for (const order of unbilledOrders) {

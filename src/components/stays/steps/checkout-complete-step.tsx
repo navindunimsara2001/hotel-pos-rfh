@@ -7,14 +7,9 @@ function formatMoney(n: number): string {
 	return new Intl.NumberFormat("en-US", { style: "currency", currency: "LKR" }).format(n);
 }
 
-function round2(n: number): number {
-	return Math.round(Number((n * 100).toPrecision(15))) / 100;
-}
-
 type SearchData = {
 	stay: { roomNumber: string; guestName: string };
-	summary: { runningTotal: number; advancePaid: number };
-	settings: { serviceChargePercentage: number; taxPercentage: number };
+	summary: { runningTotal: number; advancePaid: number; grandTotal: number };
 };
 
 export function CheckoutCompleteStep() {
@@ -23,15 +18,7 @@ export function CheckoutCompleteStep() {
 	const checkout = getStepData<{ billId: string } | null>("checkout");
 	const stay = search?.stay ?? null;
 	const summary = search?.summary ?? null;
-	const settings = search?.settings ?? null;
 	const billId = checkout?.billId ?? null;
-
-	const subtotal = summary?.runningTotal ?? 0;
-	const serviceChargePercentage = settings?.serviceChargePercentage ?? 0;
-	const taxPercentage = settings?.taxPercentage ?? 0;
-	const serviceCharge = summary ? round2((subtotal * serviceChargePercentage) / 100) : 0;
-	const tax = summary ? round2((subtotal * taxPercentage) / 100) : 0;
-	const grandTotal = round2(subtotal + serviceCharge + tax - (summary?.advancePaid ?? 0));
 
 	return (
 		<Wizard.Page
@@ -52,7 +39,7 @@ export function CheckoutCompleteStep() {
 					<div className="space-y-1 border-t pt-2">
 						<div className="flex justify-between text-sm font-semibold">
 							<span>Total</span>
-							<span>{formatMoney(grandTotal)}</span>
+							<span>{formatMoney(summary.grandTotal)}</span>
 						</div>
 					</div>
 					<div className="flex flex-col gap-2 pt-6 sm:flex-row sm:items-center sm:justify-between">

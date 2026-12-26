@@ -15,36 +15,17 @@ const getStayCheckoutSummary = actions as unknown as {
 	}) => Promise<{ data: { runningTotal: number } | null; error: { message: string } | null }>;
 };
 
-interface Settings {
-	serviceChargePercentage: number;
-	taxPercentage: number;
-}
-
 export function CheckoutSearchStep() {
 	const { reset } = useWizard();
 	const [selectorKey, setSelectorKey] = React.useState(0);
 	const [noStayFound, setNoStayFound] = React.useState(false);
 	const [stay, setStay] = React.useState<StayRef | null>(null);
 	const [summary, setSummary] = React.useState<{ runningTotal: number } | null>(null);
-	const [settings, setSettings] = React.useState<Settings | null>(null);
 
-	// Load shared settings once so later steps can compute charges.
-	React.useEffect(() => {
-		let cancelled = false;
-		actions.getSettings().then((result) => {
-			if (!cancelled && !result.error) {
-				setSettings(result.data);
-			}
-		});
-		return () => {
-			cancelled = true;
-		};
-	}, []);
-
-	const canNext = !!stay && !!summary && !!settings;
+	const canNext = !!stay && !!summary;
 
 	const onNext = async () => {
-		return { stay, summary, settings };
+		return { stay, summary };
 	};
 
 	const handleCustomerSelect = async (value: CustomerSelection | null) => {
