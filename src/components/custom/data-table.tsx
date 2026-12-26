@@ -103,10 +103,10 @@ export function DataTable<T extends { id: string }>({
 									<Button
 										key={action.label}
 										variant={action.variant ?? "ghost"}
-										size="icon-sm"
 										onClick={() => action.onClick(row)}
 										className={cn("p-1", action.className)}
-									>
+                  >
+                    {action.label}
 										<action.icon />
 									</Button>
 								))}
@@ -117,7 +117,7 @@ export function DataTable<T extends { id: string }>({
 
 				{data.items.length !== 0 && paddingCount > 0 && (
 					<TableRow
-						className={"border-none hover:bg-background"}
+						className={"border-none hover:bg-transparent"}
 						style={{ height: `${ROW_HEIGHT_PX * paddingCount}px` }}
 					>
 						<TableCell className="p-2" colSpan={totalCols} />
@@ -126,7 +126,7 @@ export function DataTable<T extends { id: string }>({
 
 				{data.items.length === 0 && (
 					<TableRow
-						className={"border-none hover:bg-background"}
+						className={"border-none hover:bg-transparent"}
 						style={{ height: `${ROW_HEIGHT_PX * paddingCount}px` }}
 					>
 						<TableCell colSpan={totalCols} className="text-center text-muted-foreground">

@@ -1,13 +1,10 @@
 import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import { useMutation, useQuery } from "@components/hooks/use-query";
-import { Button } from "@components/ui/button";
 import type { ServiceOrder } from "@types";
 import { OrderStatus, ServiceOrderSortBy } from "@types";
-import { CheckCircle2, Plus, Trash2 } from "lucide-react";
-import * as React from "react";
+import { CheckCircle2,  Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { ServiceOrderFormDialog } from "./service-order-form-dialog";
 
 const STATUS_VARIANTS: Record<string, string> = {
 	[OrderStatus.PENDING]: "border-input/20 bg-input/10 text-muted-foreground",
@@ -72,7 +69,6 @@ interface ServiceOrderTableProps {
 }
 
 export function ServiceOrderTable({ initialData, initialTotal }: ServiceOrderTableProps) {
-	const [dialogOpen, setDialogOpen] = React.useState(false);
 	const serviceOrderQuery = useQuery({
 		key: "service-order",
 		initial: { count: initialTotal, data: initialData },
@@ -126,13 +122,6 @@ export function ServiceOrderTable({ initialData, initialTotal }: ServiceOrderTab
 
 	return (
 		<div className="space-y-4">
-			<div className="mb-6 flex items-center gap-2">
-				<Button onClick={() => setDialogOpen(true)}>
-					<Plus className="mr-2 h-4 w-4" />
-					New Service Order
-				</Button>
-			</div>
-			<ServiceOrderFormDialog open={dialogOpen} onOpenChange={setDialogOpen} />
 			<DataTable columns={SERVICE_ORDER_COLUMNS} query={serviceOrderQuery} rowActions={rowActions} />
 		</div>
 	);

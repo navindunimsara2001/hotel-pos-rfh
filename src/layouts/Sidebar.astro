@@ -59,31 +59,13 @@ const navigation: NavGroup[] = [
 ];
 ---
 
+<div class="md:w-46">
+
 <aside
-  class="fixed left-0 top-0 z-50 h-screen w-48 border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-all duration-300"
+  class="fixed left-0 top-0 z-50 h-screen border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-all duration-300"
 >
   <div class="flex items-center justify-between h-12 px-4">
     <HotelLogo />
-    <button
-      class="md:hidden p-1 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-      aria-label="Toggle sidebar"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <line x1="3" y1="12" x2="21" y2="12"></line>
-        <line x1="3" y1="6" x2="21" y2="6"></line>
-        <line x1="3" y1="18" x2="21" y2="18"></line>
-      </svg>
-    </button>
   </div>
 
   <nav class="mt-4 space-y-1 px-3">
@@ -125,6 +107,7 @@ const navigation: NavGroup[] = [
 
   <UserProfile />
 </aside>
+</div>
 
 <style>
   /* Mobile: hide sidebar by default, show with overlay when open */

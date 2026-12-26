@@ -1,7 +1,7 @@
 ---
 import { Toaster } from "@components/ui/sonner";
 import Sidebar from "@layouts/Sidebar.astro";
-import { ChevronRight, Home } from "@lucide/astro";
+import { ChevronRight, Home, PanelLeft } from "@lucide/astro";
 import "../styles/global.css";
 
 type IconComponent = typeof Home;
@@ -69,43 +69,55 @@ const breadcrumbs: BreadcrumbElement[] =
         <meta name="generator" content={Astro.generator} />
         <title>{title}</title>
     </head>
-    <body class="dark flex flex-row max-w-screen">
+    <body class="dark flex flex-row max-w-screen min-h-screen">
         <Sidebar />
-        <div class="container mx-auto px-4 pb-6 md:ml-48 h-screen flex flex-col">
-            <Toaster client:load />
-            <div class="mx-5 bg-card px-6 pb-8 pt-2 my-4 min-h-full">
-            {breadcrumbs.length > 0 && (
-                <nav class="mb-4 flex items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb">
-                    <ol class="flex items-center gap-1">
-                        {breadcrumbs.map((crumb, i) => (
-                            <li class="flex items-center gap-1">
-                                {i > 0 && <ChevronRight class="size-3 shrink-0" />}
-                                {i === breadcrumbs.length - 1 || !crumb.href ? (
-                                    <span aria-current="page" class="font-medium">
-                                        {crumb.label}
-                                    </span>
-                                ) : (
-                                    <a href={crumb.href} class="hover:underline">
-                                        {crumb.label}
-                                    </a>
-                                )}
-                            </li>
-                        ))}
-                    </ol>
-                </nav>
-            )}
-                <div class="pt-4 mb-6 flex flex-row">
+        <div class="grow md:m-2 md:rounded-2xl md:overflow-clip mx-auto  flex flex-col">
+            <div class="bg-card min-h-full">
+            <div class="mb-2 px-1 pt-1 md:pt-2 md:px-2 flex">
+                <button
+                    class="p-1 mr-3 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                    aria-label="Toggle sidebar"
+                >
+                    <PanelLeft class="size-4 shrink-0" />
+                </button>
+
+                {breadcrumbs.length > 0 && (
+                    <nav class="my-auto flex items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb">
+                        <ol class="flex items-center gap-1">
+                            {breadcrumbs.map((crumb, i) => (
+                                <li class="flex items-center gap-1">
+                                    {i > 0 && <ChevronRight class="size-3 shrink-0" />}
+                                    {i === breadcrumbs.length - 1 || !crumb.href ? (
+                                        <span aria-current="page" class="font-medium">
+                                            {crumb.label}
+                                        </span>
+                                    ) : (
+                                        <a href={crumb.href} class="hover:underline">
+                                            {crumb.label}
+                                        </a>
+                                    )}
+                                </li>
+                            ))}
+                        </ol>
+                    </nav>
+                )}
+
+            </div>
+            <div class="px-6 container mx-auto md:mt-6">
+                <div class="pt-2 mb-6 flex flex-row">
                     <div class="flex mr-2">
                         {Icon && <Icon class="size-5 shrink-0" />}
                     </div>
                     <div>
                         <h1 class="text-2xl font-bold leading-1.5 tracking-tight">{title}</h1>
-                        {subtitle && <p class="text-muted-foreground text-sm tracking-tight mt-1.5">{subtitle}</p>}
+                        {subtitle && <p class="text-muted-foreground text-sm tracking-tight mt-2">{subtitle}</p>}
                     </div>
                 </div>
 
                 <slot />
             </div>
+            </div>
         </div>
+        <Toaster client:load />
     </body>
 </html>
