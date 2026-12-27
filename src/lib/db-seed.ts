@@ -1,26 +1,21 @@
 import { Staff } from "@entities/staff.entity";
 import { hashPassword } from "@lib/password";
 import type { DataSource } from "typeorm";
+import type { DbConfig } from "./db";
 import { generateId } from "./util";
-
-export const DEFAULT_ADMIN_EMAIL = import.meta.env.SEED_ADMIN_EMAIL;
-export const DEFAULT_ADMIN_PASSWORD = import.meta.env.SEED_ADMIN_PASSWORD;
 
 /**
  * Creates a default admin staff member when the staff table is empty.
  */
-export async function seedDefaultStaff(ds: DataSource): Promise<void> {
-	if (!DEFAULT_ADMIN_EMAIL || !DEFAULT_ADMIN_PASSWORD) {
-		throw new Error("No staff users and SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD not set ");
-	}
+export async function seedDefaultStaff(ds: DataSource, config: DbConfig): Promise<void> {
 
 	const staffRepo = ds.getRepository(Staff);
 	await staffRepo.save(
 		staffRepo.create({
 			id: generateId(),
 			fullName: "Administrator",
-			email: DEFAULT_ADMIN_EMAIL,
-			password: await hashPassword(DEFAULT_ADMIN_PASSWORD),
+			email: config.DEFAULT_ADMIN_EMAIL,
+			password: await hashPassword(config.DEFAULT_ADMIN_PASSWORD),
 			active: true,
 		}),
 	);

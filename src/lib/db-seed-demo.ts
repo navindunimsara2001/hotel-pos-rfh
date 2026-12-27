@@ -24,7 +24,7 @@ import {
 	StayStatus,
 } from "@types";
 import type { DataSource } from "typeorm";
-import { DEFAULT_ADMIN_PASSWORD} from "./db-seed";
+import type { DbConfig } from "./db";
 import { generateId } from "./util";
 
 const daysAgo = (days: number, hour = 12): Date => {
@@ -112,8 +112,8 @@ const payment = (
  * Paid bills are dated within the current month (several today) so the default
  * monthly and daily reports immediately show meaningful numbers.
  */
-export const seedDemoData = async (ds: DataSource): Promise<void> => {
-  const customerRepo = ds.getRepository(Customer);
+export const seedDemoData = async (ds: DataSource, config: DbConfig): Promise<void> => {
+	const customerRepo = ds.getRepository(Customer);
 	const settingRepo = ds.getRepository(Setting);
 	const staffRepo = ds.getRepository(Staff);
 	const catalogRepo = ds.getRepository(CatalogItem);
@@ -137,13 +137,7 @@ export const seedDemoData = async (ds: DataSource): Promise<void> => {
 		}),
 	);
 
-
-
-	if (!DEFAULT_ADMIN_PASSWORD) {
-		throw new Error("DEFAULT_ADMIN_PASSWORD not set");
-	}
-
-	const demoPasswordHash = await hashPassword(DEFAULT_ADMIN_PASSWORD);
+	const demoPasswordHash = await hashPassword(config.DEFAULT_ADMIN_PASSWORD);
 	await staffRepo.save([
 		staffRepo.create({
 			id: generateId(),
