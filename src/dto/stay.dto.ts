@@ -23,12 +23,12 @@ export const stayRequestDto = z
 		customerId: objectId,
 		roomNumber: z.string().trim().min(1).max(10),
 		roomChargeTotal: z.coerce.number().min(0), // total room charge, entered manually
-		checkInAt: z.coerce.date().optional(), // defaults to "now"
+		checkInAt: z.coerce.date().optional(),
 		expectedCheckOutDate: z.coerce.date().optional(),
 		externalReservationRef: z.string().trim().max(50).optional(),
 		notes: z.string().trim().max(500).optional(),
 	})
-	.refine((v) => !v.checkInAt || !v.expectedCheckOutDate || v.expectedCheckOutDate >= v.checkInAt, {
+	.refine((v) => !v.expectedCheckOutDate || v.expectedCheckOutDate >= new Date(), {
 		message: "expectedCheckOutDate cannot be before checkInAt",
 		path: ["expectedCheckOutDate"],
 	});

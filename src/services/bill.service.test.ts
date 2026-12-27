@@ -111,7 +111,7 @@ describe("bill service", () => {
 
 		it("throws when the order is not PAY_NOW", async () => {
 			const customer = await createCustomer(customerInput);
-			const stay = await createStay({ ...stayInput, customerId: customer.id });
+			const stay = await createStay({ ...stayInput, customerId: customer.id }, stayInput.checkInAt);
 			if (!stay) throw new Error("createStay returned null");
 			const dish = await createCatalogItem(dishInput);
 
@@ -332,7 +332,7 @@ describe("bill service", () => {
 		beforeEach(async () => {
 			const customer = await createCustomer(customerInput);
 			const customerId = customer.id;
-			const stay = await createStay({ ...stayInput, customerId });
+			const stay = await createStay({ ...stayInput, customerId }, stayInput.checkInAt);
 			if (!stay) throw new Error("createStay returned null");
 			const stayId = stay.id;
 			const dish = await createCatalogItem(dishInput);

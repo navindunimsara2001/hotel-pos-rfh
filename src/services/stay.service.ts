@@ -67,24 +67,26 @@ export const getCustomerActiveStay = async (customerId: string): Promise<Stay | 
 
 // CHECK-IN. The room charge is typed in manually; the first history entry is logged here
 // (was previously a schema pre-validate hook). Returns null when the customer does not exist.
-export const createStay = async (input: StayRequest): Promise<Stay | null> => {
+export const createStay = async (input: StayRequest, testDateOverride?: Date): Promise<Stay | null> => {
 	const customerRepo = await getRepository(Customer);
 	const customer = await customerRepo.findOneBy({ id: input.customerId });
 	if (!customer) return null;
 
 	const stayRepo = await getRepository(Stay);
-	const now = new Date();
+	const now = testDateOverride ?? new Date();
+	const checkInAt = input.checkInAt ?? now;
+
 	const stay = stayRepo.create({
 		id: generateId(),
 		...input,
 		guestName: customer.fullName,
-		checkInAt: now,
+		checkInAt,
 		roomChargeHistory: [
 			{
 				previousAmount: null,
 				newAmount: input.roomChargeTotal,
 				reason: "Entered at check-in",
-				changedAt: now,
+				changedAt: checkInAt,
 			},
 		],
 		advancePayments: [],
