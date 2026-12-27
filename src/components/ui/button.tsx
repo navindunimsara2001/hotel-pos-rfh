@@ -10,7 +10,7 @@ const buttonVariants = cva(
 				default:
 					"bg-primary text-primary-foreground shadow-[0_2px_12px_-4px_oklch(0.65_0.12_178/50%)] hover:bg-primary/85 hover:shadow-[0_4px_18px_-4px_oklch(0.65_0.12_178/55%)]",
 				orange:
-					"bg-orange-brand text-orange-brand-foreground shadow-[0_2px_12px_-4px_oklch(0.78_0.14_58/55%)] hover:bg-orange-brand/85 hover:shadow-[0_4px_18px_-4px_oklch(0.78_0.14_58/60%)]",
+					"bg-orange-brand text-orange-brand-foreground shadow-[0_2px_16px_-3px_oklch(0.88_0.17_60/65%)] hover:bg-orange-brand/90 hover:shadow-[0_4px_24px_-3px_oklch(0.88_0.17_60/75%)]",
 				outline:
 					"border-border bg-input/20 hover:border-[var(--ring)] hover:bg-primary/25 hover:text-[var(--teal-ink)] aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/30",
 				secondary:

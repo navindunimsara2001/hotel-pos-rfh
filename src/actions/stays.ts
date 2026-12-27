@@ -5,6 +5,8 @@ import {
 	listStaysParamsDto,
 	stayIdParamDto,
 	stayRequestDto,
+	type UpdateStayCustomerRequest,
+	updateStayCustomerDto,
 	updateStayRequestDto,
 } from "@dto/stay.dto";
 import {
@@ -16,7 +18,9 @@ import {
 	getStayById,
 	getStays,
 	updateStay,
+	updateStayCustomer,
 } from "@services/stay.service";
+import { getStayLedger } from "@services/stay-ledger.service";
 import { toPOJO } from "@utils/server";
 import { z } from "astro/zod";
 
@@ -87,6 +91,24 @@ const server = {
 			return toPOJO(await addAdvancePayment(id, data));
 		},
 	}),
+
+	getStayLedger: defineAction({
+		accept: "json",
+		input: stayIdParamDto,
+		handler: async (input) => {
+			return toPOJO(await getStayLedger(input.id));
+		},
+	}),
+
+	updateStayCustomer: defineAction({
+		accept: "json",
+		input: updateStayCustomerDto,
+		handler: async (input) => {
+			return toPOJO(await updateStayCustomer(input.stayId, input));
+		},
+	}),
 };
 
 export default server;
+
+export type { UpdateStayCustomerRequest };

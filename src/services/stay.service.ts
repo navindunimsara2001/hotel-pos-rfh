@@ -5,6 +5,7 @@ import {
 	type ListStaysParams,
 	listStaysParamsDto,
 	type StayRequest,
+	type UpdateStayCustomerRequest,
 	type UpdateStayRequest,
 } from "@dto/stay.dto";
 import { Customer } from "@entities/customer.entity";
@@ -73,8 +74,10 @@ export const createStay = async (input: StayRequest, testDateOverride?: Date): P
 	if (!customer) return null;
 
 	const stayRepo = await getRepository(Stay);
-	const checkInAt = testDateOverride ?? new Date();
+	const occupied = await stayRepo.findOne({ where: { roomNumber: input.roomNumber, status: StayStatus.CHECKED_IN } });
+	if (occupied) throw new Error(`Room ${input.roomNumber} is already occupied`);
 
+	const checkInAt = testDateOverride ?? new Date();
 	const stay = stayRepo.create({
 		id: generateId(),
 		...input,
@@ -105,7 +108,11 @@ export const updateStay = async (id: string, input: UpdateStayRequest): Promise<
 
 	// Whitelist the fields, so nothing else can be mass-assigned.
 	const { roomNumber, expectedCheckOutDate, externalReservationRef, notes } = input;
-	if (roomNumber !== undefined) stay.roomNumber = roomNumber;
+	if (roomNumber !== undefined && roomNumber !== stay.roomNumber) {
+		const occupied = await stayRepo.findOne({ where: { roomNumber, status: StayStatus.CHECKED_IN } });
+		if (occupied && occupied.id !== stay.id) throw new Error(`Room ${roomNumber} is already occupied`);
+		stay.roomNumber = roomNumber;
+	}
 	if (expectedCheckOutDate !== undefined) stay.expectedCheckOutDate = expectedCheckOutDate;
 	if (externalReservationRef !== undefined) stay.externalReservationRef = externalReservationRef;
 	if (notes !== undefined) stay.notes = notes;
@@ -158,4 +165,52 @@ export const addAdvancePayment = async (id: string, input: AdvancePaymentRequest
 		paidAt: input.paidAt ?? new Date(),
 	});
 	return await stayRepo.save(stay);
+};
+
+/**
+ * Edits the in-house guest's customer profile together with stay details,
+ * keeping Stay.guestName synchronized with Customer.fullName and enforcing
+ * the one-guest-per-room rule when a room change is requested.
+ */
+export const updateStayCustomer = async (
+	stayId: string,
+	input: UpdateStayCustomerRequest,
+): Promise<{ stay: Stay; customer: Customer } | null> => {
+	const stayRepo = await getRepository(Stay);
+	const customerRepo = await getRepository(Customer);
+	const stay = await stayRepo.findOneBy({ id: stayId });
+	if (!stay) return null;
+	if (stay.status !== StayStatus.CHECKED_IN) {
+		throw new Error("Only checked-in stays can be edited");
+	}
+	const customer = await customerRepo.findOneBy({ id: stay.customerId });
+	if (!customer) throw new Error("Customer not found for this stay");
+
+	if (input.roomNumber !== undefined && input.roomNumber !== stay.roomNumber) {
+		const occupied = await stayRepo.findOne({ where: { roomNumber: input.roomNumber, status: StayStatus.CHECKED_IN } });
+		if (occupied && occupied.id !== stay.id) {
+			throw new Error(`Room ${input.roomNumber} is already occupied`);
+		}
+	}
+
+	customerRepo.merge(customer, {
+		fullName: input.fullName,
+		phone: input.phone,
+		email: input.email,
+		nicPassport: input.nicPassport,
+		nationality: input.nationality,
+		address: input.address,
+	});
+	const savedCustomer = await customerRepo.save(customer);
+
+	stayRepo.merge(stay, {
+		guestName: savedCustomer.fullName,
+		...(input.roomNumber !== undefined ? { roomNumber: input.roomNumber } : {}),
+		...(input.expectedCheckOutDate !== undefined ? { expectedCheckOutDate: input.expectedCheckOutDate } : {}),
+		...(input.externalReservationRef !== undefined ? { externalReservationRef: input.externalReservationRef } : {}),
+		...(input.notes !== undefined ? { notes: input.notes } : {}),
+	});
+	const savedStay = await stayRepo.save(stay);
+
+	return { stay: savedStay, customer: savedCustomer };
 };

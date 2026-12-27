@@ -158,6 +158,7 @@ export function CheckoutBillStep() {
 							gross={summary.roomChargeTotal}
 							onTypeChange={setRoomDiscountType}
 							onValueChange={setRoomDiscountValue}
+							showPreview={false}
 						/>
 						<div className="space-y-1 border-t pt-2">
 							<div className="flex justify-between text-sm">

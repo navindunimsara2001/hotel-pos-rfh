@@ -1,4 +1,5 @@
 ---
+import { HOTEL_LOGO, HOTEL_NAME_ACCENT, HOTEL_NAME_PRIMARY } from "@constants";
 import "../styles/global.css";
 
 const { title } = Astro.props;
@@ -12,9 +13,29 @@ const { title } = Astro.props;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
+		<script is:inline>
+			(() => {
+				try {
+					const stored = localStorage.getItem("theme");
+					const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+					const theme = stored === "dark" || stored === "light" ? stored : prefersDark ? "dark" : "light";
+					document.documentElement.classList.toggle("dark", theme === "dark");
+					document.documentElement.style.colorScheme = theme;
+				} catch {
+					// Ignore storage access errors and keep the default light theme.
+				}
+			})();
+		</script>
 	</head>
-	<body class="dark flex items-center justify-center min-h-screen bg-background">
-		<div class="w-full max-w-md px-6">
+	<body class="flex min-h-screen items-center justify-center bg-background text-foreground">
+		<div class="neon-surface w-full max-w-md rounded-2xl bg-card p-8 shadow-xl">
+			<div class="mb-8 flex flex-col items-center gap-3 text-center">
+				<img src={HOTEL_LOGO} alt={`${HOTEL_NAME_PRIMARY} ${HOTEL_NAME_ACCENT}`} class="h-20 w-auto max-w-full object-contain" />
+				<p class="font-heading text-lg font-bold tracking-tight">
+					<span class="text-[var(--teal-ink)]">{HOTEL_NAME_PRIMARY}</span>{" "}
+					<span class="text-orange-brand">{HOTEL_NAME_ACCENT}</span>
+				</p>
+			</div>
 			<slot />
 		</div>
 	</body>
@@ -22,6 +43,6 @@ const { title } = Astro.props;
 
 <style>
 	body {
-		font-family: ui-sans-serif, system-ui, sans-serif;
+		font-family: "Nunito Sans Variable", ui-sans-serif, system-ui, sans-serif;
 	}
 </style>

@@ -1,4 +1,5 @@
 ---
+import { HOTEL_LOGO, HOTEL_NAME, HOTEL_NAME_ACCENT, HOTEL_NAME_PRIMARY, HOTEL_SUBTITLE } from "@constants";
 import { getBillById } from "@services/bill.service";
 import { BillStatus, BillType } from "@types";
 import { num, round2 } from "@utils";
@@ -139,10 +140,9 @@ const balanceDue = bill ? round2(Math.max(num(bill.grandTotal) - num(bill.amount
 			}
 			.hotel-info h1 {
 				margin: 0;
-				font-size: 24px;
-				font-weight: bold;
-				text-transform: uppercase;
-				letter-spacing: 2px;
+				font-size: 22px;
+				font-weight: 700;
+				letter-spacing: 0.5px;
 			}
 			.hotel-info p {
 				margin: 2px 0;
@@ -345,8 +345,12 @@ const balanceDue = bill ? round2(Math.max(num(bill.grandTotal) - num(bill.amount
 			<div class="invoice-container">
 				<div class="invoice-header">
 					<div class="hotel-info">
-						<h1>Hotel POS</h1>
-						<p>Restaurant &amp; Service Billing</p>
+						<img src={HOTEL_LOGO} alt={HOTEL_NAME} style="height: 56px; width: auto; margin-bottom: 8px;" />
+						<h1>
+							<span style="color: #0d9488;">{HOTEL_NAME_PRIMARY}</span>{" "}
+							<span style="color: #ea8c3a;">{HOTEL_NAME_ACCENT}</span>
+						</h1>
+						<p>{HOTEL_SUBTITLE}</p>
 						<p>Phone: +94 11 234 5678</p>
 					</div>
 					<div class="invoice-meta">

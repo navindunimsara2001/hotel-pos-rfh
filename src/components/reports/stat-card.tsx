@@ -21,7 +21,7 @@ export function StatCard({ title, value, description, icon: Icon, odd = false, c
 						className={cn(
 							"flex size-9 items-center justify-center rounded-lg border",
 							odd
-								? "border-orange-brand/35 bg-orange-brand/25 text-orange-brand-foreground"
+								? "border-orange-brand/35 bg-orange-brand/25 text-orange-ink"
 								: "border-teal-border bg-primary/35 text-[var(--teal-ink)]",
 						)}
 					>

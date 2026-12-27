@@ -9,7 +9,7 @@ const statusBadge = cva("inline-flex items-center rounded-full border px-2.5 py-
 	variants: {
 		tone: {
 			positive: "border-primary/45 bg-primary/30 text-[var(--teal-ink)]",
-			warning: "border-orange-brand/45 bg-orange-brand/25 text-orange-brand-foreground",
+			warning: "border-orange-brand/45 bg-orange-brand/25 text-orange-ink",
 			negative: "border-destructive/35 bg-destructive/10 text-destructive",
 			default: "border-border bg-secondary text-secondary-foreground",
 		},

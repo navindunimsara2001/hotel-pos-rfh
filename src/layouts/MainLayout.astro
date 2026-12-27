@@ -1,5 +1,6 @@
 ---
 import { Toaster } from "@components/ui/sonner";
+import { HOTEL_NAME } from "@constants";
 import Sidebar from "@layouts/Sidebar.astro";
 import { ChevronRight, Home, PanelLeft } from "@lucide/astro";
 import "../styles/global.css";
@@ -70,7 +71,7 @@ const isDark = themeCookie?.value === "dark";
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="generator" content={Astro.generator} />
-        <title>{title}</title>
+        <title>{title} · {HOTEL_NAME}</title>
         <script is:inline>
             // Apply the stored theme or system preference before first paint to avoid a flash.
             // Falls back to the system color scheme when no theme cookie is set.
@@ -91,7 +92,7 @@ const isDark = themeCookie?.value === "dark";
             })();
         </script>
     </head>
-    <body class="flex flex-row max-w-screen min-h-screen">
+    <body class="flex min-h-screen flex-row bg-background text-foreground">
         <Sidebar />
         <div class="grow md:m-2 md:rounded-2xl md:overflow-clip mx-auto  flex flex-col">
             <div class="bg-card min-h-full">
