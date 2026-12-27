@@ -8,19 +8,13 @@ export const DEFAULT_ADMIN_PASSWORD = import.meta.env.SEED_ADMIN_PASSWORD;
 
 /**
  * Creates a default admin staff member when the staff table is empty.
- * Idempotent: safe to call on every request; only seeds once per database.
  */
 export async function seedDefaultStaff(ds: DataSource): Promise<void> {
-	const staffRepo = ds.getRepository(Staff);
-	const existing = await staffRepo.count();
-	if (existing !== 0) return;
-
 	if (!DEFAULT_ADMIN_EMAIL || !DEFAULT_ADMIN_PASSWORD) {
 		throw new Error("No staff users and SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD not set ");
 	}
 
-	console.log("Created default admin user");
-
+	const staffRepo = ds.getRepository(Staff);
 	await staffRepo.save(
 		staffRepo.create({
 			id: generateId(),
@@ -30,4 +24,5 @@ export async function seedDefaultStaff(ds: DataSource): Promise<void> {
 			active: true,
 		}),
 	);
+	console.log("Created default admin user");
 }

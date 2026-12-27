@@ -1,8 +1,8 @@
 import "reflect-metadata";
-import { ENTITIES } from "@entities";
+import { ENTITIES, Staff } from "@entities";
 import { DataSource, type EntityTarget, type Repository } from "typeorm";
-import { seedDefaultStaff } from "./seed";
-import { seedDemoData } from "./seed-demo";
+import { seedDefaultStaff } from "./db-seed";
+import { seedDemoData } from "./db-seed-demo";
 
 declare global {
 	var __ds: Promise<DataSource>;
@@ -41,10 +41,21 @@ global.__ds ??= (async () => {
 	await ds.initialize();
 	console.log(`Connected to ${dbDriver}`);
 
-	console.log(`Attempting to seed DB`);
-	await seedDemoData(ds);
-	await seedDefaultStaff(ds);
-	console.log(`Seeding DB complete`);
+	const staffRepo = ds.getRepository(Staff);
+	const existing = await staffRepo.count();
+	if (existing === 0) {
+    console.log(`Seeding DB with initial data`);
+
+    console.log(`Creating default user`);
+    await seedDefaultStaff(ds);
+
+    if (import.meta.env.DEV) {
+      console.log(`Adding demo data`);
+      await seedDemoData(ds);
+    }
+
+		console.log(`Seeding DB complete`);
+	}
 
 	return ds;
 })();
