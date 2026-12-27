@@ -2,8 +2,12 @@ import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import { StatusBadge } from "@components/custom/status-badge";
 import { useQuery } from "@components/hooks/use-query";
+import { StayEditDialog } from "@components/stays/stay-edit-dialog";
+import { StayLedgerDialog } from "@components/stays/stay-ledger-dialog";
 import type { Stay } from "@types";
-import { StaySortBy } from "@types";
+import { StaySortBy, StayStatus } from "@types";
+import { Pencil, ReceiptText } from "lucide-react";
+import * as React from "react";
 
 const STAY_COLUMNS = [
 	{
@@ -50,15 +54,35 @@ interface StayTableProps {
 }
 
 export function StayTable({ initialData, initialTotal }: StayTableProps) {
+	const [editingStay, setEditingStay] = React.useState<Stay | null>(null);
+	const [ledgerStay, setLedgerStay] = React.useState<Stay | null>(null);
 	const stayQuery = useQuery({
 		key: "stay",
 		initial: { count: initialTotal, data: initialData },
 		load: actions.getStays,
 	});
 
+	const rowActions = [
+		{
+			label: "View Bill",
+			icon: ReceiptText,
+			variant: "outline" as const,
+			onClick: (row: Stay) => setLedgerStay(row),
+		},
+		{
+			label: "Edit Guest",
+			icon: Pencil,
+			variant: "outline" as const,
+			hidden: (row: Stay) => row.status !== StayStatus.CHECKED_IN,
+			onClick: (row: Stay) => setEditingStay(row),
+		},
+	];
+
 	return (
 		<div className="space-y-4">
-			<DataTable columns={STAY_COLUMNS} query={stayQuery} />
+			<StayEditDialog stay={editingStay} onClose={() => setEditingStay(null)} />
+			<StayLedgerDialog stay={ledgerStay} onClose={() => setLedgerStay(null)} />
+			<DataTable columns={STAY_COLUMNS} query={stayQuery} rowActions={rowActions} />
 		</div>
 	);
 }

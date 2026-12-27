@@ -9,11 +9,12 @@ import type { Paginated } from "@dto/paginated.dto";
 import { Bill } from "@entities/bill.entity";
 import { Customer } from "@entities/customer.entity";
 import { ServiceOrder } from "@entities/service-order.entity";
+import { Stay } from "@entities/stay.entity";
 import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
 import { paginate } from "@lib/pagination";
 import { generateId, num, round2 } from "@lib/util";
-import { BillStatus, BillType, DiscountType, LineType, OrderStatus, PaymentType } from "@types";
+import { BillStatus, BillType, DiscountType, LineType, OrderStatus, PaymentType, StayStatus } from "@types";
 import type { DeepPartial, FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Like } from "typeorm";
 
@@ -172,9 +173,24 @@ export const voidBill = async (billId: string): Promise<Bill | null> => {
 	if (!bill) return null;
 	if (bill.status === BillStatus.VOID) return bill;
 
-	// Unlink any orders from this bill so they can be re-billed later.
+	// Unlink any orders from this bill so they can be edited and re-billed later.
+	// Use null (not an empty string) so IsNull() queries find them again.
 	if (bill.billType === BillType.STAY) {
-		await serviceOrderRepo.update({ billId: bill.id }, { billId: "", status: OrderStatus.PENDING });
+		await serviceOrderRepo.update(
+			{ billId: bill.id },
+			{
+				billId: null as unknown as string,
+				status: OrderStatus.PENDING,
+				completedAt: null as unknown as Date,
+			},
+		);
+		if (bill.stayId) {
+			const stayRepo = await getRepository(Stay);
+			await stayRepo.update(
+				{ id: bill.stayId },
+				{ status: StayStatus.CHECKED_IN, checkOutAt: null as unknown as Date },
+			);
+		}
 	}
 
 	bill.status = BillStatus.VOID;

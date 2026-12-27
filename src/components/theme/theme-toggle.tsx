@@ -20,6 +20,7 @@ function ThemeToggleButton() {
 	const handleToggle = () => {
 		const next = isDark ? "light" : "dark";
 		setTheme(next);
+		window.dispatchEvent(new CustomEvent("hotel-pos-theme-change", { detail: next }));
 		toast.success(`${next === "dark" ? "Dark" : "Light"} mode enabled`);
 	};
 

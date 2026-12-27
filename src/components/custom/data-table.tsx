@@ -36,6 +36,7 @@ export interface RowAction<T> {
 	variant?: "default" | "destructive" | "outline" | "ghost";
 	onClick: (row: T) => void;
 	className?: string;
+	hidden?: (row: T) => boolean;
 }
 
 const PAGE_SIZES = [10, 25, 50, 100];
@@ -99,17 +100,19 @@ export function DataTable<T extends { id: string }>({
 						))}
 						{rowActions && (
 							<TableCell className="flex items-center gap-1">
-								{rowActions.map((action) => (
-									<Button
-										key={action.label}
-										variant={action.variant ?? "ghost"}
-										onClick={() => action.onClick(row)}
-										className={cn("h-fit gap-1 rounded-md px-2 py-1 text-xs tracking-tight", action.className)}
-									>
-										{action.label}
-										<action.icon />
-									</Button>
-								))}
+								{rowActions
+									.filter((action) => !action.hidden?.(row))
+									.map((action) => (
+										<Button
+											key={action.label}
+											variant={action.variant ?? "ghost"}
+											onClick={() => action.onClick(row)}
+											className={cn("h-fit gap-1 rounded-md px-2 py-1 text-xs tracking-tight", action.className)}
+										>
+											{action.label}
+											<action.icon />
+										</Button>
+									))}
 							</TableCell>
 						)}
 					</TableRow>

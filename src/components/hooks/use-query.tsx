@@ -127,6 +127,14 @@ export const useQuery = <T, L, Q = undefined>({
 	return { ...data, setQuery: searchCallback, updateQuery, query: pagination };
 };
 
+/** Increment the invalidation counter for a query key so mounted useQuery hooks refetch. */
+export const useInvalidateQuery = (key: string) => {
+	const [refetch, setRefetch] = useAtom(queryInvalidate);
+	return React.useCallback(() => {
+		setRefetch({ ...refetch, [key]: (refetch[key] ?? 0) + 1 });
+	}, [refetch, setRefetch, key]);
+};
+
 export type MutationProps<V> = {
 	mutate: (params: V) => Promise<SafeResult<ActionError, unknown>>;
 	onSuccess?: () => void;

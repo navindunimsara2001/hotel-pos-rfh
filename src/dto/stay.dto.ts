@@ -44,6 +44,23 @@ export const updateStayRequestDto = z.object({
 });
 export type UpdateStayRequest = z.infer<typeof updateStayRequestDto>;
 
+// PATCH /stays/:id/customer - edit the in-house guest's profile and stay details together,
+// keeping the denormalized Stay.guestName in sync with the Customer record.
+export const updateStayCustomerDto = z.object({
+	stayId: objectId,
+	fullName: z.string().trim().min(1, "Full name is required"),
+	phone: z.string().trim().default(""),
+	email: z.string().trim().toLowerCase().default(""),
+	nicPassport: z.string().trim().default(""),
+	nationality: z.string().trim().default(""),
+	address: z.string().trim().default(""),
+	roomNumber: z.string().trim().min(1).max(10).optional(),
+	expectedCheckOutDate: z.coerce.date().optional(),
+	externalReservationRef: z.string().trim().max(50).optional(),
+	notes: z.string().trim().max(500).optional(),
+});
+export type UpdateStayCustomerRequest = z.infer<typeof updateStayCustomerDto>;
+
 // PATCH /stays/:id/room-charge
 export const changeRoomChargeRequestDto = z.object({
 	amount: z.coerce.number().min(0),

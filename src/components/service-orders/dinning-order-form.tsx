@@ -154,7 +154,20 @@ export function PosOrderForm() {
 	};
 
 	const allItems = catalogQuery.items;
-	const filteredItems = allItems.filter((item) => item.name.toLowerCase().includes(itemSearch.toLowerCase()));
+	const query = itemSearch.trim().toLowerCase();
+	const compactQuery = query.replace(/[^a-z0-9]/g, "");
+	const filteredItems = allItems.filter((item) => {
+		const code = (item.code ?? "").toLowerCase();
+		const compactCode = code.replace(/[^a-z0-9]/g, "");
+		const itemNumber = code.split("-").pop() ?? "";
+		return (
+			!query ||
+			item.name.toLowerCase().includes(query) ||
+			code.includes(query) ||
+			compactCode.includes(compactQuery) ||
+			itemNumber.includes(query)
+		);
+	});
 	const isLoading = catalogQuery.loading;
 	const error = catalogQuery.error;
 
@@ -213,7 +226,14 @@ export function PosOrderForm() {
 														<span className="text-center text-sm text-muted-foreground">No image set</span>
 													</div>
 												)}
-												<div className="font-medium">{item.name}</div>
+												<div className="flex items-center justify-between gap-2">
+													<span className="truncate font-medium">{item.name}</span>
+													{item.code ? (
+														<span className="shrink-0 rounded-md border border-teal-border bg-primary/30 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--teal-ink)]">
+															{item.code}
+														</span>
+													) : null}
+												</div>
 												<div className="text-sm text-muted-foreground">LKR {Number(item.price).toFixed(2)}</div>
 												<Button type="button" onClick={() => addToCart(item)} className="w-full">
 													<Plus className="mr-2 h-4 w-4" />

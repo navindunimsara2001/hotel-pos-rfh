@@ -23,6 +23,8 @@ interface DiscountControlsProps {
 	onTypeChange: (type: DiscountType) => void;
 	onValueChange: (value: number) => void;
 	className?: string;
+	/** Hide the inline amount preview when the parent already displays the discount summary. */
+	showPreview?: boolean;
 }
 
 export function DiscountControls({
@@ -33,6 +35,7 @@ export function DiscountControls({
 	onTypeChange,
 	onValueChange,
 	className,
+	showPreview = true,
 }: DiscountControlsProps) {
 	const isPercent = type === DiscountType.PERCENT;
 	const resolved = resolveLineDiscount(gross, 1, { discountType: type, discountValue: value });
@@ -65,7 +68,7 @@ export function DiscountControls({
 					onChange={(event) => onValueChange(Math.min(max, Math.max(0, Number(event.target.value) || 0)))}
 					className="h-9 w-24 text-sm"
 				/>
-				{resolved.discountAmount > 0 ? (
+				{showPreview && resolved.discountAmount > 0 ? (
 					<span className="text-xs font-medium text-[var(--teal-ink)]">− {formatMoney(resolved.discountAmount)}</span>
 				) : null}
 			</div>

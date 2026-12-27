@@ -1,6 +1,7 @@
 ---
 import { ThemeProvider } from "@components/theme/theme-provider";
 import { Toaster } from "@components/ui/sonner";
+import { HOTEL_NAME } from "@constants";
 import Sidebar from "@layouts/Sidebar.astro";
 import { ChevronRight, Home, PanelLeft } from "@lucide/astro";
 import "../styles/global.css";
@@ -68,7 +69,7 @@ const breadcrumbs: BreadcrumbElement[] =
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="generator" content={Astro.generator} />
-        <title>{title}</title>
+        <title>{title} · {HOTEL_NAME}</title>
         <script is:inline>
 			// Apply the stored or system theme before first paint to avoid a flash.
 			(() => {
@@ -84,7 +85,7 @@ const breadcrumbs: BreadcrumbElement[] =
 			})();
 		</script>
     </head>
-    <body class="dark flex flex-row max-w-screen min-h-screen">
+    <body class="flex min-h-screen flex-row bg-background text-foreground">
         <Sidebar />
         <div class="grow md:m-2 md:rounded-2xl md:overflow-clip mx-auto  flex flex-col">
             <div class="bg-card min-h-full">
@@ -134,7 +135,9 @@ const breadcrumbs: BreadcrumbElement[] =
             </div>
         </div>
         <ThemeProvider client:load>
-            <Toaster client:load />
+            <ThemeProvider client:load>
+                <Toaster />
+            </ThemeProvider>
         </ThemeProvider>
     </body>
 </html>

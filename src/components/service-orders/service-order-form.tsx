@@ -175,7 +175,20 @@ export function ServiceOrderForm() {
 	};
 
 	const allItems = catalogQuery.items;
-	const filteredItems = allItems.filter((item) => item.name.toLowerCase().includes(itemSearch.toLowerCase()));
+	const query = itemSearch.trim().toLowerCase();
+	const compactQuery = query.replace(/[^a-z0-9]/g, "");
+	const filteredItems = allItems.filter((item) => {
+		const code = (item.code ?? "").toLowerCase();
+		const compactCode = code.replace(/[^a-z0-9]/g, "");
+		const itemNumber = code.split("-").pop() ?? "";
+		return (
+			!query ||
+			item.name.toLowerCase().includes(query) ||
+			code.includes(query) ||
+			compactCode.includes(compactQuery) ||
+			itemNumber.includes(query)
+		);
+	});
 	const isLoading = catalogQuery.loading;
 	const error = catalogQuery.error;
 

@@ -2,8 +2,10 @@ import { randomBytes } from "node:crypto";
 import { type CustomerRequest, type ListCustomersParams, listCustomersParamsDto } from "@dto/customer.dto";
 import type { Paginated } from "@dto/paginated.dto";
 import { Customer } from "@entities/customer.entity";
+import { Stay } from "@entities/stay.entity";
 import { getRepository } from "@lib/db";
 import { paginate } from "@lib/pagination";
+import { StayStatus } from "@types";
 import type { FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Like } from "typeorm";
 
@@ -49,8 +51,17 @@ export const updateCustomer = async (id: string, input: Partial<CustomerRequest>
 	const customer = await customerRepo.findOneBy({ id });
 	if (!customer) return null;
 
+	const previousName = customer.fullName;
 	customerRepo.merge(customer, input);
-	return await customerRepo.save(customer);
+	const saved = await customerRepo.save(customer);
+
+	// Keep the denormalized guest name on any active stay in sync with the customer profile.
+	if (input.fullName !== undefined && saved.fullName !== previousName) {
+		const stayRepo = await getRepository(Stay);
+		await stayRepo.update({ customerId: saved.id, status: StayStatus.CHECKED_IN }, { guestName: saved.fullName });
+	}
+
+	return saved;
 };
 
 export const deleteCustomer = async (id: string): Promise<boolean> => {
