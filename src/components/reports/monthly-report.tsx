@@ -1,6 +1,5 @@
 import { actions } from "astro:actions";
 import { LabeledSelect } from "@components/custom/form/labeled-select";
-import { formatLabel, formatMoney, MONTH_NAMES } from "@components/reports/format";
 import { StatCard } from "@components/reports/stat-card";
 import { Button } from "@components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@components/ui/card";
@@ -8,6 +7,7 @@ import { Label } from "@components/ui/label";
 import { Skeleton } from "@components/ui/skeleton";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@components/ui/table";
 import type { MonthlyReport, TopItem } from "@dto/report.dto";
+import { formatLabel, formatMoney, MONTH_NAMES } from "@utils/client";
 import { BedDouble, RefreshCw, Trophy, UserRound, Wallet } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";

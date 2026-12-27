@@ -13,17 +13,13 @@ import { CatalogItem } from "@entities/catalog-item.entity";
 import { Customer } from "@entities/customer.entity";
 import { ServiceOrder } from "@entities/service-order.entity";
 import { Stay } from "@entities/stay.entity";
-import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
-import { resolveLineDiscount } from "@lib/discount";
-import { paginate } from "@lib/pagination";
-import { generateId, num, round2 } from "@lib/util";
 import { getSettings } from "@services/setting.service";
 import { BillingMode, Category, DiscountType, OrderItemStatus, OrderStatus, StayStatus } from "@types";
+import { escapeRegex, num, resolveLineDiscount, round2 } from "@utils";
+import { generateId, nextNumber, paginate } from "@utils/server";
 import type { DeepPartial, FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Between, In, IsNull, LessThanOrEqual, Like, MoreThanOrEqual, Not } from "typeorm";
-
-const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // An order stops being editable once it is on a bill or cancelled.
 const assertEditable = (order: ServiceOrder): void => {

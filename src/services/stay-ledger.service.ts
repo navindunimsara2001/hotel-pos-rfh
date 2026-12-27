@@ -3,7 +3,7 @@ import { Customer } from "@entities/customer.entity";
 import { ServiceOrder } from "@entities/service-order.entity";
 import { Stay } from "@entities/stay.entity";
 import { getRepository } from "@lib/db";
-import { num, round2 } from "@lib/util";
+import { num, round2 } from "@utils";
 import { getSettings } from "@services/setting.service";
 import { BillStatus, BillType, DiscountType, LineType, OrderItemStatus, OrderStatus, StayStatus } from "@types";
 

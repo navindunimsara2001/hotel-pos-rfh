@@ -3,9 +3,9 @@ import { StaffTable } from "@components/staff/staff-table";
 import type { Paginated } from "@dto/paginated.dto";
 import type { Staff } from "@entities/staff.entity";
 import MainLayout from "@layouts/MainLayout.astro";
-import { toPOJO } from "@lib/util";
 import { UserCog } from "@lucide/astro";
 import { getStaff } from "@services/staff.service";
+import { toPOJO } from "@utils/server";
 
 const staff = toPOJO(await getStaff({ page: 1, limit: 10 })) as Paginated<Staff>;
 ---

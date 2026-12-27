@@ -1,8 +1,7 @@
 import { Staff } from "@entities/staff.entity";
-import { hashPassword } from "@lib/password";
+import { generateId, hashPassword } from "@utils/server";
 import type { DataSource } from "typeorm";
 import type { DbConfig } from "./db";
-import { generateId } from "./util";
 
 /**
  * Creates a default admin staff member when the staff table is empty.

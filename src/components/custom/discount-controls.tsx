@@ -3,16 +3,14 @@
 import { Input } from "@components/ui/input";
 import { Label } from "@components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@components/ui/select";
-import { resolveLineDiscount } from "@lib/discount";
 import { DiscountType } from "@types";
+import { resolveLineDiscount } from "@utils";
+import { formatMoney } from "@utils/client";
 
 const TYPE_OPTIONS = [
 	{ value: DiscountType.AMOUNT, label: "Amount (LKR)" },
 	{ value: DiscountType.PERCENT, label: "Percent (%)" },
 ];
-
-export const formatMoney = (value: number): string =>
-	new Intl.NumberFormat("en-US", { style: "currency", currency: "LKR" }).format(value);
 
 interface DiscountControlsProps {
 	label?: string;

@@ -1,6 +1,6 @@
 ---
-import { getSession } from "@lib/auth";
 import { LogOut, User } from "@lucide/astro";
+import { getSession } from "@utils/server";
 
 const session = await getSession(Astro.session);
 const user = session?.user;

@@ -14,7 +14,6 @@ import {
 	updateOrderStatusRequestDto,
 } from "@dto/service-order.dto";
 import type { ServiceOrder } from "@entities/service-order.entity";
-import { toPOJO } from "@lib/util";
 import type { StayBalance } from "@services/service-order.service";
 import {
 	addOrderItems,
@@ -28,6 +27,7 @@ import {
 	updateOrderItem,
 	updateOrderStatus,
 } from "@services/service-order.service";
+import { toPOJO } from "@utils/server";
 
 const server = {
 	// GET /orders

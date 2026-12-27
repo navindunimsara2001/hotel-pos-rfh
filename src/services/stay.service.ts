@@ -11,13 +11,11 @@ import {
 import { Customer } from "@entities/customer.entity";
 import { Stay } from "@entities/stay.entity";
 import { getRepository } from "@lib/db";
-import { paginate } from "@lib/pagination";
-import { generateId, round2 } from "@lib/util";
 import { StayStatus } from "@types";
+import { escapeRegex, round2 } from "@utils";
+import { generateId, paginate } from "@utils/server";
 import type { FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Between, LessThanOrEqual, Like, MoreThanOrEqual } from "typeorm";
-
-const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const getStays = async (rawParams: Partial<ListStaysParams> = {}): Promise<Paginated<Stay>> => {
 	const params = listStaysParamsDto.parse(rawParams);
@@ -70,7 +68,7 @@ export const getCustomerActiveStay = async (customerId: string): Promise<Stay | 
 
 // CHECK-IN. The room charge is typed in manually; the first history entry is logged here
 // (was previously a schema pre-validate hook). Returns null when the customer does not exist.
-export const createStay = async (input: StayRequest): Promise<Stay | null> => {
+export const createStay = async (input: StayRequest, testDateOverride?: Date): Promise<Stay | null> => {
 	const customerRepo = await getRepository(Customer);
 	const customer = await customerRepo.findOneBy({ id: input.customerId });
 	if (!customer) return null;
@@ -79,18 +77,18 @@ export const createStay = async (input: StayRequest): Promise<Stay | null> => {
 	const occupied = await stayRepo.findOne({ where: { roomNumber: input.roomNumber, status: StayStatus.CHECKED_IN } });
 	if (occupied) throw new Error(`Room ${input.roomNumber} is already occupied`);
 
-	const now = new Date();
+	const checkInAt = testDateOverride ?? new Date();
 	const stay = stayRepo.create({
 		id: generateId(),
 		...input,
 		guestName: customer.fullName,
-		checkInAt: now,
+		checkInAt,
 		roomChargeHistory: [
 			{
 				previousAmount: null,
 				newAmount: input.roomChargeTotal,
 				reason: "Entered at check-in",
-				changedAt: now,
+				changedAt: checkInAt,
 			},
 		],
 		advancePayments: [],

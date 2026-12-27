@@ -13,8 +13,8 @@ import {
 import { Bill, type BillLine } from "@entities/bill.entity";
 import { Stay } from "@entities/stay.entity";
 import { getRepository } from "@lib/db";
-import { num, round2 } from "@lib/util";
 import { BillStatus, BillType, Category, LineType, PaymentMethod, PaymentType, StayStatus } from "@types";
+import { num, round2 } from "@utils";
 import { Between, In, IsNull } from "typeorm";
 
 const REPORT_CATEGORIES: string[] = [LineType.ROOM, Category.DINING, Category.TOUR, Category.MASSAGE];

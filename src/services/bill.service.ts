@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import {
 	type AddPaymentRequest,
 	type CreateServiceBillRequest,
@@ -7,18 +6,15 @@ import {
 } from "@dto/bill.dto";
 import type { Paginated } from "@dto/paginated.dto";
 import { Bill } from "@entities/bill.entity";
+import { Stay } from "@entities/stay.entity";
 import { Customer } from "@entities/customer.entity";
 import { ServiceOrder } from "@entities/service-order.entity";
-import { Stay } from "@entities/stay.entity";
-import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
-import { paginate } from "@lib/pagination";
-import { generateId, num, round2 } from "@lib/util";
-import { BillStatus, BillType, DiscountType, LineType, OrderStatus, PaymentType, StayStatus } from "@types";
+import { BillStatus, BillType, DiscountType, LineType, OrderStatus, PaymentType,  StayStatus, } from "@types";
+import { escapeRegex, num, round2 } from "@utils";
+import { generateId, nextNumber, paginate } from "@utils/server";
 import type { DeepPartial, FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Like } from "typeorm";
-
-const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Recalculate totals from the lines. Service charge and tax are applied to everything
 // (room + services). Derives amountPaid / status from the embedded payments.
@@ -107,7 +103,7 @@ export const createServiceBill = async (input: CreateServiceBillRequest): Promis
 	const billNo = await nextNumber("INV", { withDate: false });
 
 	const lines = order.items.map((item) => ({
-		id: randomBytes(12).toString("hex"),
+		id: generateId(),
 		lineType: LineType.SERVICE,
 		category: item.category,
 		itemId: item.itemId,
@@ -154,7 +150,7 @@ export const addPayment = async (input: AddPaymentRequest): Promise<Bill> => {
 	}
 
 	bill.payments.push({
-		id: randomBytes(12).toString("hex"),
+		id: generateId(),
 		paymentType: input.paymentType,
 		method: input.method,
 		amount: num(input.amount),

@@ -12,11 +12,6 @@ export const localDateKey = () => {
 // MongoDB (ObjectId-shaped) and SQLite (text primary key).
 export const generateId = () => randomBytes(12).toString("hex");
 
-// toPrecision(15) strips float noise first (2500.555 * 100 = 250055.49999999997)
-// so half-cents round up.
-export const num = (v?: number | null) => (v === null || v === undefined ? 0 : v);
-export const round2 = (n: number): number => Math.round(Number((n * 100).toPrecision(15))) / 100;
-
 // TypeORM entities are class instances, not plain objects. Converting to POJO
 // before returning from server actions ensures clean serialization to the client.
 export const toPOJO = <T>(value: T): T => {

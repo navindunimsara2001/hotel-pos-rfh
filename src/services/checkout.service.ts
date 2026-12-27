@@ -2,10 +2,7 @@ import { Bill } from "@entities/bill.entity";
 import { Customer } from "@entities/customer.entity";
 import { ServiceOrder } from "@entities/service-order.entity";
 import { Stay } from "@entities/stay.entity";
-import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
-import { resolveLineDiscount } from "@lib/discount";
-import { generateId, num, round2 } from "@lib/util";
 import { applyCharges } from "@services/bill.service";
 import { getSettings } from "@services/setting.service";
 import {
@@ -19,6 +16,8 @@ import {
 	PaymentType,
 	StayStatus,
 } from "@types";
+import { num, resolveLineDiscount, round2 } from "@utils";
+import { generateId, nextNumber } from "@utils/server";
 import { IsNull } from "typeorm";
 
 export interface CheckoutResult {

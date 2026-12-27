@@ -1,7 +1,7 @@
 "use client";
 
 import { actions } from "astro:actions";
-import { DiscountControls, formatMoney } from "@components/custom/discount-controls";
+import { DiscountControls } from "@components/custom/discount-controls";
 import { StatusBadge } from "@components/custom/status-badge";
 import { useInvalidateQuery } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
@@ -14,6 +14,7 @@ import { Pencil, ReceiptText, RotateCcw, Trash2 } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 import { BillPrintButton } from "../ui/bill-print-button";
+import { formatMoney } from "@utils/client";
 
 interface StayLedgerDialogProps {
 	stay: { id: string; guestName: string; roomNumber: string; status: string } | null;

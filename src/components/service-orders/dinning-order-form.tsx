@@ -1,7 +1,7 @@
 "use client";
 
 import { actions } from "astro:actions";
-import { DiscountControls, formatMoney } from "@components/custom/discount-controls";
+import { DiscountControls } from "@components/custom/discount-controls";
 import { useQuery } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card";
@@ -9,8 +9,9 @@ import { Input } from "@components/ui/input";
 import { Label } from "@components/ui/label";
 import { ScrollArea } from "@components/ui/scroll-area";
 import { Switch } from "@components/ui/switch";
-import { resolveLineDiscount } from "@lib/discount";
 import { BillingMode, Category, DiscountType } from "@types";
+import { resolveLineDiscount } from "@utils";
+import { formatMoney } from "@utils/client";
 import { Minus, Plus, Search, ShoppingCart, Trash2, User } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";

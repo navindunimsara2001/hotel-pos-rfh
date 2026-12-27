@@ -1,5 +1,4 @@
 import { Stay } from "@entities/stay.entity";
-import { resolveLineDiscount } from "@lib/discount";
 import { addPayment, createServiceBill, getBillById } from "@services/bill.service";
 import { createCatalogItem } from "@services/catalog-item.service";
 import { checkoutStay } from "@services/checkout.service";
@@ -9,6 +8,7 @@ import { createServiceOrder, updateOrderItem } from "@services/service-order.ser
 import { createStay } from "@services/stay.service";
 import { getTestRepo } from "@test/setup";
 import { BillingMode, Category, DiscountType, DishType, LineType, PaymentMethod, PaymentType } from "@types";
+import { resolveLineDiscount } from "@utils";
 import { describe, expect, it } from "vitest";
 
 const customerInput = {

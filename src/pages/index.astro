@@ -1,5 +1,4 @@
 ---
-import { formatMoney } from "@components/reports/format";
 import { HOTEL_LOGO, HOTEL_NAME, HOTEL_NAME_ACCENT, HOTEL_NAME_PRIMARY, HOTEL_SUBTITLE } from "@constants";
 import MainLayout from "@layouts/MainLayout.astro";
 import { Bed, CalendarDays, ChartColumn, LogIn, Sandwich, Settings, Users, Wallet } from "@lucide/astro";
@@ -7,6 +6,7 @@ import { getBills } from "@services/bill.service";
 import { getDailyReport, getMonthlyReport } from "@services/report.service";
 import { getStays } from "@services/stay.service";
 import { BillStatus, BillType, StayStatus } from "@types";
+import { formatMoney } from "@utils/client";
 
 const monthly = await getMonthlyReport();
 const daily = await getDailyReport();

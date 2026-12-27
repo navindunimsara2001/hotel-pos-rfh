@@ -9,8 +9,8 @@ import {
 } from "@dto/bill.dto";
 import type { Paginated } from "@dto/paginated.dto";
 import type { Bill } from "@entities/bill.entity";
-import { toPOJO } from "@lib/util";
 import { addPayment, createServiceBill, getBillById, getBills, voidBill } from "@services/bill.service";
+import { toPOJO } from "@utils/server";
 
 const server = {
 	getBills: defineAction({

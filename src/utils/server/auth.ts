@@ -1,13 +1,12 @@
 import { Staff } from "@entities/staff.entity";
 import { getRepository } from "@lib/db";
-import { verifyPassword } from "@lib/password";
 import type { AstroSession } from "astro";
+import { verifyPassword } from "./password";
 
 export interface SessionUser {
 	id: string;
 	name: string;
 	email: string;
-	role: string;
 }
 
 export interface Session {
@@ -24,11 +23,11 @@ export async function getSession(session: AstroSession | undefined): Promise<Ses
 }
 
 export async function setSession(session: AstroSession, user: SessionUser): Promise<void> {
-	await session.set(SESSION_USER_KEY, user);
+	 session.set(SESSION_USER_KEY, user);
 }
 
 export async function clearSession(session: AstroSession): Promise<void> {
-	await session.destroy();
+	 session.destroy();
 }
 
 export async function authenticate(email: string, password: string): Promise<SessionUser | null> {
@@ -43,6 +42,5 @@ export async function authenticate(email: string, password: string): Promise<Ses
 		id: staff.id,
 		name: staff.fullName,
 		email: staff.email,
-		role: "Administrator",
 	};
 }

@@ -1,14 +1,12 @@
 "use client";
 
 import { actions } from "astro:actions";
-import { DiscountControls, formatMoney } from "@components/custom/discount-controls";
+import { DiscountControls } from "@components/custom/discount-controls";
 import { LabeledSelect } from "@components/custom/form/labeled-select";
 import { useWizard, Wizard } from "@components/custom/wizard";
-import { resolveLineDiscount } from "@lib/discount";
 import { DiscountType, PaymentMethod } from "@types";
-
-const num = (v?: number | null) => (v === null || v === undefined ? 0 : v);
-const round2 = (n: number): number => Math.round(Number((n * 100).toPrecision(15))) / 100;
+import { num, resolveLineDiscount, round2 } from "@utils";
+import { formatMoney } from "@utils/client";
 
 import * as React from "react";
 import { toast } from "sonner";
