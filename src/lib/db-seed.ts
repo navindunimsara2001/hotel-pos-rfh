@@ -1,5 +1,6 @@
 import { Staff } from "@entities/staff.entity";
-import { generateId, hashPassword } from "@utils/server";
+import { hashPassword } from "@utils/server/password";
+import { generateId } from "@utils/server/util";
 import type { DataSource } from "typeorm";
 import type { DbConfig } from "./db";
 

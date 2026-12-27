@@ -20,7 +20,9 @@ import {
 	StayStatus,
 } from "@types";
 import { resolveLineDiscount, round2 } from "@utils";
-import { generateId, hashPassword, nextNumber } from "@utils/server";
+import { nextNumber } from "@utils/server/counter";
+import { hashPassword } from "@utils/server/password";
+import { generateId } from "@utils/server/util";
 import type { DataSource } from "typeorm";
 import type { DbConfig } from "./db";
 

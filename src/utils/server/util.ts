@@ -1,5 +1,7 @@
 import { randomBytes } from "node:crypto";
 
+export { num, round2 } from "../number";
+
 export const localDateKey = () => {
 	const date = new Date();
 	const d = date.getDate();

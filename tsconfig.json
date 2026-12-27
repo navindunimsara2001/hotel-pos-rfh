@@ -33,6 +33,7 @@
       "@test/*": ["./src/test/*"],
       "@utils": ["./src/utils"],
       "@utils/server": ["./src/utils/server"],
+      "@utils/server/*": ["./src/utils/server/*"],
       "@utils/client": ["./src/utils/client"]
     }
   }
