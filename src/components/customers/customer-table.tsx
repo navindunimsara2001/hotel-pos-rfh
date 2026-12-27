@@ -89,13 +89,15 @@ export function CustomerTable({ initialData, initialTotal }: CustomerTableProps)
 				columns={CUSTOMER_COLUMNS}
 				query={customerQuery}
 				rowActions={rowActions}
-				addAction={{
-					label: "Add Customer",
-					onAdd: () => {
-						setEditingCustomer(undefined);
-						setOpenDialog(true);
+				addActions={[
+					{
+						label: "Add Customer",
+						onAdd: () => {
+							setEditingCustomer(undefined);
+							setOpenDialog(true);
+						},
 					},
-				}}
+				]}
 			/>
 		</div>
 	);

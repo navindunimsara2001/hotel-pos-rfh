@@ -15,10 +15,10 @@ export interface DataTableProps<T> {
 	isLoading?: boolean;
 	rowActions?: RowAction<T>[];
 	query: UseQueryResult<T>;
-	addAction?: {
+	addActions?: Array<{
 		label?: string;
 		onAdd: () => void;
-	};
+	}>;
 }
 
 export interface ColumnDef<T> {
@@ -45,7 +45,7 @@ const ROW_HEIGHT = "h-12";
 export function DataTable<T extends { id: string }>({
 	columns,
 	rowActions,
-	addAction,
+	addActions,
 	query: data,
 }: DataTableProps<T>) {
 	const canGoBack = data.query.page > 1;
@@ -98,13 +98,13 @@ export function DataTable<T extends { id: string }>({
 							</TableCell>
 						))}
 						{rowActions && (
-							<TableCell className="flex items-center gap-2">
+							<TableCell className="flex items-center gap-1">
 								{rowActions.map((action) => (
 									<Button
 										key={action.label}
 										variant={action.variant ?? "ghost"}
 										onClick={() => action.onClick(row)}
-										className={cn("p-1", action.className)}
+										className={cn("h-fit gap-1 rounded-md px-2 py-1 text-xs tracking-tight", action.className)}
 									>
 										{action.label}
 										<action.icon />
@@ -143,12 +143,13 @@ export function DataTable<T extends { id: string }>({
 			{/* Toolbar */}
 			<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-border bg-card px-4 py-3">
 				<div className="flex items-center gap-2">
-					{addAction && (
-						<Button variant="orange" size="default" onClick={addAction.onAdd}>
+					{addActions?.map((action, i) => (
+						// biome-ignore lint/suspicious/noArrayIndexKey: add actions are static
+						<Button key={i} variant="orange" size="default" onClick={action.onAdd}>
 							<Plus />
-							{addAction.label ?? "Add New"}
+							{action.label ?? "Add New"}
 						</Button>
-					)}
+					))}
 				</div>
 
 				<div className="flex flex-wrap items-center gap-3">

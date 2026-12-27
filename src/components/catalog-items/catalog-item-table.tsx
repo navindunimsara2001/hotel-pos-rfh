@@ -2,7 +2,7 @@ import { actions } from "astro:actions";
 import { DataTable } from "@components/custom/data-table";
 import { StatusBadge } from "@components/custom/status-badge";
 import { useMutation, useQuery } from "@components/hooks/use-query";
-import { Button } from "@components/ui/button";
+
 import type { CatalogItem, Dish, Massage, Tour } from "@entities/catalog-item.entity";
 import { CatalogItemSortBy, Category } from "@types";
 import { DeleteIcon, Edit3Icon } from "lucide-react";
@@ -115,12 +115,6 @@ export function CatalogItemTable({ initialData, initialTotal }: CatalogItemTable
 
 	return (
 		<div className="space-y-4">
-			<div className="flex flex-wrap gap-2">
-				<Button onClick={() => setOpenAddDish(true)}>Add Dish</Button>
-				<Button onClick={() => setOpenAddTour(true)}>Add Tour</Button>
-				<Button onClick={() => setOpenAddMassage(true)}>Add Massage</Button>
-			</div>
-
 			<DishForm open={openAddDish} onClose={onClose} />
 			<TourForm open={openAddTour} onClose={onClose} />
 			<MassageForm open={openAddMassage} onClose={onClose} />
@@ -139,7 +133,16 @@ export function CatalogItemTable({ initialData, initialTotal }: CatalogItemTable
 				</>
 			)}
 
-			<DataTable columns={CATALOG_ITEM_COLUMNS} query={catalogItemQuery} rowActions={rowActions} />
+			<DataTable
+				columns={CATALOG_ITEM_COLUMNS}
+				query={catalogItemQuery}
+				rowActions={rowActions}
+				addActions={[
+					{ label: "Add Dish", onAdd: () => setOpenAddDish(true) },
+					{ label: "Add Tour", onAdd: () => setOpenAddTour(true) },
+					{ label: "Add Massage", onAdd: () => setOpenAddMassage(true) },
+				]}
+			/>
 		</div>
 	);
 }

@@ -46,7 +46,6 @@ global.__ds ??= (async () => {
 	await seedDefaultStaff(ds);
 	console.log(`Seeding DB complete`);
 
-
 	return ds;
 })();
 

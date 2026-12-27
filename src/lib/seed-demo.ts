@@ -108,9 +108,9 @@ const payment = (
 export const seedDemoData = async (ds: DataSource): Promise<void> => {
 	const customerRepo = ds.getRepository(Customer);
 	if ((await customerRepo.count()) > 0) return;
-  if (!import.meta.env.DEV) return;
+	if (!import.meta.env.DEV) return;
 
-  console.log("Adding demo data.")
+	console.log("Adding demo data.");
 
 	const settingRepo = ds.getRepository(Setting);
 	const staffRepo = ds.getRepository(Staff);

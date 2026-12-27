@@ -17,9 +17,9 @@ export async function seedDefaultStaff(ds: DataSource): Promise<void> {
 
 	if (!DEFAULT_ADMIN_EMAIL || !DEFAULT_ADMIN_PASSWORD) {
 		throw new Error("No staff users and SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD not set ");
-  }
+	}
 
-  console.log("Created default admin user")
+	console.log("Created default admin user");
 
 	await staffRepo.save(
 		staffRepo.create({

@@ -90,13 +90,15 @@ export function StaffTable({ initialData, initialTotal }: StaffTableProps) {
 				columns={STAFF_COLUMNS}
 				query={staffQuery}
 				rowActions={rowActions}
-				addAction={{
-					label: "Add Staff",
-					onAdd: () => {
-						setEditingStaff(undefined);
-						setOpenDialog(true);
+				addActions={[
+					{
+						label: "Add Staff",
+						onAdd: () => {
+							setEditingStaff(undefined);
+							setOpenDialog(true);
+						},
 					},
-				}}
+				]}
 			/>
 		</div>
 	);
