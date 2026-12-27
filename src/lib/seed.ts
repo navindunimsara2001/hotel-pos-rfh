@@ -8,12 +8,14 @@ import { Staff } from "@entities/staff.entity";
 import { Stay } from "@entities/stay.entity";
 import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
+import { resolveLineDiscount } from "@lib/discount";
 import { hashPassword } from "@lib/password";
 import { generateId, round2 } from "@lib/util";
 import {
 	BillStatus,
 	BillType,
 	Category,
+	DiscountType,
 	DishType,
 	LineType,
 	OrderItemStatus,
@@ -49,6 +51,8 @@ type LineInput = {
 	description: string;
 	quantity: number;
 	unitPrice: number;
+	discountType?: DiscountType;
+	discountValue?: number;
 	discountAmount?: number;
 	serviceDate: Date;
 };
@@ -58,6 +62,8 @@ type BillLine = ReturnType<typeof makeLine>;
 const makeLine = (input: LineInput) => ({
 	id: generateId(),
 	...input,
+	discountType: input.discountType ?? DiscountType.AMOUNT,
+	discountValue: input.discountValue ?? input.discountAmount ?? 0,
 	discountAmount: round2(input.discountAmount ?? 0),
 	lineTotal: round2(input.quantity * input.unitPrice - (input.discountAmount ?? 0)),
 });
@@ -585,7 +591,7 @@ export const seedDemoData = async (): Promise<void> => {
 			customer: emma,
 			items: [
 				{ item: pizza, qty: 1 },
-				{ item: pasta, qty: 2 },
+				{ item: pasta, qty: 2, discountType: DiscountType.PERCENT, discountValue: 10 },
 				{ item: mango, qty: 2 },
 			],
 			method: PaymentMethod.CARD,
@@ -610,7 +616,7 @@ export const seedDemoData = async (): Promise<void> => {
 			customer: sunil,
 			items: [
 				{ item: swedish, qty: 1 },
-				{ item: aroma, qty: 1 },
+				{ item: aroma, qty: 1, discountType: DiscountType.AMOUNT, discountValue: 500 },
 			],
 			method: PaymentMethod.BANK_TRANSFER,
 			day: thisMonthDay(new Date().getDate(), 16),
@@ -618,7 +624,12 @@ export const seedDemoData = async (): Promise<void> => {
 	];
 
 	for (const spec of paidServiceSpecs) {
-		const lines = spec.items.map(({ item, qty }) =>
+		const resolvedItems = spec.items.map(({ item, qty, discountType, discountValue }) => ({
+			item,
+			qty,
+			...resolveLineDiscount(item.price, qty, { discountType, discountValue }),
+		}));
+		const lines = resolvedItems.map(({ item, qty, discountAmount, discountType, discountValue }) =>
 			makeLine({
 				lineType: LineType.SERVICE,
 				category: item.category,
@@ -627,6 +638,9 @@ export const seedDemoData = async (): Promise<void> => {
 				description: item.name,
 				quantity: qty,
 				unitPrice: item.price,
+				discountType,
+				discountValue,
+				discountAmount,
 				serviceDate: spec.day,
 			}),
 		);
@@ -648,7 +662,7 @@ export const seedDemoData = async (): Promise<void> => {
 			status: OrderStatus.COMPLETED,
 			createdAt: spec.day,
 			billId: bill.id,
-			items: spec.items.map(({ item, qty }) => ({ item, quantity: qty })),
+			items: resolvedItems.map(({ item, qty, discountAmount }) => ({ item, quantity: qty, discount: discountAmount })),
 		});
 	}
 

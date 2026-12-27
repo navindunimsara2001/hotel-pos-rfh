@@ -1,4 +1,5 @@
 import { round2 } from "@lib/util";
+import { DiscountType } from "@types";
 import { Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn } from "typeorm";
 
 @Entity()
@@ -75,6 +76,8 @@ export class Bill {
 		description: string;
 		quantity: number;
 		unitPrice: number;
+		discountType?: DiscountType;
+		discountValue?: number;
 		discountAmount: number;
 		lineTotal: number;
 		serviceDate: Date;
@@ -112,6 +115,8 @@ export interface BillLine {
 	description: string;
 	quantity: number;
 	unitPrice: number;
+	discountType?: DiscountType;
+	discountValue?: number;
 	discountAmount: number;
 	lineTotal: number;
 	serviceDate: Date;

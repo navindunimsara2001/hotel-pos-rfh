@@ -15,10 +15,11 @@ import { ServiceOrder } from "@entities/service-order.entity";
 import { Stay } from "@entities/stay.entity";
 import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
+import { resolveLineDiscount } from "@lib/discount";
 import { paginate } from "@lib/pagination";
 import { generateId, num, round2 } from "@lib/util";
 import { getSettings } from "@services/setting.service";
-import { BillingMode, Category, OrderItemStatus, OrderStatus, StayStatus } from "@types";
+import { BillingMode, Category, DiscountType, OrderItemStatus, OrderStatus, StayStatus } from "@types";
 import type { DeepPartial, FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Between, In, IsNull, LessThanOrEqual, Like, MoreThanOrEqual, Not } from "typeorm";
 
@@ -47,9 +48,11 @@ export const orderTotal = (order: ServiceOrder): number =>
 // Recalculate line totals for every item (was the pre-validate hook).
 const recalculateLineTotals = (items: ServiceOrder["items"]): void => {
 	for (const item of items) {
-		const total = round2(item.quantity * num(item.unitPrice) - num(item.discountAmount));
-		if (total < 0) throw new Error("Discount cannot exceed the line amount");
-		item.lineTotal = total;
+		const resolved = resolveLineDiscount(item.unitPrice, item.quantity, item);
+		item.discountType = resolved.discountType;
+		item.discountValue = resolved.discountValue;
+		item.discountAmount = resolved.discountAmount;
+		item.lineTotal = resolved.lineTotal;
 	}
 };
 
@@ -72,6 +75,8 @@ const buildItems = async (category: Category, requested: OrderItemRequest[]) => 
 			category: it.category,
 			quantity: r.quantity,
 			unitPrice: it.price,
+			discountType: r.discountType,
+			discountValue: r.discountValue ?? r.discountAmount ?? 0,
 			discountAmount: r.discountAmount ?? 0,
 			lineTotal: 0,
 			notes: r.notes,
@@ -184,7 +189,7 @@ export const searchCustomers = async (params: SearchCustomersParams): Promise<Se
 		if (mode == "checkout") {
 			// FIXME: optimize
 			const count = await stayRepo.count({
-				where: [{ customerId: c.id,status: StayStatus.CHECKED_IN }],
+				where: [{ customerId: c.id, status: StayStatus.CHECKED_IN }],
 			});
 			if (!count) {
 				continue;
@@ -280,9 +285,17 @@ export const updateOrderItem = async (
 	if (item.status === OrderItemStatus.CANCELLED) throw new Error("A cancelled item cannot be changed");
 
 	// Whitelist the fields, so nothing else can be mass-assigned.
-	const { quantity, discountAmount, notes, status: newStatus } = input;
+	const { quantity, discountType, discountValue, discountAmount, notes, status: newStatus } = input;
 	if (quantity !== undefined) item.quantity = quantity;
-	if (discountAmount !== undefined) item.discountAmount = discountAmount;
+	if (discountType !== undefined) item.discountType = discountType;
+	if (discountValue !== undefined) item.discountValue = discountValue;
+	if (discountAmount !== undefined) {
+		item.discountAmount = discountAmount;
+		if (discountType === undefined && discountValue === undefined) {
+			item.discountType = DiscountType.AMOUNT;
+			item.discountValue = discountAmount;
+		}
+	}
 	if (notes !== undefined) item.notes = notes;
 	if (newStatus !== undefined) {
 		if ((newStatus as unknown as OrderItemStatus) === OrderItemStatus.CANCELLED)
