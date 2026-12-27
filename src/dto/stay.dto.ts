@@ -23,7 +23,6 @@ export const stayRequestDto = z
 		customerId: objectId,
 		roomNumber: z.string().trim().min(1).max(10),
 		roomChargeTotal: z.coerce.number().min(0), // total room charge, entered manually
-		checkInAt: z.coerce.date().optional(),
 		expectedCheckOutDate: z.coerce.date().optional(),
 		externalReservationRef: z.string().trim().max(50).optional(),
 		notes: z.string().trim().max(500).optional(),

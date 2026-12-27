@@ -73,8 +73,7 @@ export const createStay = async (input: StayRequest, testDateOverride?: Date): P
 	if (!customer) return null;
 
 	const stayRepo = await getRepository(Stay);
-	const now = testDateOverride ?? new Date();
-	const checkInAt = input.checkInAt ?? now;
+	const checkInAt = testDateOverride ?? new Date();
 
 	const stay = stayRepo.create({
 		id: generateId(),

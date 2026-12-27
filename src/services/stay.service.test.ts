@@ -27,7 +27,6 @@ const customerInput: CustomerRequest = {
 const stayInput: Omit<StayRequest, "customerId"> = {
 	roomNumber: "101",
 	roomChargeTotal: 150,
-	checkInAt: new Date("2024-01-10T14:00:00.000Z"),
 	expectedCheckOutDate: new Date("2024-01-12T11:00:00.000Z"),
 	externalReservationRef: "EXT-1001",
 	notes: "VIP guest",
@@ -246,24 +245,30 @@ describe("stay service", () => {
 			const customerId = customer.id;
 
 			// Create stays with distinct checkInAt dates so the default sort is deterministic.
-			await createStay({
-				...stayInput,
-				customerId,
-				roomNumber: "101",
-				checkInAt: new Date("2024-01-10T14:00:00.000Z"),
-			});
-			await createStay({
-				...stayInput,
-				customerId,
-				roomNumber: "102",
-				checkInAt: new Date("2024-01-11T14:00:00.000Z"),
-			});
-			const third = await createStay({
-				...stayInput,
-				customerId,
-				roomNumber: "103",
-				checkInAt: new Date("2024-01-12T14:00:00.000Z"),
-			});
+			await createStay(
+				{
+					...stayInput,
+					customerId,
+					roomNumber: "101",
+				},
+				new Date("2024-01-10T14:00:00.000Z"),
+			);
+			await createStay(
+				{
+					...stayInput,
+					customerId,
+					roomNumber: "102",
+				},
+				new Date("2024-01-11T14:00:00.000Z"),
+			);
+			const third = await createStay(
+				{
+					...stayInput,
+					customerId,
+					roomNumber: "103",
+				},
+				new Date("2024-01-12T14:00:00.000Z"),
+			);
 			if (!third) throw new Error("createStay returned null");
 			await getTestRepo(Stay).update({ id: third.id }, { status: StayStatus.CHECKED_OUT });
 		});
