@@ -2,6 +2,7 @@
 import { ServiceOrderTable } from "@components/service-orders/service-order-table";
 import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
+import { LayoutDashboard } from "@lucide/astro";
 import { getServiceOrders } from "@services/service-order.service";
 import type { ServiceOrder } from "@types";
 
@@ -9,13 +10,11 @@ const orders = await getServiceOrders({ page: 1, limit: 10 });
 const paginated = orders as Paginated<ServiceOrder>;
 ---
 
-<MainLayout title="Service Orders">
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold">Service Orders</h1>
-        <p class="text-muted-foreground text-sm">
-            Manage dining, tour, and massage orders
-        </p>
-    </div>
+<MainLayout
+    title="Service Orders"
+    subtitle="Manage dining, tour, and massage orders"
+    icon={LayoutDashboard}
+>
     <ServiceOrderTable
         initialData={paginated.data}
         initialTotal={paginated.total}

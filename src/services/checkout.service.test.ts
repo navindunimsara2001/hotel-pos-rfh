@@ -4,9 +4,20 @@ import { createCatalogItem } from "@services/catalog-item.service";
 import { checkoutStay } from "@services/checkout.service";
 import { createCustomer } from "@services/customer.service";
 import { createServiceOrder } from "@services/service-order.service";
+import { updateSettings } from "@services/setting.service";
 import { addAdvancePayment, createStay } from "@services/stay.service";
 import { getTestRepo } from "@test/setup";
-import { BillingMode, BillType, Category, DishType, LineType, OrderStatus, PaymentMethod, StayStatus } from "@types";
+import {
+	BillingMode,
+	BillType,
+	Category,
+	DishType,
+	LineType,
+	OrderStatus,
+	PaymentMethod,
+	PaymentType,
+	StayStatus,
+} from "@types";
 import { describe, expect, it } from "vitest";
 
 const customerInput = {
@@ -61,7 +72,10 @@ describe("checkout service", () => {
 		expect(result.bill.lines[0].lineTotal).toBe(150);
 		expect(result.bill.subtotal).toBe(150);
 		expect(result.bill.grandTotal).toBe(150);
-		expect(result.bill.status).toBe("OPEN");
+		// Balance is paid in full at checkout, so the bill is settled.
+		expect(result.bill.status).toBe("PAID");
+		expect(result.bill.amountPaid).toBe(150);
+		expect((result.bill as unknown as { balanceDue: number }).balanceDue).toBe(0);
 
 		expect(result.stay.id).toBe(stay.id);
 		expect(result.stay.status).toBe(StayStatus.CHECKED_OUT);
@@ -111,10 +125,9 @@ describe("checkout service", () => {
 		const stay = await createStay({ ...stayInput, customerId: customer.id });
 		if (!stay) throw new Error("createStay returned null");
 
-		const result = await checkoutStay(stay.id, {
-			serviceChargePercent: 10,
-			taxPercent: 5,
-		});
+		await updateSettings({ serviceChargePercentage: 10, taxPercentage: 5 });
+
+		const result = await checkoutStay(stay.id);
 
 		// subtotal = 150, serviceCharge = 15, tax = (150 + 15) * 5% = 8.25, grandTotal = 173.25
 		expect(result.bill.subtotal).toBe(150);
@@ -136,16 +149,22 @@ describe("checkout service", () => {
 
 		const result = await checkoutStay(stay.id);
 
-		expect(result.bill.payments).toHaveLength(1);
+		expect(result.bill.payments).toHaveLength(2);
+		// Advance payment carried over + balance due collected at checkout.
 		expect(result.bill.payments[0]).toMatchObject({
 			paymentType: "ADVANCE",
 			method: PaymentMethod.CASH,
 			amount: 50,
 			referenceNo: "RCPT-001",
 		});
-		expect(result.bill.amountPaid).toBe(50);
-		expect((result.bill as unknown as { balanceDue: number }).balanceDue).toBe(100); // 150 - 50
-		expect(result.bill.status).toBe("PARTIALLY_PAID");
+		expect(result.bill.payments[1]).toMatchObject({
+			paymentType: PaymentType.BILL_PAYMENT,
+			method: PaymentMethod.CASH,
+			amount: 100,
+		});
+		expect(result.bill.amountPaid).toBe(150);
+		expect((result.bill as unknown as { balanceDue: number }).balanceDue).toBe(0);
+		expect(result.bill.status).toBe("PAID");
 	});
 
 	it("throws when the stay does not exist", async () => {

@@ -13,11 +13,11 @@ export const DEFAULT_ADMIN_PASSWORD = import.meta.env.SEED_ADMIN_PASSWORD;
 export async function seedDefaultStaff(): Promise<void> {
 	const staffRepo = await getRepository(Staff);
 	const existing = await staffRepo.count();
-  if (existing !== 0) return;
+	if (existing !== 0) return;
 
-  if (!DEFAULT_ADMIN_EMAIL || !DEFAULT_ADMIN_PASSWORD) {
-    throw new Error("No staff users and SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD not set ")
-  }
+	if (!DEFAULT_ADMIN_EMAIL || !DEFAULT_ADMIN_PASSWORD) {
+		throw new Error("No staff users and SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD not set ");
+	}
 
 	await staffRepo.save(
 		staffRepo.create({

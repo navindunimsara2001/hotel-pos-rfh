@@ -2,6 +2,7 @@
 import { CatalogItemTable } from "@components/catalog-items/catalog-item-table";
 import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
+import { ShoppingCart } from "@lucide/astro";
 import { getCatalogItems } from "@services/catalog-item.service";
 import type { CatalogItem } from "@types";
 
@@ -9,8 +10,11 @@ const catalogItems = await getCatalogItems({ page: 1, limit: 10 });
 const paginated = catalogItems as Paginated<CatalogItem>;
 ---
 
-<MainLayout title={"Catalog Items"}>
-    <h1 class="text-2xl font-bold mb-6">Catalog Items</h1>
+<MainLayout
+    title="Catalog Items"
+    subtitle="Manage items and services available for billing"
+    icon={ShoppingCart}
+>
     <CatalogItemTable
         initialData={paginated.data}
         initialTotal={paginated.total}

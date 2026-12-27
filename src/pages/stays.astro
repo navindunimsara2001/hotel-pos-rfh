@@ -1,8 +1,8 @@
 ---
-import { StayCheckoutDialog } from "@components/stays/stay-checkout-dialog";
 import { StayTable } from "@components/stays/stay-table";
 import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
+import { Bed } from "@lucide/astro";
 import { getStays } from "@services/stay.service";
 import type { Stay } from "@types";
 
@@ -10,27 +10,10 @@ const stays = await getStays({ page: 1, limit: 10 });
 const paginated = stays as Paginated<Stay>;
 ---
 
-<MainLayout title="Stays">
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold">Stays</h1>
-        <p class="text-muted-foreground text-sm">
-            Manage checked-in guests and rooms
-        </p>
-    </div>
+<MainLayout title="Stays" subtitle="Manage checked-in guests and rooms" icon={Bed}>
     <StayTable
         initialData={paginated.data}
         initialTotal={paginated.total}
-        onCheckout={(stayId) => {
-            window.dispatchEvent(
-                new CustomEvent("open-checkout-dialog", { detail: stayId }),
-            );
-        }}
-        client:load
-    />
-    <StayCheckoutDialog
-        onComplete={() => {
-            window.dispatchEvent(new CustomEvent("reload-stays"));
-        }}
         client:load
     />
 </MainLayout>
