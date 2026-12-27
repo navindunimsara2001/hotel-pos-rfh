@@ -1,23 +1,9 @@
 import { sequence } from "astro:middleware";
 import { getSession } from "@lib/auth";
-import { connectDb } from "@lib/db";
-import { seedDefaultStaff, seedDemoData } from "@lib/seed";
 import type { MiddlewareHandler } from "astro";
 
 const PUBLIC_PATHS = ["/login", "/logout"];
 const ASSET_PREFIXES = ["/_astro", "/favicon", "/logo.svg"];
-
-let hasSeeded = false;
-let demoSeed = undefined;
-
-const connectDbMiddlewate: MiddlewareHandler = async (_, next) => {
-	await connectDb();
-	if (import.meta.env.DEV) {
-		demoSeed ??= seedDemoData();
-		await demoSeed;
-	}
-	return await next();
-};
 
 const auth: MiddlewareHandler = async (context, next) => {
 	const pathname = new URL(context.request.url).pathname;
@@ -25,12 +11,6 @@ const auth: MiddlewareHandler = async (context, next) => {
 	// Static assets are always public.
 	if (ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
 		return await next();
-	}
-
-	// Seed a default admin account so there is at least one login.
-	if (!hasSeeded) {
-		hasSeeded = true;
-		await seedDefaultStaff();
 	}
 
 	// Auth routes are public; redirect already-authenticated users away from login.
@@ -57,4 +37,4 @@ const auth: MiddlewareHandler = async (context, next) => {
 	return await next();
 };
 
-export const onRequest = sequence(connectDbMiddlewate, auth);
+export const onRequest = sequence(auth);
