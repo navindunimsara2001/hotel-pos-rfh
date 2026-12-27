@@ -1,9 +1,15 @@
 "use client";
 
 import { actions } from "astro:actions";
+import { DiscountControls, formatMoney } from "@components/custom/discount-controls";
 import { LabeledSelect } from "@components/custom/form/labeled-select";
 import { useWizard, Wizard } from "@components/custom/wizard";
-import { PaymentMethod } from "@types";
+import { resolveLineDiscount } from "@lib/discount";
+import { DiscountType, PaymentMethod } from "@types";
+
+const num = (v?: number | null) => (v === null || v === undefined ? 0 : v);
+const round2 = (n: number): number => Math.round(Number((n * 100).toPrecision(15))) / 100;
+
 import * as React from "react";
 import { toast } from "sonner";
 
@@ -46,21 +52,30 @@ const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
 	{ value: PaymentMethod.OTHER, label: "Other" },
 ];
 
-function formatMoney(n: number): string {
-	return new Intl.NumberFormat("en-US", { style: "currency", currency: "LKR" }).format(n);
-}
-
 export function CheckoutBillStep() {
 	const { getStepData } = useWizard();
 	const [submitting, setSubmitting] = React.useState(false);
 	const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethod>(PaymentMethod.CASH);
+	const [roomDiscountType, setRoomDiscountType] = React.useState<DiscountType>(DiscountType.AMOUNT);
+	const [roomDiscountValue, setRoomDiscountValue] = React.useState(0);
 
 	const search = getStepData<SearchData | null>("search");
 	const stay = search?.stay ?? null;
 	const summary = search?.summary ?? null;
 
-	// All monetary values are calculated by the backend in getStayCheckoutSummary
-	// and checkoutStay; the frontend only displays them.
+	// Preview the totals with the room discount; checkoutStay recomputes them authoritatively.
+	const roomDiscount = summary
+		? resolveLineDiscount(summary.roomChargeTotal, 1, {
+				discountType: roomDiscountType,
+				discountValue: roomDiscountValue,
+			})
+		: null;
+	const runningTotal = summary && roomDiscount ? round2(num(summary.unbilledServices) + roomDiscount.lineTotal) : 0;
+	const serviceCharge = summary ? round2((runningTotal * num(summary.serviceChargePercent)) / 100) : 0;
+	const taxAmount = summary ? round2(((runningTotal + serviceCharge) * num(summary.taxPercent)) / 100) : 0;
+	const grandTotal = round2(runningTotal + serviceCharge + taxAmount);
+	const balanceDue = summary ? round2(grandTotal - num(summary.advancePaid)) : 0;
+
 	const canNext = !!stay && !!summary && !submitting;
 
 	const onNext = async () => {
@@ -71,15 +86,17 @@ export function CheckoutBillStep() {
 			const result = await actions.checkoutStay({
 				stayId: stay.id,
 				paymentMethod,
+				roomDiscountType,
+				roomDiscountValue,
 			});
 			if (result.error) {
 				toast.error(result.error.message ?? "Checkout failed");
 				setSubmitting(false);
 				return;
 			}
-			const checkoutResult = result.data as { bill: { id: string } };
+			const checkoutResult = result.data as { bill: { id: string; grandTotal: number } };
 			toast.success("Stay checked out successfully");
-			return { billId: checkoutResult.bill.id };
+			return { billId: checkoutResult.bill.id, grandTotal: checkoutResult.bill.grandTotal };
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : "Checkout failed");
 			setSubmitting(false);
@@ -115,6 +132,15 @@ export function CheckoutBillStep() {
 								<span className="text-muted-foreground">Room charge</span>
 								<span>{formatMoney(summary.roomChargeTotal)}</span>
 							</div>
+							{roomDiscount && roomDiscount.discountAmount > 0 && (
+								<div className="flex justify-between text-sm text-[var(--teal-ink)]">
+									<span>
+										Room discount (
+										{roomDiscount.discountType === DiscountType.PERCENT ? `${roomDiscount.discountValue}%` : "Amount"})
+									</span>
+									<span>- {formatMoney(roomDiscount.discountAmount)}</span>
+								</div>
+							)}
 							{summary.byCategory.map((cat: { category: string; total: number; count: number }) => (
 								<div key={cat.category} className="flex justify-between text-sm">
 									<span className="text-muted-foreground">
@@ -127,6 +153,14 @@ export function CheckoutBillStep() {
 								<p className="text-sm text-muted-foreground">No unbilled service charges</p>
 							)}
 						</div>
+						<DiscountControls
+							label="Room discount"
+							type={roomDiscountType}
+							value={roomDiscountValue}
+							gross={summary.roomChargeTotal}
+							onTypeChange={setRoomDiscountType}
+							onValueChange={setRoomDiscountValue}
+						/>
 						<div className="space-y-1 border-t pt-2">
 							<div className="flex justify-between text-sm">
 								<span>Unbilled services</span>
@@ -134,15 +168,15 @@ export function CheckoutBillStep() {
 							</div>
 							<div className="flex justify-between text-sm font-medium">
 								<span>Running total</span>
-								<span>{formatMoney(summary.runningTotal)}</span>
+								<span>{formatMoney(runningTotal)}</span>
 							</div>
 							<div className="flex justify-between text-sm">
 								<span className="text-muted-foreground">Service charge ({summary.serviceChargePercent}%)</span>
-								<span>{formatMoney(summary.serviceCharge)}</span>
+								<span>{formatMoney(serviceCharge)}</span>
 							</div>
 							<div className="flex justify-between text-sm">
 								<span className="text-muted-foreground">Tax ({summary.taxPercent}%)</span>
-								<span>{formatMoney(summary.taxAmount)}</span>
+								<span>{formatMoney(taxAmount)}</span>
 							</div>
 							<div className="flex justify-between text-sm">
 								<span className="text-muted-foreground">Advance paid</span>
@@ -150,7 +184,7 @@ export function CheckoutBillStep() {
 							</div>
 							<div className="flex justify-between text-sm font-semibold">
 								<span>Total</span>
-								<span>{formatMoney(summary.grandTotal)}</span>
+								<span>{formatMoney(grandTotal)}</span>
 							</div>
 						</div>
 					</div>
@@ -165,8 +199,8 @@ export function CheckoutBillStep() {
 							className="w-full"
 						/>
 						<p className="text-sm text-muted-foreground">
-							The remaining balance of {formatMoney(summary.balanceDue)} will be collected as a {paymentMethod} payment
-							on checkout.
+							The remaining balance of {formatMoney(balanceDue)} will be collected as a {paymentMethod} payment on
+							checkout.
 						</p>
 					</div>
 				</div>

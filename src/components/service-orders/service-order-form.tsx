@@ -1,6 +1,7 @@
 "use client";
 
 import { actions } from "astro:actions";
+import { DiscountControls, formatMoney } from "@components/custom/discount-controls";
 import { useQuery } from "@components/hooks/use-query";
 import { Button } from "@components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card";
@@ -9,7 +10,8 @@ import { Label } from "@components/ui/label";
 import { ScrollArea } from "@components/ui/scroll-area";
 import { Switch } from "@components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/ui/tabs";
-import { BillingMode, Category } from "@types";
+import { resolveLineDiscount } from "@lib/discount";
+import { BillingMode, Category, DiscountType } from "@types";
 import { Minus, Plus, Search, ShoppingCart, Trash2, User } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
@@ -22,7 +24,8 @@ interface CartItem {
 	name: string;
 	price: number;
 	quantity: number;
-	discountAmount: number;
+	discountType: DiscountType;
+	discountValue: number;
 	notes: string;
 }
 
@@ -79,7 +82,8 @@ export function ServiceOrderForm() {
 				items: cart.map((item) => ({
 					itemId: item.itemId,
 					quantity: item.quantity,
-					discountAmount: item.discountAmount,
+					discountType: item.discountType,
+					discountValue: item.discountValue,
 					notes: item.notes,
 				})),
 			});
@@ -130,7 +134,8 @@ export function ServiceOrderForm() {
 					name: item.name,
 					price: Number(item.price),
 					quantity: 1,
-					discountAmount: 0,
+					discountType: DiscountType.AMOUNT,
+					discountValue: 0,
 					notes: "",
 				},
 			]);
@@ -146,7 +151,11 @@ export function ServiceOrderForm() {
 		setCart(cart.map((c) => (c.itemId === itemId ? { ...c, quantity } : c)));
 	};
 
-	const total = cart.reduce((sum, item) => sum + item.quantity * item.price - item.discountAmount, 0);
+	const updateDiscount = (itemId: string, patch: Partial<Pick<CartItem, "discountType" | "discountValue">>) => {
+		setCart(cart.map((c) => (c.itemId === itemId ? { ...c, ...patch } : c)));
+	};
+
+	const total = cart.reduce((sum, item) => sum + resolveLineDiscount(item.price, item.quantity, item).lineTotal, 0);
 
 	const handleBillingModeChange = (value: BillingMode | null) => {
 		if (value === null) return;
@@ -323,47 +332,60 @@ export function ServiceOrderForm() {
 									<div className="py-4 text-center text-sm text-muted-foreground">No items added</div>
 								) : (
 									cart.map((item) => (
-										<div key={item.itemId} className="flex items-center gap-2 rounded-md border p-2">
-											<div className="min-w-0 flex-1">
-												<div className="truncate text-sm font-medium">{item.name}</div>
-												<div className="text-sm text-muted-foreground">LKR {item.price.toFixed(2)} each</div>
+										<div key={item.itemId} className="space-y-2 rounded-md border border-teal-border p-2.5">
+											<div className="flex items-center gap-2">
+												<div className="min-w-0 flex-1">
+													<div className="truncate text-sm font-medium">{item.name}</div>
+													<div className="text-xs text-muted-foreground">
+														LKR {item.price.toFixed(2)} each ·{" "}
+														{formatMoney(resolveLineDiscount(item.price, item.quantity, item).lineTotal)}
+													</div>
+												</div>
+												<div className="flex items-center gap-1">
+													<Button
+														type="button"
+														variant="outline"
+														size="icon-sm"
+														onClick={() => updateQuantity(item.itemId, Math.max(1, item.quantity - 1))}
+														className="p-1"
+													>
+														<Minus className="h-3 w-3" />
+													</Button>
+													<Input
+														type="text"
+														readOnly
+														value={item.quantity}
+														onChange={(e) => updateQuantity(item.itemId, Math.max(1, Number(e.target.value) || 1))}
+														className="h-9 w-14 text-center text-sm"
+													/>
+													<Button
+														type="button"
+														variant="outline"
+														size="icon-sm"
+														onClick={() => updateQuantity(item.itemId, item.quantity + 1)}
+														className="p-1"
+													>
+														<Plus className="h-3 w-3" />
+													</Button>
+													<Button
+														type="button"
+														variant="destructive"
+														size="icon-sm"
+														onClick={() => removeFromCart(item.itemId)}
+														className="p-1"
+													>
+														<Trash2 className="h-3 w-3" />
+													</Button>
+												</div>
 											</div>
-											<div className="flex items-center gap-1">
-												<Button
-													type="button"
-													variant="outline"
-													size="icon-sm"
-													onClick={() => updateQuantity(item.itemId, Math.max(1, item.quantity - 1))}
-													className="p-1"
-												>
-													<Minus className="h-3 w-3" />
-												</Button>
-												<Input
-													type="text"
-													readOnly
-													value={item.quantity}
-													onChange={(e) => updateQuantity(item.itemId, Math.max(1, Number(e.target.value) || 1))}
-													className="h-9 w-14 text-center text-sm"
-												/>
-												<Button
-													type="button"
-													variant="outline"
-													size="icon-sm"
-													onClick={() => updateQuantity(item.itemId, item.quantity + 1)}
-													className="p-1"
-												>
-													<Plus className="h-3 w-3" />
-												</Button>
-											</div>
-											<Button
-												type="button"
-												variant="destructive"
-												size="icon-sm"
-												onClick={() => removeFromCart(item.itemId)}
-												className="p-1"
-											>
-												<Trash2 className="h-3 w-3" />
-											</Button>
+											<DiscountControls
+												label="Discount"
+												type={item.discountType}
+												value={item.discountValue}
+												gross={item.price * item.quantity}
+												onTypeChange={(discountType) => updateDiscount(item.itemId, { discountType })}
+												onValueChange={(discountValue) => updateDiscount(item.itemId, { discountValue })}
+											/>
 										</div>
 									))
 								)}

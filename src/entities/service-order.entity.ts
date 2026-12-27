@@ -1,4 +1,4 @@
-import { OrderItemStatus } from "@types";
+import { DiscountType, OrderItemStatus } from "@types";
 import { Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn } from "typeorm";
 
 @Entity()
@@ -59,6 +59,8 @@ export interface OrderItem {
 	category: string;
 	quantity: number;
 	unitPrice: number;
+	discountType?: DiscountType;
+	discountValue?: number;
 	discountAmount: number;
 	lineTotal: number;
 	notes?: string;

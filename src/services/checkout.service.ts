@@ -4,12 +4,14 @@ import { ServiceOrder } from "@entities/service-order.entity";
 import { Stay } from "@entities/stay.entity";
 import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
+import { resolveLineDiscount } from "@lib/discount";
 import { generateId, num, round2 } from "@lib/util";
 import { applyCharges } from "@services/bill.service";
 import { getSettings } from "@services/setting.service";
 import {
 	BillStatus,
 	BillType,
+	DiscountType,
 	LineType,
 	OrderItemStatus,
 	OrderStatus,
@@ -36,6 +38,8 @@ interface BillLineInput {
 	description: string;
 	quantity: number;
 	unitPrice: number;
+	discountType?: DiscountType;
+	discountValue?: number;
 	discountAmount?: number;
 	lineTotal: number;
 	serviceDate: Date;
@@ -49,11 +53,18 @@ interface BillLineInput {
 type CheckoutStayOptions = {
 	paymentMethod?: string;
 	paymentType?: string;
+	roomDiscountType?: string;
+	roomDiscountValue?: number;
 };
 
 export const checkoutStay = async (stayId: string, options: CheckoutStayOptions = {}): Promise<CheckoutResult> => {
 	const settings = await getSettings();
-	const { paymentMethod = PaymentMethod.CASH, paymentType = PaymentType.BILL_PAYMENT } = options;
+	const {
+		paymentMethod = PaymentMethod.CASH,
+		paymentType = PaymentType.BILL_PAYMENT,
+		roomDiscountType = DiscountType.AMOUNT,
+		roomDiscountValue = 0,
+	} = options;
 	const serviceChargePercent = settings.serviceChargePercentage;
 	const taxPercent = settings.taxPercentage;
 	const stayRepo = await getRepository(Stay);
@@ -77,15 +88,24 @@ export const checkoutStay = async (stayId: string, options: CheckoutStayOptions 
 	const checkOutAt = new Date();
 	const nights = Math.max(1, Math.ceil((checkOutAt.getTime() - stay.checkInAt.getTime()) / (1000 * 60 * 60 * 24)));
 
+	const roomCharge = num(stay.roomChargeTotal);
+	const roomDiscount = resolveLineDiscount(roomCharge, 1, {
+		discountType: roomDiscountType,
+		discountValue: roomDiscountValue,
+	});
+
 	const lines: BillLineInput[] = [
-		// ROOM line: the stay's room charge.
+		// ROOM line: the stay's room charge, with optional amount/percentage discount.
 		{
 			id: generateId(),
 			lineType: LineType.ROOM,
 			description: "Room charge",
 			quantity: 1,
-			unitPrice: num(stay.roomChargeTotal),
-			lineTotal: num(stay.roomChargeTotal),
+			unitPrice: roomCharge,
+			discountType: roomDiscount.discountType,
+			discountValue: roomDiscount.discountValue,
+			discountAmount: roomDiscount.discountAmount,
+			lineTotal: roomDiscount.lineTotal,
 			serviceDate: checkOutAt,
 		},
 	];
@@ -108,6 +128,8 @@ export const checkoutStay = async (stayId: string, options: CheckoutStayOptions 
 				description: item.name,
 				quantity: item.quantity,
 				unitPrice: num(item.unitPrice),
+				discountType: item.discountType ?? DiscountType.AMOUNT,
+				discountValue: item.discountValue ?? num(item.discountAmount),
 				discountAmount: num(item.discountAmount),
 				lineTotal: num(item.lineTotal),
 				serviceDate: checkOutAt,

@@ -16,6 +16,8 @@ interface BillLine {
 	description: string;
 	quantity: number;
 	unitPrice: number;
+	discountType?: string;
+	discountValue?: number;
 	discountAmount: number;
 	lineTotal: number;
 	serviceDate: Date;
@@ -425,7 +427,11 @@ const balanceDue = bill ? round2(Math.max(num(bill.grandTotal) - num(bill.amount
 								</td>
 								<td class="text-center">{line.quantity}</td>
 								<td class="text-right">{formatMoney(line.unitPrice)}</td>
-								<td class="text-right">{formatMoney(line.discountAmount)}</td>
+								<td class="text-right">
+									{line.discountAmount > 0
+										? `${line.discountType === "PERCENT" ? `${line.discountValue}% ` : ""}- ${formatMoney(line.discountAmount)}`
+										: formatMoney(0)}
+								</td>
 								<td class="text-right">{formatMoney(line.lineTotal)}</td>
 							</tr>
 						))}

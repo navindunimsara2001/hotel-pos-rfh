@@ -7,12 +7,14 @@ import { Setting } from "@entities/setting.entity";
 import { Staff } from "@entities/staff.entity";
 import { Stay } from "@entities/stay.entity";
 import { nextNumber } from "@lib/counter";
+import { resolveLineDiscount } from "@lib/discount";
 import { hashPassword } from "@lib/password";
 import { round2 } from "@lib/util";
 import {
 	BillStatus,
 	BillType,
 	Category,
+	DiscountType,
 	DishType,
 	LineType,
 	OrderItemStatus,
@@ -22,6 +24,7 @@ import {
 	StayStatus,
 } from "@types";
 import type { DataSource } from "typeorm";
+import { DEFAULT_ADMIN_PASSWORD, seedDefaultStaff } from "./seed";
 import { generateId } from "./util";
 
 const daysAgo = (days: number, hour = 12): Date => {
@@ -47,6 +50,8 @@ type LineInput = {
 	description: string;
 	quantity: number;
 	unitPrice: number;
+	discountType?: DiscountType;
+	discountValue?: number;
 	discountAmount?: number;
 	serviceDate: Date;
 };
@@ -56,6 +61,8 @@ type BillLine = ReturnType<typeof makeLine>;
 const makeLine = (input: LineInput) => ({
 	id: generateId(),
 	...input,
+	discountType: input.discountType ?? DiscountType.AMOUNT,
+	discountValue: input.discountValue ?? input.discountAmount ?? 0,
 	discountAmount: round2(input.discountAmount ?? 0),
 	lineTotal: round2(input.quantity * input.unitPrice - (input.discountAmount ?? 0)),
 });
@@ -108,9 +115,6 @@ const payment = (
 export const seedDemoData = async (ds: DataSource): Promise<void> => {
 	const customerRepo = ds.getRepository(Customer);
 	if ((await customerRepo.count()) > 0) return;
-	if (!import.meta.env.DEV) return;
-
-	console.log("Adding demo data.");
 
 	const settingRepo = ds.getRepository(Setting);
 	const staffRepo = ds.getRepository(Staff);
@@ -135,28 +139,34 @@ export const seedDemoData = async (ds: DataSource): Promise<void> => {
 		}),
 	);
 
-	const demoPassword = await hashPassword("password");
+	// ensure admin user is created
+	await seedDefaultStaff(ds);
 
+	if (!DEFAULT_ADMIN_PASSWORD) {
+		throw new Error("DEFAULT_ADMIN_PASSWORD not set");
+	}
+
+	const demoPasswordHash = await hashPassword(DEFAULT_ADMIN_PASSWORD);
 	await staffRepo.save([
 		staffRepo.create({
 			id: generateId(),
 			fullName: "Nimal Perera",
 			email: "nimal@hotelpos.lk",
-			password: demoPassword,
+			password: demoPasswordHash,
 			active: true,
 		}),
 		staffRepo.create({
 			id: generateId(),
 			fullName: "Kavindi Silva",
 			email: "kavindi@hotelpos.lk",
-			password: demoPassword,
+			password: demoPasswordHash,
 			active: true,
 		}),
 		staffRepo.create({
 			id: generateId(),
 			fullName: "Rohan Fernando",
 			email: "rohan@hotelpos.lk",
-			password: demoPassword,
+			password: demoPasswordHash,
 			active: true,
 		}),
 	]);
@@ -580,7 +590,7 @@ export const seedDemoData = async (ds: DataSource): Promise<void> => {
 			customer: emma,
 			items: [
 				{ item: pizza, qty: 1 },
-				{ item: pasta, qty: 2 },
+				{ item: pasta, qty: 2, discountType: DiscountType.PERCENT, discountValue: 10 },
 				{ item: mango, qty: 2 },
 			],
 			method: PaymentMethod.CARD,
@@ -605,7 +615,7 @@ export const seedDemoData = async (ds: DataSource): Promise<void> => {
 			customer: sunil,
 			items: [
 				{ item: swedish, qty: 1 },
-				{ item: aroma, qty: 1 },
+				{ item: aroma, qty: 1, discountType: DiscountType.AMOUNT, discountValue: 500 },
 			],
 			method: PaymentMethod.BANK_TRANSFER,
 			day: thisMonthDay(new Date().getDate(), 16),
@@ -613,7 +623,12 @@ export const seedDemoData = async (ds: DataSource): Promise<void> => {
 	];
 
 	for (const spec of paidServiceSpecs) {
-		const lines = spec.items.map(({ item, qty }) =>
+		const resolvedItems = spec.items.map(({ item, qty, discountType, discountValue }) => ({
+			item,
+			qty,
+			...resolveLineDiscount(item.price, qty, { discountType, discountValue }),
+		}));
+		const lines = resolvedItems.map(({ item, qty, discountAmount, discountType, discountValue }) =>
 			makeLine({
 				lineType: LineType.SERVICE,
 				category: item.category,
@@ -622,6 +637,9 @@ export const seedDemoData = async (ds: DataSource): Promise<void> => {
 				description: item.name,
 				quantity: qty,
 				unitPrice: item.price,
+				discountType,
+				discountValue,
+				discountAmount,
 				serviceDate: spec.day,
 			}),
 		);
@@ -643,7 +661,7 @@ export const seedDemoData = async (ds: DataSource): Promise<void> => {
 			status: OrderStatus.COMPLETED,
 			createdAt: spec.day,
 			billId: bill.id,
-			items: spec.items.map(({ item, qty }) => ({ item, quantity: qty })),
+			items: resolvedItems.map(({ item, qty, discountAmount }) => ({ item, quantity: qty, discount: discountAmount })),
 		});
 	}
 

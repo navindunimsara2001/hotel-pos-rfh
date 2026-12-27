@@ -13,7 +13,7 @@ import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
 import { paginate } from "@lib/pagination";
 import { generateId, num, round2 } from "@lib/util";
-import { BillStatus, BillType, LineType, OrderStatus, PaymentType } from "@types";
+import { BillStatus, BillType, DiscountType, LineType, OrderStatus, PaymentType } from "@types";
 import type { DeepPartial, FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Like } from "typeorm";
 
@@ -116,6 +116,8 @@ export const createServiceBill = async (input: CreateServiceBillRequest): Promis
 		description: item.name,
 		quantity: item.quantity,
 		unitPrice: num(item.unitPrice),
+		discountType: item.discountType ?? DiscountType.AMOUNT,
+		discountValue: item.discountValue ?? num(item.discountAmount),
 		discountAmount: num(item.discountAmount),
 		lineTotal: num(item.lineTotal),
 		serviceDate: new Date(),

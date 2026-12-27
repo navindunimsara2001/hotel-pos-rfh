@@ -4,6 +4,11 @@ export enum Category {
 	MASSAGE = "MASSAGE",
 }
 
+export enum DiscountType {
+	AMOUNT = "AMOUNT",
+	PERCENT = "PERCENT",
+}
+
 export enum StayStatus {
 	CHECKED_IN = "CHECKED_IN",
 	CHECKED_OUT = "CHECKED_OUT",

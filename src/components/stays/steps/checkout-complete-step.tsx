@@ -15,7 +15,7 @@ type SearchData = {
 export function CheckoutCompleteStep() {
 	const { getStepData } = useWizard();
 	const search = getStepData<SearchData | null>("search");
-	const checkout = getStepData<{ billId: string } | null>("checkout");
+	const checkout = getStepData<{ billId: string; grandTotal?: number } | null>("checkout");
 	const stay = search?.stay ?? null;
 	const summary = search?.summary ?? null;
 	const billId = checkout?.billId ?? null;
@@ -39,7 +39,7 @@ export function CheckoutCompleteStep() {
 					<div className="space-y-1 border-t pt-2">
 						<div className="flex justify-between text-sm font-semibold">
 							<span>Total</span>
-							<span>{formatMoney(summary.grandTotal)}</span>
+							<span>{formatMoney(checkout?.grandTotal ?? summary.grandTotal)}</span>
 						</div>
 					</div>
 					<div className="flex flex-col gap-2 pt-6 sm:flex-row sm:items-center sm:justify-between">

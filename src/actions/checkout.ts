@@ -15,6 +15,8 @@ const server = {
 				await checkoutStay(input.stayId, {
 					paymentMethod: input.paymentMethod,
 					paymentType: input.paymentType,
+					roomDiscountType: input.roomDiscountType,
+					roomDiscountValue: input.roomDiscountValue,
 				}),
 			);
 		},

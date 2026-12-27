@@ -1,5 +1,5 @@
 import { paginationParamsSchema } from "@dto/paginated.dto";
-import { BillingMode, Category, OrderItemStatus, OrderStatus, ServiceOrderSortBy } from "@types";
+import { BillingMode, Category, DiscountType, OrderItemStatus, OrderStatus, ServiceOrderSortBy } from "@types";
 import { z } from "zod";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id");
@@ -9,12 +9,20 @@ export const orderItemParamDto = z.object({ id: objectId, itemId: objectId });
 
 // One line of a request: only the catalog id and quantity are sent.
 // Name, code, category and price are copied from the catalog on the server.
-export const orderItemRequestDto = z.object({
-	itemId: objectId,
-	quantity: z.coerce.number().int().min(1).default(1),
-	discountAmount: z.coerce.number().min(0).default(0),
-	notes: z.string().trim().max(255).optional(),
-});
+export const orderItemRequestDto = z
+	.object({
+		itemId: objectId,
+		quantity: z.coerce.number().int().min(1).default(1),
+		discountType: z.enum(DiscountType).optional(),
+		discountValue: z.coerce.number().min(0).optional(),
+		discountAmount: z.coerce.number().min(0).optional(),
+		notes: z.string().trim().max(255).optional(),
+	})
+	.superRefine((v, ctx) => {
+		if (v.discountType === DiscountType.PERCENT && (v.discountValue ?? 0) > 100) {
+			ctx.addIssue({ code: "custom", path: ["discountValue"], message: "Discount percentage cannot exceed 100%" });
+		}
+	});
 export type OrderItemRequest = z.infer<typeof orderItemRequestDto>;
 
 // ---- POST /orders
@@ -57,15 +65,23 @@ export const addOrderItemsRequestDto = z.object({
 export type AddOrderItemsRequest = z.infer<typeof addOrderItemsRequestDto>;
 
 // ---- PATCH /orders/:id/items/:itemId   (cancelling has its own endpoint)
-export const updateOrderItemRequestDto = z.object({
-	quantity: z.coerce.number().int().min(1).optional(),
-	discountAmount: z.coerce.number().min(0).optional(),
-	notes: z.string().trim().max(255).optional(),
-	status: z
-		.nativeEnum(OrderItemStatus)
-		.refine((s) => s !== OrderItemStatus.CANCELLED, "Use the cancel endpoint to cancel an item")
-		.optional(),
-});
+export const updateOrderItemRequestDto = z
+	.object({
+		quantity: z.coerce.number().int().min(1).optional(),
+		discountType: z.enum(DiscountType).optional(),
+		discountValue: z.coerce.number().min(0).optional(),
+		discountAmount: z.coerce.number().min(0).optional(),
+		notes: z.string().trim().max(255).optional(),
+		status: z
+			.nativeEnum(OrderItemStatus)
+			.refine((s) => s !== OrderItemStatus.CANCELLED, "Use the cancel endpoint to cancel an item")
+			.optional(),
+	})
+	.superRefine((v, ctx) => {
+		if (v.discountType === DiscountType.PERCENT && (v.discountValue ?? 0) > 100) {
+			ctx.addIssue({ code: "custom", path: ["discountValue"], message: "Discount percentage cannot exceed 100%" });
+		}
+	});
 export type UpdateOrderItemRequest = z.infer<typeof updateOrderItemRequestDto>;
 
 // ---- PATCH /orders/:id/status   (cancelling has its own endpoint)
