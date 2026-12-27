@@ -20,18 +20,19 @@ const settingsFormSchema = z.object({
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>;
 
-export function SettingsForm() {
+interface SettingsFormProps {
+	initialValues: SettingsFormValues;
+}
+
+export function SettingsForm({ initialValues }: SettingsFormProps) {
 	const [submitting, setSubmitting] = React.useState(false);
-	const [loaded, setLoaded] = React.useState(false);
 
 	const resolver = zodResolver(settingsFormSchema) as unknown as Resolver<SettingsFormValues>;
 
 	const form = useForm<SettingsFormValues>({
 		resolver,
-		defaultValues: {
-			serviceChargePercentage: 0,
-			taxPercentage: 0,
-		},
+		defaultValues: initialValues,
+		values: initialValues,
 	});
 
 	const updateSettings = useMutation({
@@ -47,32 +48,12 @@ export function SettingsForm() {
 		},
 	});
 
-	React.useEffect(() => {
-		let cancelled = false;
-		actions.getSettings().then((result) => {
-			if (!cancelled && !result.error) {
-				form.reset({
-					serviceChargePercentage: result.data.serviceChargePercentage,
-					taxPercentage: result.data.taxPercentage,
-				});
-				setLoaded(true);
-			}
-		});
-		return () => {
-			cancelled = true;
-		};
-	}, [form]);
-
 	const handleSubmit = (values: SettingsFormValues) => {
 		setSubmitting(true);
 		updateSettings(values).then(() => {
 			form.reset(values);
 		});
 	};
-
-	if (!loaded) {
-		return <div className="text-muted-foreground">Loading settings…</div>;
-	}
 
 	return (
 		<Card className="max-w-md">
