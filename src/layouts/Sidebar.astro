@@ -215,14 +215,14 @@ const isDark = themeCookie?.value === "dark";
 </script>
 
 <style>
-	#app-sidebar, #app-spacer {
+	#app-sidebar, #sidebar-spacer {
 		transform: translateX(-100%);
 		visibility: hidden;
 		pointer-events: none;
 		transition: transform 0.3s ease, visibility 0.3s;
 	}
 
-	#app-sidebar[data-open="true"], #app-sidebar[data-open="true"] + #app-spacer {
+	#app-sidebar[data-open="true"], #app-sidebar[data-open="true"] ~ #sidebar-spacer {
 		transform: translateX(0);
 		visibility: visible;
 		pointer-events: auto;
@@ -230,20 +230,24 @@ const isDark = themeCookie?.value === "dark";
 
 	/* Desktop: collapse the sidebar width so the main content reflows while it slides */
 	@media (min-width: 768px) {
-		#app-sidebar {
+		#app-sidebar, #sidebar-spacer {
 			overflow-x: hidden;
 			transition: transform 0.3s ease, width 0.3s ease, visibility 0.3s;
 			width: 0;
 		}
-		#app-sidebar[data-open="true"] {
+
+		#app-sidebar[data-open="true"], #app-sidebar[data-open="true"] ~ #sidebar-spacer {
 			width: 12rem;
 		}
+
+
 	}
 	/* Mobile: slide the sidebar over the content as an overlay */
 	@media (max-width: 767px) {
-        #app-spacer{
+        #sidebar-spacer{
             display: none;
         }
+
 		#app-sidebar {
 			position: absolute;
 			z-index: 50;
