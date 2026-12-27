@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { PaymentMethod, PaymentType } from "@types";
+import { z } from "zod";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id");
 

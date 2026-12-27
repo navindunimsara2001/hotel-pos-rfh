@@ -85,7 +85,7 @@ export function WizardRoot({ children }: WizardRootProps) {
 	const reset = React.useCallback(() => {
 		setCurrentStepIndex(0);
 		setStepDataState({});
-		setResetNo(resetNo+1);
+		setResetNo(resetNo + 1);
 	}, [resetNo]);
 
 	const value: WizardContextValue = {
@@ -144,8 +144,8 @@ interface WizardPageProps {
 	description?: string;
 	nextLabel?: string;
 	canNext: boolean;
-  isSummary?: boolean;
-  isFirst?: boolean;
+	isSummary?: boolean;
+	isFirst?: boolean;
 	onNext?: () => Promise<unknown>;
 	children: React.ReactNode;
 }
@@ -156,19 +156,19 @@ function WizardPage({
 	description,
 	nextLabel,
 	canNext = false,
-  isSummary = false,
-	isFirst=false,
+	isSummary = false,
+	isFirst = false,
 	onNext,
 	children,
 }: WizardPageProps) {
-	const {currentStepIndex, stepIds, registerStep } = useWizard();
+	const { currentStepIndex, stepIds, registerStep } = useWizard();
 	// Register synchronously (before paint) so the first step is active on first render.
 	React.useLayoutEffect(() => {
 		const unregister = registerStep(id);
 		return unregister;
 	}, [registerStep, id]);
 
-	const isActive =stepIds[currentStepIndex] === id || (!stepIds.length && isFirst);
+	const isActive = stepIds[currentStepIndex] === id || (!stepIds.length && isFirst);
 
 	return (
 		<React.Activity mode={isActive ? "visible" : "hidden"}>

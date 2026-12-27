@@ -1,7 +1,7 @@
 import { Wizard } from "@components/custom/wizard";
+import { CheckoutBillStep } from "./steps/checkout-bill-step";
 import { CheckoutCompleteStep } from "./steps/checkout-complete-step";
 import { CheckoutSearchStep } from "./steps/checkout-search-step";
-import { CheckoutBillStep } from "./steps/checkout-bill-step";
 
 export function StayCheckoutWizard() {
 	return (

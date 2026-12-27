@@ -184,7 +184,7 @@ export const searchCustomers = async (params: SearchCustomersParams): Promise<Se
 		if (mode == "checkout") {
 			// FIXME: optimize
 			const count = await stayRepo.count({
-				where: [{ customerId: c.id,status: StayStatus.CHECKED_IN }],
+				where: [{ customerId: c.id, status: StayStatus.CHECKED_IN }],
 			});
 			if (!count) {
 				continue;

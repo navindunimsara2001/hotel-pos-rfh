@@ -58,10 +58,7 @@ export function StayTable({ initialData, initialTotal }: StayTableProps) {
 
 	return (
 		<div className="space-y-4">
-			<DataTable
-				columns={STAY_COLUMNS}
-				query={stayQuery}
-			/>
+			<DataTable columns={STAY_COLUMNS} query={stayQuery} />
 		</div>
 	);
 }

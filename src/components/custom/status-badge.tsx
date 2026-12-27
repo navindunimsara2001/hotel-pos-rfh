@@ -29,9 +29,5 @@ export function StatusBadge({ value, className }: { value: string; className?: s
 				? "negative"
 				: "default";
 
-	return (
-		<span className={cn(statusBadge({ tone }), className)}>
-			{value.replace(/_/g, " ")}
-		</span>
-	);
+	return <span className={cn(statusBadge({ tone }), className)}>{value.replace(/_/g, " ")}</span>;
 }

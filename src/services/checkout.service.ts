@@ -7,7 +7,16 @@ import { getRepository } from "@lib/db";
 import { generateId, num, round2 } from "@lib/util";
 import { applyCharges } from "@services/bill.service";
 import { getSettings } from "@services/setting.service";
-import { BillStatus, BillType, LineType, OrderItemStatus, OrderStatus, PaymentMethod, PaymentType, StayStatus } from "@types";
+import {
+	BillStatus,
+	BillType,
+	LineType,
+	OrderItemStatus,
+	OrderStatus,
+	PaymentMethod,
+	PaymentType,
+	StayStatus,
+} from "@types";
 import { IsNull } from "typeorm";
 
 export interface CheckoutResult {
@@ -42,15 +51,9 @@ type CheckoutStayOptions = {
 	paymentType?: string;
 };
 
-export const checkoutStay = async (
-	stayId: string,
-	options: CheckoutStayOptions = {},
-): Promise<CheckoutResult> => {
+export const checkoutStay = async (stayId: string, options: CheckoutStayOptions = {}): Promise<CheckoutResult> => {
 	const settings = await getSettings();
-	const {
-		paymentMethod = PaymentMethod.CASH,
-		paymentType = PaymentType.BILL_PAYMENT,
-	} = options;
+	const { paymentMethod = PaymentMethod.CASH, paymentType = PaymentType.BILL_PAYMENT } = options;
 	const serviceChargePercent = settings.serviceChargePercentage;
 	const taxPercent = settings.taxPercentage;
 	const stayRepo = await getRepository(Stay);

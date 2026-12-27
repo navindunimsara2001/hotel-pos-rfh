@@ -96,7 +96,7 @@ export function CheckoutSearchStep() {
 			description="Search by guest name, phone, or room number to check out a stay."
 			nextLabel="Next"
 			canNext={canNext}
-      onNext={onNext}
+			onNext={onNext}
 			isFirst
 		>
 			<div className="space-y-6">

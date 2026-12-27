@@ -9,8 +9,6 @@ function formatMoney(n: number): string {
 	return new Intl.NumberFormat("en-US", { style: "currency", currency: "LKR" }).format(n);
 }
 
-
-
 interface CustomerData {
 	id: string;
 	fullName: string;

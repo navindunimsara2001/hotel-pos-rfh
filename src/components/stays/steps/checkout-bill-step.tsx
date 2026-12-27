@@ -3,9 +3,9 @@
 import { actions } from "astro:actions";
 import { LabeledSelect } from "@components/custom/form/labeled-select";
 import { useWizard, Wizard } from "@components/custom/wizard";
+import { PaymentMethod } from "@types";
 import * as React from "react";
 import { toast } from "sonner";
-import { PaymentMethod } from "@types";
 
 interface StayCheckoutSummary {
 	stayId: string;
@@ -137,9 +137,7 @@ export function CheckoutBillStep() {
 								<span>{formatMoney(summary.runningTotal)}</span>
 							</div>
 							<div className="flex justify-between text-sm">
-								<span className="text-muted-foreground">
-									Service charge ({summary.serviceChargePercent}%)
-								</span>
+								<span className="text-muted-foreground">Service charge ({summary.serviceChargePercent}%)</span>
 								<span>{formatMoney(summary.serviceCharge)}</span>
 							</div>
 							<div className="flex justify-between text-sm">
@@ -167,8 +165,8 @@ export function CheckoutBillStep() {
 							className="w-full"
 						/>
 						<p className="text-sm text-muted-foreground">
-							The remaining balance of {formatMoney(summary.balanceDue)} will be collected as a{" "}
-							{paymentMethod} payment on checkout.
+							The remaining balance of {formatMoney(summary.balanceDue)} will be collected as a {paymentMethod} payment
+							on checkout.
 						</p>
 					</div>
 				</div>

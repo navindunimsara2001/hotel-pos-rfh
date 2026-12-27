@@ -80,7 +80,7 @@ export function DailyReportView() {
 				</div>
 			) : (
 				<>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 						<StatCard
 							title="Net Cash"
 							value={formatMoney(report.netCash)}
