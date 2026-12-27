@@ -79,7 +79,7 @@ const isDark = themeCookie?.value === "dark";
 <aside
 	id="app-sidebar"
 	data-open={String(isSidebarOpen)}
-	class="flex h-screen w-48 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground overflow-x-hidden"
+	class="flex fixed top-0 left-0 h-screen w-48 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground overflow-x-hidden"
 >
 	<div class="flex h-16 items-center justify-between gap-2 border-b border-sidebar-border px-4">
 		<HotelLogo />
@@ -154,6 +154,11 @@ const isDark = themeCookie?.value === "dark";
 		class="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs md:hidden"
 		aria-hidden="true"
 	></div>
+<div
+		id="sidebar-spacer"
+		class="w-48"
+		aria-hidden="true"
+	></div>
 
 <script>
 	import Cookies from "js-cookie";
@@ -210,17 +215,19 @@ const isDark = themeCookie?.value === "dark";
 </script>
 
 <style>
-	#app-sidebar {
+	#app-sidebar, #app-spacer {
 		transform: translateX(-100%);
 		visibility: hidden;
 		pointer-events: none;
 		transition: transform 0.3s ease, visibility 0.3s;
 	}
-	#app-sidebar[data-open="true"] {
+
+	#app-sidebar[data-open="true"], #app-sidebar[data-open="true"] + #app-spacer {
 		transform: translateX(0);
 		visibility: visible;
 		pointer-events: auto;
 	}
+
 	/* Desktop: collapse the sidebar width so the main content reflows while it slides */
 	@media (min-width: 768px) {
 		#app-sidebar {
@@ -234,11 +241,15 @@ const isDark = themeCookie?.value === "dark";
 	}
 	/* Mobile: slide the sidebar over the content as an overlay */
 	@media (max-width: 767px) {
+        #app-spacer{
+            display: none;
+        }
 		#app-sidebar {
 			position: absolute;
 			z-index: 50;
 		}
 	}
+
 	#sidebar-backdrop {
 		opacity: 0;
 		pointer-events: none;
