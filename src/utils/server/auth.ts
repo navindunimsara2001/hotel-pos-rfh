@@ -23,11 +23,11 @@ export async function getSession(session: AstroSession | undefined): Promise<Ses
 }
 
 export async function setSession(session: AstroSession, user: SessionUser): Promise<void> {
-	 session.set(SESSION_USER_KEY, user);
+	session.set(SESSION_USER_KEY, user);
 }
 
 export async function clearSession(session: AstroSession): Promise<void> {
-	 session.destroy();
+	session.destroy();
 }
 
 export async function authenticate(email: string, password: string): Promise<SessionUser | null> {

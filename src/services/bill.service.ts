@@ -6,11 +6,11 @@ import {
 } from "@dto/bill.dto";
 import type { Paginated } from "@dto/paginated.dto";
 import { Bill } from "@entities/bill.entity";
-import { Stay } from "@entities/stay.entity";
 import { Customer } from "@entities/customer.entity";
 import { ServiceOrder } from "@entities/service-order.entity";
+import { Stay } from "@entities/stay.entity";
 import { getRepository } from "@lib/db";
-import { BillStatus, BillType, DiscountType, LineType, OrderStatus, PaymentType,  StayStatus, } from "@types";
+import { BillStatus, BillType, DiscountType, LineType, OrderStatus, PaymentType, StayStatus } from "@types";
 import { escapeRegex, num, round2 } from "@utils";
 import { generateId, nextNumber, paginate } from "@utils/server";
 import type { DeepPartial, FindOptionsOrder, FindOptionsWhere } from "typeorm";
