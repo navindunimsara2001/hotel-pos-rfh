@@ -1,19 +1,13 @@
 ---
-import PageHeader from "@components/PageHeader.astro";
 import { ServiceOrderForm } from "@components/service-orders/service-order-form";
 import MainLayout from "@layouts/MainLayout.astro";
 import { Calendar } from "@lucide/astro";
 ---
 
-<<<<<<< HEAD
 <MainLayout
     title="Service Bookings"
     subtitle="Create tour and massage bookings for checked-in guests and walk-in customers"
     icon={Calendar}
 >
-=======
-<MainLayout title="Service Bookings">
-    <PageHeader eyebrow="Service" title="Service Bookings" description="Create tour and massage bookings for checked-in guests and walk-in customers." />
->>>>>>> cdc1359 (Theme updated)
     <ServiceOrderForm client:load />
 </MainLayout>
