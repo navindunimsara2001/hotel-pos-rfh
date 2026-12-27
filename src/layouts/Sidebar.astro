@@ -1,6 +1,5 @@
 ---
 import HotelLogo from "@components/HotelLogo.astro";
-import { ThemeToggle } from "@components/theme/theme-toggle";
 import UserProfile from "@components/UserProfile.astro";
 import {
 	Bed,
@@ -10,9 +9,11 @@ import {
 	LayoutDashboard,
 	LogIn,
 	LogOut,
+	Moon,
 	Sandwich,
 	Settings,
 	ShoppingCart,
+	Sun,
 	UserCog,
 	Users,
 } from "@lucide/astro";
@@ -62,43 +63,40 @@ const navigation: NavGroup[] = [
 		],
 	},
 ];
----
 
-<div class="md:w-48 mr-2" id="app-sidebar-spacer">
+// Sidebar open/closed state is kept in a cookie (read server-side here) instead of
+// localStorage so the server can render the correct `data-open` on first paint
+// without a flash of the wrong state.
+const sidebarCookie = Astro.cookies.get("sidebarOpen");
+const isSidebarOpen = sidebarCookie?.value !== "false";
+
+// Theme is stored in a cookie; the head script in MainLayout applies it (or the system
+// preference) before first paint. This component renders the matching icon state.
+const themeCookie = Astro.cookies.get("theme");
+const isDark = themeCookie?.value === "dark";
+---
 
 <aside
 	id="app-sidebar"
-	class="fixed left-0 top-0 z-50 flex h-screen w-48 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-300"
+	data-open={String(isSidebarOpen)}
+	class="flex h-screen w-48 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground overflow-x-hidden"
 >
 	<div class="flex h-16 items-center justify-between gap-2 border-b border-sidebar-border px-4">
 		<HotelLogo />
 		<div class="flex items-center gap-1">
-			<ThemeToggle client:load />
 			<button
-			id="sidebar-toggle"
-			class="rounded-md p-1 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:hidden"
-			aria-label="Toggle sidebar"
-		>
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				width="20"
-				height="20"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
+				id="theme-toggle"
+				data-theme={isDark ? "dark" : "light"}
+				class="p-1 mr-3 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+				aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
 			>
-				<line x1="3" y1="12" x2="21" y2="12"></line>
-				<line x1="3" y1="6" x2="21" y2="6"></line>
-				<line x1="3" y1="18" x2="21" y2="18"></line>
-			</svg>
+				<span class="theme-icon theme-icon-sun"><Sun class="size-4 shrink-0" /></span>
+				<span class="theme-icon theme-icon-moon"><Moon class="size-4 shrink-0" /></span>
 			</button>
 		</div>
 	</div>
 
-	<nav class="mt-3 flex-1 space-y-1 overflow-y-auto px-3 pb-20">
+	<nav class="mt-3 flex-1 space-y-1 grow overflow-y-auto px-3 pb-20">
 		{topLevelItems.map((item) => {
 			const Icon = item.icon;
 			const active = isActive(item.href);
@@ -151,41 +149,116 @@ const navigation: NavGroup[] = [
 
 	<UserProfile />
 </aside>
-</div>
-
 <div
-	id="sidebar-backdrop"
-	class="fixed inset-0 z-40 hidden bg-black/70 backdrop-blur-xs md:hidden"
-	aria-hidden="true"
-></div>
+		id="sidebar-backdrop"
+		class="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs md:hidden"
+		aria-hidden="true"
+	></div>
 
 <script>
+	import Cookies from "js-cookie";
+
+	const COOKIE_OPTS = { path: "/", expires: 365, sameSite: "Lax" as const };
+
+	// --- Sidebar ---
 	const sidebar = document.getElementById("app-sidebar");
-	const toggle = document.getElementById("sidebar-toggle");
-	const backdrop = document.getElementById("sidebar-backdrop");
-	const close = () => {
-		sidebar?.removeAttribute("data-open");
-		backdrop?.classList.add("hidden");
+	const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+	const themeToggle = document.getElementById("theme-toggle");
+	const html = document.documentElement;
+	if (!sidebar || !sidebarBackdrop|| !themeToggle) throw new Error("Failed to find sidebar components");
+
+	const setSidebar = (open: boolean) => {
+		sidebar.dataset.open = String(open);
+		Cookies.set("sidebarOpen", String(open), COOKIE_OPTS);
 	};
-	toggle?.addEventListener("click", () => {
-		if (sidebar?.hasAttribute("data-open")) {
-			close();
-		} else {
-			sidebar?.setAttribute("data-open", "true");
-			backdrop?.classList.remove("hidden");
+
+	// --- Theme toggle ---
+
+	const setTheme = (theme: "dark"|"light") => {
+		Cookies.set("theme", theme, COOKIE_OPTS);
+		html.classList.toggle("dark", theme === "dark");
+		html.style.colorScheme = theme;
+		themeToggle.dataset.theme = theme;
+		themeToggle.setAttribute(
+			"aria-label",
+			theme === "dark" ? "Switch to light mode" : "Switch to dark mode",
+		);
+	};
+
+	const syncTheme = () => {
+		const dark = html.classList.contains("dark");
+		themeToggle.dataset.theme = dark ? "dark" : "light";
+		themeToggle.setAttribute(
+			"aria-label",
+			dark ? "Switch to light mode" : "Switch to dark mode",
+		);
+	};
+
+	syncTheme();
+	setSidebar(Cookies.get("sidebarOpen") !== "false");
+
+	sidebarBackdrop.addEventListener("click", () => setSidebar(false));
+	document.addEventListener("click", (e) => {
+	    //@ts-expect-error class list exists
+		if (e?.target?.classList?.contains("sidebar-toggle")) {
+			setSidebar(Cookies.get("sidebarOpen") === "false");
 		}
 	});
-	backdrop?.addEventListener("click", close);
-	sidebar?.querySelectorAll("a").forEach((link) => link.addEventListener("click", close));
+	themeToggle.addEventListener("click", () => {
+		setTheme(document.documentElement.classList.contains("dark") ? "light" : "dark");
+	});
 </script>
 
 <style>
-	@media (max-width: 767px) {
-		aside {
-			transform: translateX(-100%);
+	#app-sidebar {
+		transform: translateX(-100%);
+		visibility: hidden;
+		pointer-events: none;
+		transition: transform 0.3s ease, visibility 0.3s;
+	}
+	#app-sidebar[data-open="true"] {
+		transform: translateX(0);
+		visibility: visible;
+		pointer-events: auto;
+	}
+	/* Desktop: collapse the sidebar width so the main content reflows while it slides */
+	@media (min-width: 768px) {
+		#app-sidebar {
+			overflow-x: hidden;
+			transition: transform 0.3s ease, width 0.3s ease, visibility 0.3s;
+			width: 0;
 		}
-		aside[data-open="true"] {
-			transform: translateX(0);
+		#app-sidebar[data-open="true"] {
+			width: 12rem;
 		}
 	}
+	/* Mobile: slide the sidebar over the content as an overlay */
+	@media (max-width: 767px) {
+		#app-sidebar {
+			position: absolute;
+			z-index: 50;
+		}
+	}
+	#sidebar-backdrop {
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.3s ease;
+	}
+	#app-sidebar[data-open="true"] + #sidebar-backdrop {
+		opacity: 1;
+		pointer-events: auto;
+	}
+	/* Theme toggle icon switching via CSS */
+	#theme-toggle .theme-icon-sun, #theme-toggle .theme-icon-moon {
+		display: none;
+	}
+
+	html.dark #theme-toggle .theme-icon-sun {
+		display: block;
+	}
+
+	html:not(.dark) #theme-toggle .theme-icon-moon {
+		display: block;
+	}
+
 </style>

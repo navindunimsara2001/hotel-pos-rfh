@@ -1,5 +1,4 @@
 ---
-import { ThemeProvider } from "@components/theme/theme-provider";
 import { Toaster } from "@components/ui/sonner";
 import Sidebar from "@layouts/Sidebar.astro";
 import { ChevronRight, Home, PanelLeft } from "@lucide/astro";
@@ -59,10 +58,13 @@ const buildBreadcrumbs = (pathname: string): BreadcrumbElement[] => {
 
 const breadcrumbs: BreadcrumbElement[] =
 	providedBreadcrumbs && providedBreadcrumbs.length > 0 ? providedBreadcrumbs : buildBreadcrumbs(Astro.url.pathname);
+
+const themeCookie = Astro.cookies.get("theme");
+const isDark = themeCookie?.value === "dark";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class={isDark ? "dark" : undefined}>
     <head>
         <meta charset="utf-8" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -70,31 +72,36 @@ const breadcrumbs: BreadcrumbElement[] =
         <meta name="generator" content={Astro.generator} />
         <title>{title}</title>
         <script is:inline>
-			// Apply the stored or system theme before first paint to avoid a flash.
-			(() => {
-				try {
-					const stored = localStorage.getItem("theme");
-					const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-					const theme = stored === "dark" || stored === "light" ? stored : prefersDark ? "dark" : "light";
-					document.documentElement.classList.toggle("dark", theme === "dark");
-					document.documentElement.style.colorScheme = theme;
-				} catch {
-					// Ignore storage access errors and keep the default light theme.
-				}
-			})();
-		</script>
+            // Apply the stored theme or system preference before first paint to avoid a flash.
+            // Falls back to the system color scheme when no theme cookie is set.
+            (() => {
+                const getCookie = (key) => {
+                    const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${key}=([^;]*)`));
+                    return match ? match[1] : null;
+                };
+                const setCookie = (key, value) => {
+                    document.cookie = `${key}=${value}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+                };
+                const stored = getCookie("theme");
+                const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                const theme = stored === "dark" || stored === "light" ? stored : prefersDark ? "dark" : "light";
+                if (!stored) setCookie("theme", theme);
+                document.documentElement.classList.toggle("dark", theme === "dark");
+                document.documentElement.style.colorScheme = theme;
+            })();
+        </script>
     </head>
-    <body class="dark flex flex-row max-w-screen min-h-screen">
+    <body class="flex flex-row max-w-screen min-h-screen">
         <Sidebar />
         <div class="grow md:m-2 md:rounded-2xl md:overflow-clip mx-auto  flex flex-col">
             <div class="bg-card min-h-full">
             <div class="mb-2 px-1 pt-1 md:pt-2 md:px-2 flex">
-                <button
-                    class="p-1 mr-3 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                <div
+                    class="sidebar-toggle p-1 mr-3 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                     aria-label="Toggle sidebar"
                 >
-                    <PanelLeft class="size-4 shrink-0" />
-                </button>
+                    <PanelLeft class="size-4 shrink-0 pointer-events-none" />
+                </div>
 
                 {breadcrumbs.length > 0 && (
                     <nav class="my-auto flex items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb">
@@ -133,9 +140,7 @@ const breadcrumbs: BreadcrumbElement[] =
             </div>
             </div>
         </div>
-        <ThemeProvider client:load>
-            <Toaster client:load />
-        </ThemeProvider>
+        <Toaster client:load />
     </body>
 </html>
 

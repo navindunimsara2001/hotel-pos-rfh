@@ -6,7 +6,7 @@ const session = await getSession(Astro.session);
 const user = session?.user;
 ---
 
-<div class="absolute right-0 bottom-0 left-0 border-t border-sidebar-border bg-sidebar px-3 py-3">
+<div class="border-t border-sidebar-border bg-sidebar px-3 py-3">
 	<div class="flex items-center gap-3 rounded-lg px-2 py-1.5">
 		<div class="flex size-9 shrink-0 items-center justify-center rounded-full border border-teal-border bg-primary/40 text-[var(--teal-ink)]">
 			<User class="size-4 shrink-0" />
