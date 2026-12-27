@@ -1,10 +1,13 @@
 ---
-import PageHeader from "@components/PageHeader.astro";
 import { StayCheckinWizard } from "@components/stays/stay-checkin-wizard";
 import MainLayout from "@layouts/MainLayout.astro";
+import { LogIn } from "@lucide/astro";
 ---
 
-<MainLayout title="Check In">
-    <PageHeader eyebrow="Front Desk" title="Check In Guest" description="Find or create a guest, assign a room, and check them in." />
+<MainLayout
+    title="Check In"
+    subtitle="Find or create a guest, assign a room, and check them in."
+    icon={LogIn}
+>
     <StayCheckinWizard client:load />
 </MainLayout>

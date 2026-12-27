@@ -13,8 +13,8 @@ const server = {
 		handler: async (input) => {
 			return toPOJO(
 				await checkoutStay(input.stayId, {
-					serviceChargePercent: input.serviceChargePercent,
-					taxPercent: input.taxPercent,
+					paymentMethod: input.paymentMethod,
+					paymentType: input.paymentType,
 				}),
 			);
 		},

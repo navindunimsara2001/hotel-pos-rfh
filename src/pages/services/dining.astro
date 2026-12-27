@@ -1,10 +1,9 @@
 ---
-import PageHeader from "@components/PageHeader.astro";
 import { PosOrderForm } from "@components/service-orders/dinning-order-form";
 import MainLayout from "@layouts/MainLayout.astro";
+import { Sandwich } from "@lucide/astro";
 ---
 
-<MainLayout title="Dining Orders">
-    <PageHeader eyebrow="Service" title="Dining" description="Create dining orders and manage table service." />
+<MainLayout title="Dining Orders" subtitle="Create dining orders" icon={Sandwich}>
     <PosOrderForm client:load />
 </MainLayout>

@@ -2,9 +2,64 @@
 import { ThemeProvider } from "@components/theme/theme-provider";
 import { Toaster } from "@components/ui/sonner";
 import Sidebar from "@layouts/Sidebar.astro";
+import { ChevronRight, Home, PanelLeft } from "@lucide/astro";
 import "../styles/global.css";
 
-const { title } = Astro.props;
+type IconComponent = typeof Home;
+
+interface Props {
+	/** Page title rendered in the header and <title> tag */
+	title: string;
+	/** Optional subtitle rendered below the title */
+	subtitle?: string;
+	/** Lucide icon rendered next to the title (same set as Sidebar) */
+	icon?: IconComponent;
+	/** Optional breadcrumbs; derived from the URL when omitted */
+	breadcrumbs?: { label: string; href: string }[];
+}
+
+const { title, subtitle, icon: Icon, breadcrumbs: providedBreadcrumbs } = Astro.props;
+
+const routeLabels: Record<string, string> = {
+	"/admin": "Admin",
+	"/admin/catalog-items": "Catalog Items",
+	"/admin/service-orders": "Service Orders",
+	"/admin/staff": "Staff",
+	"/admin/settings": "Settings",
+	"/services": "Service",
+	"/services/dining": "Dining",
+	"/services/service-bookings": "Service Bookings",
+	"/checkin": "Check In",
+	"/checkout": "Check Out",
+	"/customers": "Customers",
+	"/reports": "Reports",
+	"/stays": "Stays",
+};
+
+type BreadcrumbElement = { label: string; href?: string };
+
+const buildBreadcrumbs = (pathname: string): BreadcrumbElement[] => {
+	const segments = pathname.split("/").filter(Boolean);
+	const crumbs: BreadcrumbElement[] = [{ label: "Home", href: "/" }];
+	let path: string = "";
+	for (const segment of segments) {
+		path = `${path}/${segment}`;
+
+		crumbs.push({
+			label:
+				routeLabels[path] ??
+				segment
+					.split("-")
+					.map((v) => v.charAt(0) + v.slice(1))
+					.join(" "),
+			href: path === "/admin" || path === "/services" ? undefined : path,
+		});
+	}
+	return crumbs.length > 1 ? crumbs : [];
+};
+
+const breadcrumbs: BreadcrumbElement[] =
+	providedBreadcrumbs && providedBreadcrumbs.length > 0 ? providedBreadcrumbs : buildBreadcrumbs(Astro.url.pathname);
 ---
 
 <!doctype html>
@@ -33,16 +88,74 @@ const { title } = Astro.props;
 	<body class="flex min-h-screen flex-row bg-background text-foreground">
 		<Sidebar />
 		<div class="neon-ambient pointer-events-none fixed inset-0 z-0"></div>
-		<main class="relative z-1 min-w-0 flex-1 px-5 py-6 md:ml-60 lg:px-8 lg:py-8">
-			<ThemeProvider client:load>
-				<Toaster />
-			</ThemeProvider>
-			<div class="mx-auto w-full max-w-[1600px]">
-				<slot />
+		<div class="relative z-1 mx-auto flex grow flex-col md:m-2 md:overflow-clip md:rounded-2xl">
+			<div class="bg-card min-h-full">
+				<div class="mb-2 flex px-1 pt-1 md:pt-2 md:px-2">
+					<button
+						id="layout-sidebar-toggle"
+						class="mr-3 rounded-md p-1 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+						aria-label="Toggle sidebar"
+					>
+						<PanelLeft class="size-4 shrink-0" />
+					</button>
+
+					{breadcrumbs.length > 0 && (
+						<nav class="my-auto flex items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb">
+							<ol class="flex items-center gap-1">
+								{breadcrumbs.map((crumb, i) => (
+									<li class="flex items-center gap-1">
+										{i > 0 && <ChevronRight class="size-3 shrink-0" />}
+										{i === breadcrumbs.length - 1 || !crumb.href ? (
+											<span aria-current="page" class="font-medium">
+												{crumb.label}
+											</span>
+										) : (
+											<a href={crumb.href} class="hover:underline">
+												{crumb.label}
+											</a>
+										)}
+									</li>
+								))}
+							</ol>
+						</nav>
+					)}
+				</div>
+				<div class="container mx-auto px-6 md:mt-6">
+					<div class="mb-6 flex flex-row pt-2">
+						{Icon && (
+							<div class="mr-2 flex text-[var(--teal-ink)]">
+								<Icon class="size-5 shrink-0" />
+							</div>
+						)}
+						<div>
+							<h1 class="font-heading text-2xl font-bold tracking-tight">{title}</h1>
+							{subtitle && <p class="mt-1 text-sm tracking-tight text-muted-foreground">{subtitle}</p>}
+						</div>
+					</div>
+					<slot />
+				</div>
 			</div>
-		</main>
+		</div>
+		<ThemeProvider client:load>
+			<Toaster />
+		</ThemeProvider>
 	</body>
 </html>
+
+<script>
+	const layoutToggle = document.getElementById("layout-sidebar-toggle");
+	const sidebar = document.getElementById("app-sidebar");
+	const backdrop = document.getElementById("sidebar-backdrop");
+	layoutToggle?.addEventListener("click", () => {
+		if (sidebar?.hasAttribute("data-open")) {
+			sidebar.removeAttribute("data-open");
+			backdrop?.classList.add("hidden");
+		} else {
+			sidebar?.setAttribute("data-open", "true");
+			backdrop?.classList.remove("hidden");
+		}
+	});
+</script>
 
 <style is:global>
 	.neon-ambient {

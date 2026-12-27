@@ -80,6 +80,7 @@ export type UpdateOrderStatusRequest = z.infer<typeof updateOrderStatusRequestDt
 export const searchCustomersParamsDto = z.object({
 	search: z.string().trim().default(""),
 	limit: z.coerce.number().int().positive().max(50).default(20),
+	mode: z.enum(["checkout", "checkin"]).default("checkin"),
 });
 export type SearchCustomersParams = z.infer<typeof searchCustomersParamsDto>;
 

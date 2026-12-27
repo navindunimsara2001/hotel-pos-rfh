@@ -1,8 +1,7 @@
 ---
-import PageHeader from "@components/PageHeader.astro";
 import { formatMoney } from "@components/reports/format";
 import MainLayout from "@layouts/MainLayout.astro";
-import { Bed, CalendarDays, ChartColumn, LogIn, Sandwich, Settings, Users, Wallet } from "@lucide/astro";
+import { Bed, CalendarDays, ChartColumn, House, LogIn, Sandwich, Settings, Users, Wallet } from "@lucide/astro";
 import { getBills } from "@services/bill.service";
 import { getDailyReport, getMonthlyReport } from "@services/report.service";
 import { getStays } from "@services/stay.service";
@@ -82,8 +81,7 @@ const statusClass = (status: string) =>
 				: "border-border bg-secondary text-secondary-foreground";
 ---
 
-<MainLayout title="Dashboard">
-	<PageHeader eyebrow="Overview" title="Dashboard" description="A live snapshot of your hotel's operations and earnings." />
+<MainLayout title="Home" subtitle="A live snapshot of your hotel's operations and earnings." icon={House}>
 
 	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 		{kpis.map((kpi) => {

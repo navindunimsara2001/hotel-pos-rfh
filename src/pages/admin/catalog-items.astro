@@ -1,8 +1,8 @@
 ---
 import { CatalogItemTable } from "@components/catalog-items/catalog-item-table";
-import PageHeader from "@components/PageHeader.astro";
 import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
+import { ShoppingCart } from "@lucide/astro";
 import { getCatalogItems } from "@services/catalog-item.service";
 import type { CatalogItem } from "@types";
 
@@ -10,8 +10,11 @@ const catalogItems = await getCatalogItems({ page: 1, limit: 10 });
 const paginated = catalogItems as Paginated<CatalogItem>;
 ---
 
-<MainLayout title={"Catalog Items"}>
-    <PageHeader eyebrow="Admin" title="Catalog Items" description="Manage dishes, tour packages, and massage treatments." />
+<MainLayout
+    title="Catalog Items"
+    subtitle="Manage items and services available for billing"
+    icon={ShoppingCart}
+>
     <CatalogItemTable
         initialData={paginated.data}
         initialTotal={paginated.total}

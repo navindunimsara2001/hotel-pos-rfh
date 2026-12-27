@@ -1,8 +1,8 @@
 ---
-import PageHeader from "@components/PageHeader.astro";
 import { ServiceOrderTable } from "@components/service-orders/service-order-table";
 import type { Paginated } from "@dto/paginated.dto";
 import MainLayout from "@layouts/MainLayout.astro";
+import { LayoutDashboard } from "@lucide/astro";
 import { getServiceOrders } from "@services/service-order.service";
 import type { ServiceOrder } from "@types";
 
@@ -10,8 +10,11 @@ const orders = await getServiceOrders({ page: 1, limit: 10 });
 const paginated = orders as Paginated<ServiceOrder>;
 ---
 
-<MainLayout title="Service Orders">
-    <PageHeader eyebrow="Admin" title="Service Orders" description="Manage dining, tour, and massage orders." />
+<MainLayout
+    title="Service Orders"
+    subtitle="Manage dining, tour, and massage orders"
+    icon={LayoutDashboard}
+>
     <ServiceOrderTable
         initialData={paginated.data}
         initialTotal={paginated.total}
