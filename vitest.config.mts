@@ -11,6 +11,9 @@ export default defineConfig({
             "@types": path.resolve("./src/types"),
                         "@entities": path.resolve("./src/entities"),
             "@test": path.resolve("./src/test"),
+            "@utils": path.resolve("./src/utils"),
+            "@utils/server": path.resolve("./src/utils/server"),
+            "@utils/client": path.resolve("./src/utils/client"),
         },
     },
     test: {

@@ -1,9 +1,8 @@
-import { randomBytes } from "node:crypto";
 import { type CustomerRequest, type ListCustomersParams, listCustomersParamsDto } from "@dto/customer.dto";
 import type { Paginated } from "@dto/paginated.dto";
 import { Customer } from "@entities/customer.entity";
 import { getRepository } from "@lib/db";
-import { paginate } from "@lib/pagination";
+import { generateId, paginate } from "@utils/server";
 import type { FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Like } from "typeorm";
 
@@ -37,7 +36,7 @@ export const createCustomer = async (input: CustomerRequest): Promise<Customer> 
 	const customer = customerRepo.create({
 		...input,
 		email: input.email.toLowerCase(),
-		id: randomBytes(12).toString("hex"),
+		id: generateId(),
 		createdAt: now,
 		updatedAt: now,
 	});

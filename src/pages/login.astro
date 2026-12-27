@@ -1,6 +1,6 @@
 ---
 import AuthLayout from "@layouts/AuthLayout.astro";
-import { authenticate, setSession } from "@lib/auth";
+import { authenticate, setSession } from "@utils/server";
 import { z } from "zod";
 
 const loginSchema = z.object({

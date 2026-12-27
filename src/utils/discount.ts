@@ -1,9 +1,7 @@
 import { DiscountType } from "@types";
+import { num, round2 } from "./number";
 
-// Keep this helper browser-safe (avoid importing @lib/util, which pulls in node:crypto).
-const num = (v?: number | null) => (v === null || v === undefined ? 0 : v);
-const round2 = (n: number): number => Math.round(Number((n * 100).toPrecision(15))) / 100;
-
+// Browser-safe: no node:crypto dependency. Safe to import from client and server.
 export interface DiscountInput {
 	discountType?: string;
 	discountValue?: number | null;

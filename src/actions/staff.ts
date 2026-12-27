@@ -2,8 +2,8 @@ import { defineAction } from "astro:actions";
 import type { Paginated } from "@dto/paginated.dto";
 import { type ListStaffParams, listStaffParamsDto, StaffDto } from "@dto/staff.dto";
 import type { Staff } from "@entities/staff.entity";
-import { toPOJO } from "@lib/util";
 import { createStaff, deleteStaff, getStaff, updateStaff } from "@services/staff.service";
+import { toPOJO } from "@utils/server";
 import { z } from "astro/zod";
 
 const stripPassword = (staff: Staff): Omit<Staff, "password"> => {

@@ -1,5 +1,5 @@
-import { round2 } from "@lib/util";
 import { DiscountType } from "@types";
+import { round2 } from "@utils";
 import { Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn } from "typeorm";
 
 @Entity()

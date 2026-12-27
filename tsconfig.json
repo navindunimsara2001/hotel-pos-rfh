@@ -30,7 +30,10 @@
       "@entities": ["./src/entities/index.ts"],
       "@entities/*": ["./src/entities/*"],
       "@test": ["./src/test"],
-      "@test/*": ["./src/test/*"]
+      "@test/*": ["./src/test/*"],
+      "@utils": ["./src/utils"],
+      "@utils/server": ["./src/utils/server"],
+      "@utils/client": ["./src/utils/client"]
     }
   }
 }

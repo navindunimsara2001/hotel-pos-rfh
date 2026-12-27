@@ -5,13 +5,13 @@ import { fileURLToPath } from "node:url";
 import { CatalogItemCreateDto, type ListCatalogItemsParams, listCatalogItemsParamsDto } from "@dto/catalog-item.dto";
 import type { Paginated } from "@dto/paginated.dto";
 import type { CatalogItem } from "@entities/catalog-item.entity";
-import { toPOJO } from "@lib/util";
 import {
 	createCatalogItem,
 	deleteCatalogItem,
 	getCatalogItems,
 	updateCatalogItem,
 } from "@services/catalog-item.service";
+import { toPOJO } from "@utils/server";
 import { z } from "astro/zod";
 
 const uploadDir = join(fileURLToPath(new URL("../../public/uploads", import.meta.url)));

@@ -7,7 +7,6 @@ import {
 	stayRequestDto,
 	updateStayRequestDto,
 } from "@dto/stay.dto";
-import { toPOJO } from "@lib/util";
 import {
 	addAdvancePayment,
 	changeRoomCharge,
@@ -18,6 +17,7 @@ import {
 	getStays,
 	updateStay,
 } from "@services/stay.service";
+import { toPOJO } from "@utils/server";
 import { z } from "astro/zod";
 
 const server = {

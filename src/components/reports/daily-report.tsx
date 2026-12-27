@@ -1,5 +1,4 @@
 import { actions } from "astro:actions";
-import { formatDate, formatLabel, formatMoney, localDateKey } from "@components/reports/format";
 import { StatCard } from "@components/reports/stat-card";
 import { Button } from "@components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@components/ui/card";
@@ -8,6 +7,7 @@ import { Label } from "@components/ui/label";
 import { Skeleton } from "@components/ui/skeleton";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@components/ui/table";
 import type { DailyReport } from "@dto/report.dto";
+import { formatDate, formatLabel, formatMoney, localDateKey } from "@utils/client";
 import { Banknote, CircleDollarSign, RefreshCw, RotateCcw, Wallet } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";

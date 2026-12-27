@@ -1,5 +1,4 @@
 import type { CatalogItemCreateRequest } from "@dto/catalog-item.dto";
-import { num } from "@lib/util";
 import { addPayment, createServiceBill, getBillById, getBills, voidBill } from "@services/bill.service";
 import { createCatalogItem } from "@services/catalog-item.service";
 import { createCustomer } from "@services/customer.service";
@@ -17,6 +16,7 @@ import {
 	PaymentType,
 	SortOrder,
 } from "@types";
+import { num } from "@utils";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const customerInput = {

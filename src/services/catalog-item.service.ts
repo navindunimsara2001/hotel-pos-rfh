@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import {
 	type CatalogItemCreateRequest,
 	type ListCatalogItemsParams,
@@ -6,9 +5,8 @@ import {
 } from "@dto/catalog-item.dto";
 import type { Paginated } from "@dto/paginated.dto";
 import { CatalogItem } from "@entities/catalog-item.entity";
-import { nextNumber } from "@lib/counter";
 import { getRepository } from "@lib/db";
-import { paginate } from "@lib/pagination";
+import { generateId, nextNumber, paginate } from "@utils/server";
 import type { FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Like } from "typeorm";
 
@@ -49,7 +47,7 @@ export const createCatalogItem = async (input: CatalogItemCreateRequest): Promis
 	const doc = catalogRepo.create({
 		...input,
 		code,
-		id: randomBytes(12).toString("hex"),
+		id: generateId(),
 	});
 	return await catalogRepo.save(doc);
 };

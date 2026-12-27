@@ -6,10 +6,6 @@ import { ServiceOrder } from "@entities/service-order.entity";
 import { Setting } from "@entities/setting.entity";
 import { Staff } from "@entities/staff.entity";
 import { Stay } from "@entities/stay.entity";
-import { nextNumber } from "@lib/counter";
-import { resolveLineDiscount } from "@lib/discount";
-import { hashPassword } from "@lib/password";
-import { round2 } from "@lib/util";
 import {
 	BillStatus,
 	BillType,
@@ -23,9 +19,10 @@ import {
 	PaymentType,
 	StayStatus,
 } from "@types";
+import { resolveLineDiscount, round2 } from "@utils";
+import { generateId, hashPassword, nextNumber } from "@utils/server";
 import type { DataSource } from "typeorm";
 import type { DbConfig } from "./db";
-import { generateId } from "./util";
 
 const daysAgo = (days: number, hour = 12): Date => {
 	const now = new Date();

@@ -1,7 +1,7 @@
 import { defineAction } from "astro:actions";
 import { dailyReportParamsDto, monthlyReportParamsDto } from "@dto/report.dto";
-import { toPOJO } from "@lib/util";
 import { getDailyReport, getMonthlyReport } from "@services/report.service";
+import { toPOJO } from "@utils/server";
 
 const server = {
 	// Owner's monthly analytics (total earnings, categories, top items, stay stats)

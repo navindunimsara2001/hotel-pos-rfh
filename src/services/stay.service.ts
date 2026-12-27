@@ -10,13 +10,11 @@ import {
 import { Customer } from "@entities/customer.entity";
 import { Stay } from "@entities/stay.entity";
 import { getRepository } from "@lib/db";
-import { paginate } from "@lib/pagination";
-import { generateId, round2 } from "@lib/util";
 import { StayStatus } from "@types";
+import { escapeRegex, round2 } from "@utils";
+import { generateId, paginate } from "@utils/server";
 import type { FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Between, LessThanOrEqual, Like, MoreThanOrEqual } from "typeorm";
-
-const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const getStays = async (rawParams: Partial<ListStaysParams> = {}): Promise<Paginated<Stay>> => {
 	const params = listStaysParamsDto.parse(rawParams);

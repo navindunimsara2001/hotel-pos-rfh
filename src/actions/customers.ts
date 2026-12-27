@@ -2,8 +2,8 @@ import { defineAction } from "astro:actions";
 import { CustomerDto, type ListCustomersParams, listCustomersParamsDto } from "@dto/customer.dto";
 import type { Paginated } from "@dto/paginated.dto";
 import type { Customer } from "@entities/customer.entity";
-import { toPOJO } from "@lib/util";
 import { createCustomer, deleteCustomer, getCustomers, updateCustomer } from "@services/customer.service";
+import { toPOJO } from "@utils/server";
 import { z } from "astro/zod";
 
 const server = {

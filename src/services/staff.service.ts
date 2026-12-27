@@ -2,9 +2,7 @@ import type { Paginated } from "@dto/paginated.dto";
 import { type ListStaffParams, listStaffParamsDto, type StaffRequest } from "@dto/staff.dto";
 import { Staff } from "@entities/staff.entity";
 import { getRepository } from "@lib/db";
-import { paginate } from "@lib/pagination";
-import { hashPassword } from "@lib/password";
-import { generateId } from "@lib/util";
+import { generateId, hashPassword, paginate } from "@utils/server";
 import type { FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Like } from "typeorm";
 

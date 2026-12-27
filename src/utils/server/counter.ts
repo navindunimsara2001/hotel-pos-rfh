@@ -1,6 +1,6 @@
 import { Counter } from "@entities/counter.entity";
 import { getRepository } from "@lib/db";
-import { localDateKey } from "@lib/util";
+import { localDateKey } from "./util";
 
 export async function nextNumber(prefix: string, { withDate }: { withDate?: boolean } = {}) {
 	const key = withDate ? `${prefix}-${localDateKey()}` : prefix;
