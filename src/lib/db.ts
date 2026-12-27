@@ -69,7 +69,7 @@ global.__ds ??= (async () => {
 
 		if (import.meta.env.DEV) {
 			console.log(`Adding demo data`);
-			await seedDemoData(ds, dbConfig);
+			//await seedDemoData(ds, dbConfig);
 		}
 
 		console.log(`Seeding DB complete`);
