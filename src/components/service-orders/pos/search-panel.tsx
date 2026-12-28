@@ -81,9 +81,8 @@ const SearchPanel = (props: SearchPanelProps) => {
 							{query.error}
 						</div>
 					)}
-					{!query.loading && !query.error && (
-						<div className="space-y-2">
-							<div className="relative mb-3 flex items-center">
+          <div className="space-y-2">
+           	<div className="relative mb-3 flex items-center">
 								<Search className="pointer-events-none absolute left-3 size-4 text-muted-foreground" />
 								<Input
 									type="search"
@@ -96,7 +95,8 @@ const SearchPanel = (props: SearchPanelProps) => {
 									className="w-full max-w-sm pl-9"
 								/>
 							</div>
-							{query.items.length === 0 ? (
+					{!query.loading && !query.error && (
+							query.items.length === 0 ? (
 								<div className="py-4 text-center text-sm text-muted-foreground">No dining items found</div>
 							) : (
 								<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -110,10 +110,9 @@ const SearchPanel = (props: SearchPanelProps) => {
 										/>
 									))}
 								</div>
-							)}
-						</div>
+							)
 					)}
-				</CardContent>
+				</div></CardContent>
 			</Card>
 		</div>
 	);
