@@ -41,7 +41,7 @@ export function PosOrderForm() {
 	const catalogQuery = useQuery({
 		key: "pos-catalog",
 		load: actions.getCatalogItems,
-		query: { where: { category: Category.DINING }, limit: 30 },
+		query: { where: { category: Category.DINING }, limit: 30,   },
 	});
 
 	const handleSubmit = async () => {
@@ -154,21 +154,7 @@ export function PosOrderForm() {
 		setCustomerSelection(result);
 	};
 
-	const allItems = catalogQuery.items;
-	const query = itemSearch.trim().toLowerCase();
-	const compactQuery = query.replace(/[^a-z0-9]/g, "");
-	const filteredItems = allItems.filter((item) => {
-		const code = (item.code ?? "").toLowerCase();
-		const compactCode = code.replace(/[^a-z0-9]/g, "");
-		const itemNumber = code.split("-").pop() ?? "";
-		return (
-			!query ||
-			item.name.toLowerCase().includes(query) ||
-			code.includes(query) ||
-			compactCode.includes(compactQuery) ||
-			itemNumber.includes(query)
-		);
-	});
+	const filteredItems = catalogQuery.items;
 	const isLoading = catalogQuery.loading;
 	const error = catalogQuery.error;
 
@@ -207,7 +193,10 @@ export function PosOrderForm() {
 										type="search"
 										placeholder="Search items..."
 										value={itemSearch}
-										onChange={(e) => setItemSearch(e.target.value)}
+										onChange={(e) => {
+											setItemSearch(e.target.value);
+											catalogQuery.setQuery(e.target.value);
+										}}
 										className="w-full max-w-sm pl-9"
 									/>
 								</div>
