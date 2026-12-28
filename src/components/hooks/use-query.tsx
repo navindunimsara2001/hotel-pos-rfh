@@ -2,6 +2,7 @@ import type { ActionError, SafeResult } from "astro:actions";
 import type { Paginated } from "@dto/paginated.dto";
 import { useDebouncedCallback } from "@tanstack/react-pacer";
 import { SortOrder } from "@types";
+import deepEqual from "fast-deep-equal";
 import { atom, useAtom } from "jotai";
 import React, { useCallback } from "react";
 import { toast } from "sonner";
@@ -54,6 +55,8 @@ export const useQuery = <T, L, Q = undefined>({
 
 	const refetchNo = refetch[key] ?? 0;
 
+	const prevLoadQueryRef = React.useRef<Q | undefined>(loadQuery);
+
 	const doRefetch = useCallback(() => {
 		setRefetch({ ...refetch, [key]: (refetch[key] ?? 0) + 1 });
 	}, [setRefetch, key, refetch]);
@@ -66,6 +69,21 @@ export const useQuery = <T, L, Q = undefined>({
 		},
 		{ wait: 250 },
 	);
+
+	// Reload when loadQuery actually changes, not merely when its reference changes.
+	// useRef is seeded with the initial value so the first mount does not double-fetch.
+	React.useEffect(() => {
+		const prev = prevLoadQueryRef.current;
+		prevLoadQueryRef.current = loadQuery;
+
+		const changed = !deepEqual(prev, loadQuery);
+		if (!changed) return;
+
+		// Skip the initial load when initial data is already provided (server-rendered).
+		if (refetchNo === 0 && initial) return;
+
+		doRefetch();
+	}, [loadQuery, doRefetch, refetchNo, initial]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies(load): suppress dependency load
 	// biome-ignore lint/correctness/useExhaustiveDependencies(loadQuery): suppress dependency loadQuery
