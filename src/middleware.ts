@@ -5,12 +5,6 @@ import type { MiddlewareHandler } from "astro";
 const PUBLIC_PATHS = ["/login", "/logout"];
 const ASSET_PREFIXES = ["/_astro", "/favicon", "/logo.svg"];
 
-const toPojo: MiddlewareHandler = async (context, next) => {
-	const data = await next();
-	console.log(data);
-	return data;
-};
-
 const auth: MiddlewareHandler = async (context, next) => {
 	const pathname = new URL(context.request.url).pathname;
 

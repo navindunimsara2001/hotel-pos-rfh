@@ -161,7 +161,7 @@ export function DataTable<T extends { id: string }>({
 						<Input
 							type="search"
 							placeholder="Search..."
-							onChange={(e) => data.setQuery(e.target.value)}
+							onChange={(e) => data.setSearch(e.target.value)}
 							className="w-60 pl-9 sm:w-72"
 						/>
 					</div>

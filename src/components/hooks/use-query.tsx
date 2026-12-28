@@ -26,7 +26,7 @@ export type QueryState<T> = {
 export type QueryPagination = { page: number; limit: number; sortBy: string; sortOrder: SortOrder };
 
 export type UseQueryResult<T> = QueryState<T> & {
-	setQuery: (v: string) => void;
+	setSearch: (v: string) => void;
 	query: QueryPagination;
 	updateQuery: (q: Partial<QueryPagination>) => void;
 };
@@ -43,7 +43,7 @@ export const useQuery = <T, L, Q = undefined>({
 		sortBy: "",
 		sortOrder: SortOrder.Asc,
 	});
-	const [query, setQuery] = React.useState("");
+	const [search, setSearch] = React.useState("");
 	const [data, setData] = React.useState<QueryState<T>>({
 		items: initial?.data ?? [],
 		total: initial?.count ?? 0,
@@ -63,7 +63,7 @@ export const useQuery = <T, L, Q = undefined>({
 
 	const searchCallback = useDebouncedCallback(
 		(query: string) => {
-			setQuery(query);
+			setSearch(query);
 			setPagination({ ...pagination, page: 1 });
 			doRefetch();
 		},
@@ -95,7 +95,7 @@ export const useQuery = <T, L, Q = undefined>({
 
 		setData((prev) => ({ ...prev, loading: true, error: undefined }));
 
-		const params = { ...loadQuery, ...pagination, search: query };
+		const params = { ...loadQuery, ...pagination, search };
 		if (!params.sortBy) {
 			// @ts-expect-error can be undefined
 			params.sortBy = undefined;
@@ -132,7 +132,7 @@ export const useQuery = <T, L, Q = undefined>({
 					error: e.message,
 				});
 			});
-	}, [query, pagination, refetchNo]);
+	}, [search, pagination, refetchNo]);
 
 	const updateQuery = useCallback(
 		(v: Partial<QueryPagination>) => {
@@ -142,7 +142,7 @@ export const useQuery = <T, L, Q = undefined>({
 		[pagination, doRefetch],
 	);
 
-	return { ...data, setQuery: searchCallback, updateQuery, query: pagination };
+	return { ...data, setSearch: searchCallback, updateQuery, query: pagination };
 };
 
 /** Increment the invalidation counter for a query key so mounted useQuery hooks refetch. */
