@@ -18,9 +18,9 @@ import SearchPanel from "./pos/search-panel";
 
 export function ServiceOrderForm() {
 	const [billingSelection, setBillingSelection] = React.useState<BillingCustomerSelection>({
-		billingMode: BillingMode.PAY_NOW,
+		billingMode: BillingMode.CHARGE_TO_ROOM,
 		customerSelection: null,
-		walkIn: true,
+		walkIn: false,
 		valid: true,
 	});
 	const [cart, setCart] = React.useState<CartItemType[]>([]);
