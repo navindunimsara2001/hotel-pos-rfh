@@ -43,4 +43,4 @@ const auth: MiddlewareHandler = async (context, next) => {
 	return await next();
 };
 
-export const onRequest = sequence(toPojo, auth);
+export const onRequest = sequence(auth);
