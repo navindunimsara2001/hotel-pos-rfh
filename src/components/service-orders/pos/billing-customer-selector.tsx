@@ -45,12 +45,11 @@ export function BillingCustomerSelector({ value, onChange, className }: BillingC
 
 	const handleBillingModeChange = (next: BillingMode | null) => {
 		if (next === null) return;
-		const nextCustomerSelection = next !== BillingMode.CHARGE_TO_ROOM ? null : customerSelection;
 		onChange({
-			...value,
+			walkIn: false,
 			billingMode: next,
-			customerSelection: nextCustomerSelection,
-			valid: computeValid(next, nextCustomerSelection, walkIn),
+			customerSelection: null,
+			valid: computeValid(next, null, false),
 		});
 	};
 
@@ -65,8 +64,9 @@ export function BillingCustomerSelector({ value, onChange, className }: BillingC
 	const handleWalkInChange = (checked: boolean) => {
 		onChange({
 			...value,
-			walkIn: checked,
-			valid: computeValid(billingMode, customerSelection, checked),
+      walkIn: checked,
+			customerSelection: null,
+			valid: computeValid(billingMode, null, checked),
 		});
 	};
 
@@ -89,7 +89,7 @@ export function BillingCustomerSelector({ value, onChange, className }: BillingC
 			) : null}
 
 			{(billingMode === BillingMode.CHARGE_TO_ROOM || (billingMode === BillingMode.PAY_NOW && !walkIn)) && (
-				<UserSelector value={customerSelection} onChange={handleCustomerSelect} />
+				<UserSelector value={customerSelection} onChange={handleCustomerSelect} mode={billingMode === BillingMode.CHARGE_TO_ROOM? "checkout": "checkin"} />
 			)}
 		</div>
 	);

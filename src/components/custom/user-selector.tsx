@@ -69,6 +69,12 @@ export function UserSelector({
 	const [results, setResults] = React.useState<SearchResult[]>([]);
 	const [isLoading, setIsLoading] = React.useState(false);
 
+	React.useEffect(() => {
+		if (value != selected) {
+			setSelected(value);
+		}
+	}, [value, selected]);
+
 	const debouncedSearch = useDebouncedCallback(
 		async (search: string) => {
 			setIsLoading(true);
