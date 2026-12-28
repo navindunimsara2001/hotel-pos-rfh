@@ -17,7 +17,8 @@ const getStayCheckoutSummary = actions as unknown as {
 
 export function CheckoutSearchStep() {
 	const { reset } = useWizard();
-	const [selectorKey, setSelectorKey] = React.useState(0);
+  const [selectorKey, setSelectorKey] = React.useState(0);
+	const [selectedCustomer, setSelectedCustomer] = React.useState<CustomerSelection|null>(null)
 	const [noStayFound, setNoStayFound] = React.useState(false);
 	const [stay, setStay] = React.useState<StayRef | null>(null);
 	const [summary, setSummary] = React.useState<{ runningTotal: number } | null>(null);
@@ -29,13 +30,15 @@ export function CheckoutSearchStep() {
 	};
 
 	const handleCustomerSelect = async (value: CustomerSelection | null) => {
-		if (!value) {
+    if (!value) {
+      setSelectedCustomer(null);
 			setSelectorKey((k) => k + 1);
 			reset();
 			setStay(null);
 			setSummary(null);
 			return;
 		}
+		setSelectedCustomer(value);
 
 		const resolvedStayId: string | null = value.stayId;
 
@@ -50,6 +53,7 @@ export function CheckoutSearchStep() {
 				setNoStayFound(true);
 				setStay(null);
 				setSummary(null);
+				setSelectedCustomer(null);
 				return;
 			}
 			setNoStayFound(false);
@@ -70,6 +74,7 @@ export function CheckoutSearchStep() {
 			reset();
 			setStay(null);
 			setSummary(null);
+			setSelectedCustomer(null);
 			return;
 		}
 
@@ -103,9 +108,9 @@ export function CheckoutSearchStep() {
 				<div className="flex flex-col items-center gap-2 sm:flex-row">
 					<UserSelector
 						key={selectorKey}
-						value={null}
+						value={selectedCustomer}
 						onChange={handleCustomerSelect}
-						includeRoomSearch={true}
+						includeRoomSearch
 						mode="checkout"
 					/>
 				</div>

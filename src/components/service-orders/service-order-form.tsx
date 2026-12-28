@@ -17,12 +17,7 @@ import CartItem, { type CartItemType } from "./pos/cart-item";
 import SearchPanel from "./pos/search-panel";
 
 export function ServiceOrderForm() {
-	const [billingSelection, setBillingSelection] = React.useState<BillingCustomerSelection>({
-		billingMode: BillingMode.CHARGE_TO_ROOM,
-		customerSelection: null,
-		walkIn: false,
-		valid: true,
-	});
+	const [billingSelection, setBillingSelection] = React.useState<BillingCustomerSelection| undefined>();
 	const [cart, setCart] = React.useState<CartItemType[]>([]);
 	const [scheduledStart, setScheduledStart] = React.useState<string>("");
 	const [scheduledEnd, setScheduledEnd] = React.useState<string>("");
@@ -36,7 +31,7 @@ export function ServiceOrderForm() {
 			return;
 		}
 
-		if (!billingSelection.valid) {
+		if (!billingSelection?.valid) {
 			toast.error("Please complete the billing and customer selection.");
 			return;
 		}
@@ -86,7 +81,7 @@ export function ServiceOrderForm() {
 			}
 
 			setCart([]);
-			setBillingSelection({ billingMode: BillingMode.PAY_NOW, customerSelection: null, walkIn: true, valid: true });
+			setBillingSelection(undefined);
 			setScheduledStart("");
 			setScheduledEnd("");
 			setGuestsCount(undefined);
@@ -219,12 +214,12 @@ export function ServiceOrderForm() {
 							type="button"
 							variant="orange"
 							onClick={handleSubmit}
-							disabled={submitting || cart.length === 0 || !scheduledStart || !billingSelection.valid}
+							disabled={submitting || cart.length === 0 || !scheduledStart || !billingSelection?.valid}
 							className="w-full"
 						>
 							{submitting
 								? "Processing..."
-								: billingSelection.billingMode === BillingMode.CHARGE_TO_ROOM
+								: billingSelection?.billingMode === BillingMode.CHARGE_TO_ROOM
 									? "Charge to Room"
 									: "Create Booking"}
 						</Button>

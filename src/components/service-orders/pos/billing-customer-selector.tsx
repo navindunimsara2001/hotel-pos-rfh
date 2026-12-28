@@ -15,7 +15,7 @@ export interface BillingCustomerSelection {
 }
 
 interface BillingCustomerSelectorProps {
-	value: BillingCustomerSelection;
+	value?: BillingCustomerSelection;
 	onChange: (value: BillingCustomerSelection) => void;
 	className?: string;
 }
@@ -25,48 +25,56 @@ const billingOptions = [
 	{ value: BillingMode.CHARGE_TO_ROOM, label: "Charge to Room" },
 ];
 
-const computeValid = (
-	billingMode: BillingMode,
-	customerSelection: CustomerSelection | null,
-	walkIn: boolean,
-): boolean => {
-	if (billingMode === BillingMode.CHARGE_TO_ROOM) {
-		return !!customerSelection && !!customerSelection.stayId;
+const computeValid = (v: Omit<BillingCustomerSelection, "valid">): boolean => {
+	if (v.billingMode === BillingMode.CHARGE_TO_ROOM) {
+		return !!v.customerSelection && !!v.customerSelection.stayId;
 	}
-	if (billingMode === BillingMode.PAY_NOW) {
-		if (walkIn) return true;
-		return !!customerSelection && !!customerSelection.customerId;
+	if (v.billingMode === BillingMode.PAY_NOW) {
+		if (v.walkIn) return true;
+		return !!v.customerSelection && !!v.customerSelection.customerId;
 	}
 	return false;
 };
 
-export function BillingCustomerSelector({ value, onChange, className }: BillingCustomerSelectorProps) {
+export function BillingCustomerSelector({
+	value = {
+		billingMode: BillingMode.CHARGE_TO_ROOM,
+		customerSelection: null,
+		walkIn: false,
+		valid: false,
+	},
+	onChange,
+	className,
+}: BillingCustomerSelectorProps) {
 	const { billingMode, customerSelection, walkIn } = value;
+
+  const update = (v: Omit<BillingCustomerSelection, "valid">) => {
+    const valid = computeValid(v);
+    console.log("Checking", v, valid);
+		onChange({ ...v, valid});
+	};
 
 	const handleBillingModeChange = (next: BillingMode | null) => {
 		if (next === null) return;
-		onChange({
+		update({
 			walkIn: false,
 			billingMode: next,
 			customerSelection: null,
-			valid: computeValid(next, null, false),
 		});
 	};
 
 	const handleCustomerSelect = (next: CustomerSelection | null) => {
-		onChange({
+		update({
 			...value,
 			customerSelection: next,
-			valid: computeValid(billingMode, next, walkIn),
 		});
 	};
 
 	const handleWalkInChange = (checked: boolean) => {
-		onChange({
+		update({
 			...value,
-      walkIn: checked,
+			walkIn: checked,
 			customerSelection: null,
-			valid: computeValid(billingMode, null, checked),
 		});
 	};
 
@@ -89,7 +97,13 @@ export function BillingCustomerSelector({ value, onChange, className }: BillingC
 			) : null}
 
 			{(billingMode === BillingMode.CHARGE_TO_ROOM || (billingMode === BillingMode.PAY_NOW && !walkIn)) && (
-				<UserSelector value={customerSelection} onChange={handleCustomerSelect} mode={billingMode === BillingMode.CHARGE_TO_ROOM? "checkout": "checkin"} />
+				<UserSelector
+					value={customerSelection}
+          onChange={handleCustomerSelect}
+          includeRoomSearch={billingMode !== BillingMode.PAY_NOW}
+          onlyRoom={billingMode === BillingMode.CHARGE_TO_ROOM}
+					mode={billingMode === BillingMode.CHARGE_TO_ROOM ? "checkout" : "checkin"}
+				/>
 			)}
 		</div>
 	);

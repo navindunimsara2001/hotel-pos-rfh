@@ -16,12 +16,7 @@ import CartItem, { type CartItemType } from "./pos/cart-item";
 import SearchPanel from "./pos/search-panel";
 
 export function PosOrderForm() {
-	const [billingSelection, setBillingSelection] = React.useState<BillingCustomerSelection>({
-		billingMode: BillingMode.CHARGE_TO_ROOM,
-		customerSelection: null,
-		walkIn: false,
-		valid: true,
-	});
+	const [billingSelection, setBillingSelection] = React.useState<BillingCustomerSelection| undefined>();
 	const [cart, setCart] = React.useState<CartItemType[]>([]);
 	const [billId, setBillId] = React.useState<string | null>(null);
 	const [submitting, setSubmitting] = React.useState(false);
@@ -32,7 +27,7 @@ export function PosOrderForm() {
 			return;
 		}
 
-		if (!billingSelection.valid) {
+		if (!billingSelection?.valid) {
 			toast.error("Please complete the billing and customer selection.");
 			return;
 		}
@@ -74,7 +69,7 @@ export function PosOrderForm() {
 			}
 
 			setCart([]);
-			setBillingSelection({ billingMode: BillingMode.PAY_NOW, customerSelection: null, walkIn: true, valid: true });
+			setBillingSelection(undefined);
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : "Failed to create order");
 		} finally {
@@ -178,12 +173,12 @@ export function PosOrderForm() {
 							type="button"
 							variant="orange"
 							onClick={handleSubmit}
-							disabled={submitting || cart.length === 0 || !billingSelection.valid}
+							disabled={submitting || cart.length === 0 || !billingSelection?.valid}
 							className="w-full"
 						>
 							{submitting
 								? "Processing..."
-								: billingSelection.billingMode === BillingMode.CHARGE_TO_ROOM
+								: billingSelection?.billingMode === BillingMode.CHARGE_TO_ROOM
 									? "Charge to Room"
 									: "Create Order"}
 						</Button>

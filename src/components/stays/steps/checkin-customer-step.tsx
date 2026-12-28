@@ -1,7 +1,7 @@
 "use client";
 
 import { actions } from "astro:actions";
-import { UserSelector } from "@components/custom/user-selector";
+import { UserSelector, type CustomerSelection } from "@components/custom/user-selector";
 import { useWizard, Wizard } from "@components/custom/wizard";
 import { Button } from "@components/ui/button";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";
@@ -33,6 +33,7 @@ export function CheckinCustomerStep() {
 	const [createMode, setCreateMode] = React.useState(false);
 	const [selectorKey, setSelectorKey] = React.useState(0);
 	const [customer, setCustomer] = React.useState<SelectedCustomer | null>(null);
+	const [selectedCustomer, setSelectedCustomer] = React.useState<CustomerSelection | null>(null);
 
 	const createForm = useForm<CustomerRequest>({
 		resolver: zodResolver(CustomerDto),
@@ -48,15 +49,18 @@ export function CheckinCustomerStep() {
 		setCreateMode(false);
 		setSelectorKey((k) => k + 1);
 		setCustomer(null);
+		setSelectedCustomer(null);
 		reset();
 	}, [resetForm, reset]);
 
-	const handleCustomerSelect = (value: { customerId: string | null; guestName: string; phone: string } | null) => {
+	const handleCustomerSelect = (value: CustomerSelection | null) => {
 		if (!value?.customerId) {
 			clearCustomer();
+			setSelectedCustomer(null);
 			return;
 		}
 
+		setSelectedCustomer(value);
 		setCustomer({ id: value.customerId, fullName: value.guestName, phone: value.phone });
 		setCreateMode(false);
 		createForm.reset({
@@ -102,9 +106,8 @@ export function CheckinCustomerStep() {
 				<div className="flex max-w-lg items-center gap-2">
 					<UserSelector
 						key={selectorKey}
-						value={null}
+						value={selectedCustomer}
 						onChange={handleCustomerSelect}
-						includeRoomSearch={false}
 						mode="checkin"
 						className="shrink grow"
 					/>

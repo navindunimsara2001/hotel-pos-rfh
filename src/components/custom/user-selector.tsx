@@ -1,5 +1,5 @@
 "use client";
-
+import deepEqual from "fast-deep-equal";
 import { actions } from "astro:actions";
 import { Button } from "@components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@components/ui/dialog";
@@ -29,6 +29,7 @@ interface UserSelectorProps {
 	value: CustomerSelection | null;
 	onChange: (value: CustomerSelection | null) => void;
 	includeRoomSearch?: boolean;
+	onlyRoom?: boolean;
 	mode?: "checkout" | "checkin";
 	className?: string;
 }
@@ -58,28 +59,37 @@ function initials(name: string): string {
 export function UserSelector({
 	value,
 	onChange,
-	includeRoomSearch = true,
+	onlyRoom = false,
+	includeRoomSearch = false,
 	mode = "checkin",
 	className,
 }: UserSelectorProps) {
 	const [open, setOpen] = React.useState(false);
 	const [inputValue, setInputValue] = React.useState("");
-	const [tab, setTab] = React.useState<"customer" | "room">("customer");
+	const [tab, setTab] = React.useState<"customer" | "room">(onlyRoom ? "room" : "customer");
 	const [selected, setSelected] = React.useState<CustomerSelection | null>(value);
 	const [results, setResults] = React.useState<SearchResult[]>([]);
 	const [isLoading, setIsLoading] = React.useState(false);
 
 	React.useEffect(() => {
-		if (value != selected) {
+		if (!deepEqual(value, selected)) {
 			setSelected(value);
 		}
 	}, [value, selected]);
+
+	React.useEffect(() => {
+		setTab(onlyRoom ? "room" : "customer");
+	}, [onlyRoom]);
 
 	const debouncedSearch = useDebouncedCallback(
 		async (search: string) => {
 			setIsLoading(true);
 			try {
-				const result = await actions.searchCustomers({ search, limit: 20, mode });
+				const result = await actions.searchCustomers({
+					search,
+					limit: 20,
+					mode,
+				});
 				if (result.error) {
 					setResults([]);
 				} else {
@@ -224,7 +234,7 @@ export function UserSelector({
 				<DialogContent className="gap-0 p-0 sm:max-w-[425px]">
 					<DialogHeader className="p-4 pb-0">
 						<DialogTitle className="sr-only">Select Customer</DialogTitle>
-						{includeRoomSearch && mode !== "checkout" ? (
+						{includeRoomSearch && !onlyRoom ? (
 							<div className="mt-2 flex gap-1">
 								<Tabs value={tab} onValueChange={setTab}>
 									<TabsList>
