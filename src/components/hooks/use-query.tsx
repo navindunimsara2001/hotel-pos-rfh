@@ -11,6 +11,7 @@ const queryInvalidate = atom<Record<string, number>>({});
 
 type UseQueryProps<T, L, Q> = {
 	initial?: { data: T[]; count: number };
+	initialPagination?: Partial<QueryPagination>;
 	load: (params: L) => Promise<SafeResult<ActionError, Paginated<T>>>;
 	query?: Q;
 	key: string;
@@ -33,15 +34,16 @@ export type UseQueryResult<T> = QueryState<T> & {
 
 export const useQuery = <T, L, Q = undefined>({
 	initial,
+	initialPagination,
 	query: loadQuery,
 	load,
 	key,
 }: UseQueryProps<T, L, Q>): UseQueryResult<T> => {
 	const [pagination, setPagination] = React.useState<QueryPagination>({
-		page: 1,
-		limit: 10,
-		sortBy: "",
-		sortOrder: SortOrder.Asc,
+		page: initialPagination?.page ?? 1,
+		limit: initialPagination?.limit ?? 10,
+		sortBy: initialPagination?.sortBy ?? "",
+		sortOrder: initialPagination?.sortOrder ?? SortOrder.Asc,
 	});
 	const [search, setSearch] = React.useState("");
 	const [data, setData] = React.useState<QueryState<T>>({

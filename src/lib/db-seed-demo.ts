@@ -293,6 +293,7 @@ export const seedDemoData = async (ds: DataSource, config: DbConfig): Promise<vo
 			isVegetarian: true,
 			spiceLevel: 0,
 		}),
+
 		// Tours
 		catalogRepo.create({
 			id: generateId(),
@@ -368,6 +369,24 @@ export const seedDemoData = async (ds: DataSource, config: DbConfig): Promise<vo
 			therapyType: "Deep Tissue",
 		}),
 	]);
+
+	await catalogRepo.save(
+		[...new Array(100)].map((_, idx) => {
+			return catalogRepo.create({
+				id: generateId(),
+				code: `DISH-${idx + 100}`,
+				name: `Demo Pizza ${idx}`,
+				description: "Demo Pizza for demo usages",
+				price: Math.round(Math.random() * 1000),
+				active: true,
+				category: Category.DINING,
+				dishType: DishType.MAIN,
+				isVegetarian: idx % 2 == 0,
+				spiceLevel: 0,
+			});
+		}),
+	);
+
 	const [riceCurry, pizza, pasta, kottu, mango, tea, cityTour, , boatSafari, swedish, aroma, deepTissue] = items;
 
 	const stays = await stayRepo.save([
