@@ -3,15 +3,15 @@
 import { actions } from "astro:actions";
 import { Button } from "@components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card";
-import type { BillMode } from "@dto/service-order.dto";
 import { useCart } from "@hooks/use-cart";
-import { type CatalogItem, Category } from "@types";
+import { usePrintBill } from "@hooks/use-print-bill";
+import { Category } from "@types";
 import { User } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
-import { BillPrintButton } from "../ui/bill-print-button";
-import { BillModeSelect } from "./pos/bill-mode-select";
 import CartList from "./pos/cart-list";
+import type { CheckoutDialogData } from "./pos/checkout-dialog";
+import { CheckoutDialog } from "./pos/checkout-dialog";
 import { OrderTotals } from "./pos/order-totals";
 import SearchPanel from "./pos/search-panel";
 
@@ -20,28 +20,27 @@ interface PosOrderFormProps {
 }
 
 export function PosOrderForm({ settings }: PosOrderFormProps) {
-	const [billMode, setBillMode] = React.useState<BillMode | null>(null);
-	const [billId, setBillId] = React.useState<string | null>(null);
 	const [submitting, setSubmitting] = React.useState(false);
+	const [dialogOpen, setDialogOpen] = React.useState(false);
+	const { printBill: printBillFn, printing: isPrinting } = usePrintBill();
 
 	const cart = useCart(settings);
 
-	const handleSubmit = async () => {
+	const handleCheckout = () => {
 		if (cart.items.length === 0) {
 			toast.error("Add at least one item to the order");
 			return;
 		}
+		setDialogOpen(true);
+	};
 
-		if (!billMode) {
-			toast.error("Please complete the billing and customer selection.");
-			return;
-		}
-
+	const handleDialogSubmit = async (data: CheckoutDialogData) => {
+		setDialogOpen(false);
 		setSubmitting(true);
 		try {
 			const orderResult = await actions.createDiningOrder({
 				category: Category.DINING,
-				billMode: billMode,
+				billMode: data.billMode,
 				items: cart.items.map((item) => ({
 					itemId: item.itemId,
 					quantity: item.quantity,
@@ -60,19 +59,27 @@ export function PosOrderForm({ settings }: PosOrderFormProps) {
 			toast.success("Order created");
 
 			// Generate a service bill for PAY_NOW orders so they can be printed.
-			if (billMode?.type === "walk_in" || billMode?.type === "customer_buy") {
+			if (data.billMode.type === "walk_in" || data.billMode.type === "customer_buy") {
 				const billResult = await actions.createServiceBill({ orderId: order.id });
 				if (billResult.error) {
 					toast.error(billResult.error.message ?? "Failed to generate bill");
 				} else {
 					const bill = billResult.data as { id: string };
-					setBillId(bill.id);
-					toast.success("Bill generated");
+					if (data.printBill) {
+						printBillFn(bill.id);
+					}
+					toast.success(() => (
+						<div className="flex h-full w-full">
+							<div className="my-auto">Bill generated</div>
+							<a className="ml-auto" href={`/bill/${bill.id}`} target="_blank">
+								<Button variant="orange">View</Button>
+							</a>
+						</div>
+					));
 				}
 			}
 
 			cart.clear();
-			setBillMode(null);
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : "Failed to create order");
 		} finally {
@@ -80,19 +87,12 @@ export function PosOrderForm({ settings }: PosOrderFormProps) {
 		}
 	};
 
-	const handleAddToCart = (item: CatalogItem) => {
-		if (billId) {
-			setBillId(null);
-		}
-		cart.addToCart(item);
-	};
-
 	return (
 		<div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
 			{/* Left: Catalog */}
 			<SearchPanel
 				category={Category.DINING}
-				addToCart={handleAddToCart}
+				addToCart={cart.addToCart}
 				cart={cart.items}
 				clearCart={cart.clear}
 				showCode
@@ -108,25 +108,27 @@ export function PosOrderForm({ settings }: PosOrderFormProps) {
 						</CardTitle>
 					</CardHeader>
 					<CardContent className="space-y-4">
-						<BillModeSelect value={billMode} onChange={setBillMode} />
 						<CartList cart={cart} />
 						<OrderTotals cart={cart.price} />
 
 						<Button
 							type="button"
 							variant="orange"
-							onClick={handleSubmit}
-							disabled={submitting || cart.items.length === 0 || !billMode}
+							onClick={handleCheckout}
+							disabled={submitting || cart.items.length === 0 || isPrinting}
 							className="w-full"
 						>
-							{submitting ? "Processing..." : billMode?.type === "room_charge" ? "Charge to Room" : "Create Order"}
+							{submitting ? "Processing..." : "Checkout"}
 						</Button>
 
-						{billId && (
-							<div className="mt-4">
-								<BillPrintButton billId={billId} label="Print Bill" className="w-full" />
-							</div>
-						)}
+						<CheckoutDialog
+							open={dialogOpen}
+							onClose={() => setDialogOpen(false)}
+							onSubmit={handleDialogSubmit}
+							items={cart.items}
+							price={cart.price}
+							submitLabel="Place Order"
+						/>
 					</CardContent>
 				</Card>
 			</div>

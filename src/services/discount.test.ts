@@ -65,7 +65,7 @@ describe("line discounts", () => {
 
 		const order = await createServiceOrder({
 			category: Category.DINING,
-			billMode: { type: "customer_buy", customerId: customer.id },
+			billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 			items: [{ itemId: dish.id, quantity: 2, discountType: DiscountType.PERCENT, discountValue: 20 }],
 		});
 		expect(order.items[0]).toMatchObject({
@@ -102,7 +102,7 @@ describe("line discounts", () => {
 		const dish = await createCatalogItem(dishInput);
 		const order = await createServiceOrder({
 			category: Category.DINING,
-			billMode: { type: "walk_in" },
+			billMode: { type: "walk_in", paymentMethod: PaymentMethod.CASH },
 			items: [{ itemId: dish.id, quantity: 1, discountType: DiscountType.PERCENT, discountValue: 10 }],
 		});
 		const updated = await updateOrderItem(order.id, order.items[0].id, { quantity: 3 });
@@ -142,7 +142,7 @@ describe("line discounts", () => {
 		const { serviceOrderCreateRequestDto } = await import("@dto/service-order.dto");
 		const parsed = serviceOrderCreateRequestDto.safeParse({
 			category: Category.DINING,
-			billMode: { type: "walk_in" },
+			billMode: { type: "walk_in", paymentMethod: PaymentMethod.CASH },
 			items: [{ itemId: "000000000000000000000000", discountType: DiscountType.PERCENT, discountValue: 120 }],
 		});
 		expect(parsed.success).toBe(false);

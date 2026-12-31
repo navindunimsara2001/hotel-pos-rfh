@@ -37,6 +37,12 @@ export class ServiceOrder {
 	notes?: string;
 
 	@Column({ nullable: true })
+	paymentMethod?: string;
+
+	@Column({ nullable: true })
+	paymentRef?: string;
+
+	@Column({ nullable: true })
 	billId?: string;
 
 	@Column({ nullable: true })

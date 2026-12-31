@@ -7,7 +7,7 @@ const CartList = ({ cart }: { cart: UseCartReturn }) => {
 	return (
 		<div className="space-y-2 overflow-clip">
 			<Label>Items</Label>
-			<ScrollArea className="max-h-60 w-full overflow-y-scroll border border-teal-border">
+			<ScrollArea className="max-h-[75vh] w-full overflow-y-scroll border border-teal-border">
 				{cart.items.length === 0 ? (
 					<div className="py-4 text-center text-sm text-muted-foreground">No items added</div>
 				) : (

@@ -1,5 +1,13 @@
 import { paginationParamsSchema } from "@dto/paginated.dto";
-import { BillingMode, Category, DiscountType, OrderItemStatus, OrderStatus, ServiceOrderSortBy } from "@types";
+import {
+	BillingMode,
+	Category,
+	DiscountType,
+	OrderItemStatus,
+	OrderStatus,
+	PaymentMethod,
+	ServiceOrderSortBy,
+} from "@types";
 import { z } from "zod";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id");
@@ -25,10 +33,16 @@ export const orderItemRequestDto = z
 	});
 export type OrderItemRequest = z.infer<typeof orderItemRequestDto>;
 
+// Payment details collected at checkout for walk-in and customer buy orders.
+const payNowPaymentInfo = z.object({
+	paymentMethod: z.nativeEnum(PaymentMethod).default(PaymentMethod.CASH),
+	paymentRef: z.string().trim().max(100).optional(),
+});
+
 // ---- POST /orders
 export const billModeDto = z.discriminatedUnion("type", [
-	z.object({ type: z.literal("walk_in") }),
-	z.object({ type: z.literal("customer_buy"), customerId: objectId }),
+	z.object({ type: z.literal("walk_in") }).merge(payNowPaymentInfo),
+	z.object({ type: z.literal("customer_buy"), customerId: objectId }).merge(payNowPaymentInfo),
 	z.object({ type: z.literal("room_charge"), stayId: objectId }),
 ]);
 export type BillMode = z.infer<typeof billModeDto>;

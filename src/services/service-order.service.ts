@@ -229,6 +229,13 @@ export async function createServiceOrder(
 		customerId = customer.id;
 	}
 
+	let paymentMethod: string | undefined;
+	let paymentRef: string | undefined;
+	if (input.billMode.type === "walk_in" || input.billMode.type === "customer_buy") {
+		paymentMethod = input.billMode.paymentMethod;
+		paymentRef = input.billMode.paymentRef;
+	}
+
 	const items = await buildItems(input.category, input.items);
 	recalculateLineTotals(items);
 	const orderNo = await nextNumber("ORD", { withDate: true });
@@ -246,6 +253,8 @@ export async function createServiceOrder(
 		scheduledEnd: (input as ServiceOrderCreateRequest).scheduledEnd,
 		guestsCount: (input as ServiceOrderCreateRequest).guestsCount,
 		notes: input.notes,
+		paymentMethod,
+		paymentRef,
 		items,
 		status: OrderStatus.PENDING,
 	};

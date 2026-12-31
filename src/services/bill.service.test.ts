@@ -56,7 +56,7 @@ describe("bill service", () => {
 
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 2, discountAmount: 0 }],
 			});
 
@@ -85,7 +85,7 @@ describe("bill service", () => {
 
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
@@ -129,7 +129,7 @@ describe("bill service", () => {
 
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
@@ -144,14 +144,14 @@ describe("bill service", () => {
 
 			const order1 = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			const bill1 = await createServiceBill({ orderId: order1.id });
 
 			const order2 = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			const bill2 = await createServiceBill({ orderId: order2.id });
@@ -166,7 +166,7 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			const created = await createServiceBill({ orderId: order.id });
@@ -191,7 +191,7 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			const bill = await createServiceBill({ orderId: order.id });
@@ -222,7 +222,7 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 2, discountAmount: 0 }],
 			});
 			const bill = await createServiceBill({ orderId: order.id }); // grandTotal = 25
@@ -256,7 +256,7 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			const bill = await createServiceBill({ orderId: order.id });
@@ -279,7 +279,7 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			const bill = await createServiceBill({ orderId: order.id });
@@ -301,7 +301,7 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			const bill = await createServiceBill({ orderId: order.id });
@@ -326,7 +326,7 @@ describe("bill service", () => {
 			// SERVICE bill from PAY_NOW order
 			const order1 = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customerId },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customerId },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			await createServiceBill({ orderId: order1.id });
@@ -356,7 +356,7 @@ describe("bill service", () => {
 			// Create a second bill
 			const order2 = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			await createServiceBill({ orderId: order2.id });
@@ -392,7 +392,7 @@ describe("bill service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			await createServiceBill({ orderId: order.id });
@@ -420,7 +420,7 @@ describe("bill service", () => {
 
 			const order2 = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			await createServiceBill({ orderId: order2.id });
@@ -440,14 +440,14 @@ describe("bill service", () => {
 
 			const order1 = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			await createServiceBill({ orderId: order1.id }); // grandTotal = 12.5
 
 			const order2 = await createServiceOrder({
 				category: Category.DINING,
-				billMode: { type: "customer_buy", customerId: customer.id },
+				billMode: { type: "customer_buy", paymentMethod: PaymentMethod.CASH, customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 2, discountAmount: 0 }],
 			});
 			await createServiceBill({ orderId: order2.id }); // grandTotal = 25

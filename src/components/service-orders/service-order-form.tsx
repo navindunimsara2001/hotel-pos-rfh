@@ -3,17 +3,15 @@
 import { actions } from "astro:actions";
 import { Button } from "@components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card";
-import { Input } from "@components/ui/input";
-import { Label } from "@components/ui/label";
-import type { BillMode } from "@dto/service-order.dto";
 import { useCart } from "@hooks/use-cart";
+import { usePrintBill } from "@hooks/use-print-bill";
 import { Category } from "@types";
 import { User } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
-import { BillPrintButton } from "../ui/bill-print-button";
-import { BillModeSelect } from "./pos/bill-mode-select";
 import CartList from "./pos/cart-list";
+import type { CheckoutDialogData } from "./pos/checkout-dialog";
+import { CheckoutDialog } from "./pos/checkout-dialog";
 import { OrderTotals } from "./pos/order-totals";
 import SearchPanel from "./pos/search-panel";
 
@@ -22,39 +20,30 @@ interface ServiceOrderFormProps {
 }
 
 export function ServiceOrderForm({ settings }: ServiceOrderFormProps) {
-	const [billMode, setBillMode] = React.useState<BillMode | null>(null);
-	const [scheduledStart, setScheduledStart] = React.useState<string>("");
-	const [scheduledEnd, setScheduledEnd] = React.useState<string>("");
-	const [guestsCount, setGuestsCount] = React.useState<number | undefined>(undefined);
-	const [billId, setBillId] = React.useState<string | null>(null);
 	const [submitting, setSubmitting] = React.useState(false);
+	const [dialogOpen, setDialogOpen] = React.useState(false);
+	const { printBill: printBillFn, printing: isPrinting } = usePrintBill();
 
-	const cart = useCart({ ...settings, serviceChargePercentage: 0,  });
+	const cart = useCart({ ...settings, serviceChargePercentage: 0 });
 
-	const handleSubmit = async () => {
+	const handleCheckout = () => {
 		if (cart.items.length === 0) {
 			toast.error("Add at least one item to the booking");
 			return;
 		}
+		setDialogOpen(true);
+	};
 
-		if (!billMode) {
-			toast.error("Please complete the billing and customer selection.");
-			return;
-		}
-
-		if (!scheduledStart) {
-			toast.error("Scheduled start date/time is required for service bookings");
-			return;
-		}
-
+	const handleDialogSubmit = async (data: CheckoutDialogData) => {
+		setDialogOpen(false);
 		setSubmitting(true);
 		try {
 			const orderResult = await actions.createServiceOrder({
 				category: cart.items[0].category,
-				billMode: billMode,
-				scheduledStart: new Date(scheduledStart),
-				scheduledEnd: scheduledEnd ? new Date(scheduledEnd) : undefined,
-				guestsCount: guestsCount ?? undefined,
+				billMode: data.billMode,
+				scheduledStart: data.scheduledStart,
+				scheduledEnd: data.scheduledEnd,
+				guestsCount: data.guestsCount,
 				items: cart.items.map((item) => ({
 					itemId: item.itemId,
 					quantity: item.quantity,
@@ -73,22 +62,27 @@ export function ServiceOrderForm({ settings }: ServiceOrderFormProps) {
 			toast.success("Service booking created");
 
 			// Generate a service bill for PAY_NOW orders so they can be printed.
-			if (billMode?.type === "walk_in" || billMode?.type === "customer_buy") {
+			if (data.billMode.type === "walk_in" || data.billMode.type === "customer_buy") {
 				const billResult = await actions.createServiceBill({ orderId: order.id });
 				if (billResult.error) {
 					toast.error(billResult.error.message ?? "Failed to generate bill");
 				} else {
 					const bill = billResult.data as { id: string };
-					setBillId(bill.id);
-					toast.success("Bill generated");
+					if (data.printBill) {
+						printBillFn(bill.id);
+					}
+					toast.success(() => (
+						<div className="flex h-full w-full">
+							<div className="my-auto">Bill generated</div>
+							<a className="ml-auto" href={`/bill/${bill.id}`} target="_blank">
+								<Button variant="orange">View</Button>
+							</a>
+						</div>
+					));
 				}
 			}
 
 			cart.clear();
-			setBillMode(null);
-			setScheduledStart("");
-			setScheduledEnd("");
-			setGuestsCount(undefined);
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : "Failed to create booking");
 		} finally {
@@ -116,57 +110,30 @@ export function ServiceOrderForm({ settings }: ServiceOrderFormProps) {
 						</CardTitle>
 					</CardHeader>
 					<CardContent className="space-y-4">
-						<BillModeSelect value={billMode} onChange={setBillMode} />
-
-						<div className="space-y-2">
-							<Label>Scheduled Start</Label>
-							<Input
-								type="datetime-local"
-								value={scheduledStart}
-								onChange={(e) => setScheduledStart(e.target.value)}
-								className="h-8"
-							/>
-						</div>
-
-						<div className="space-y-2">
-							<Label>Scheduled End (optional)</Label>
-							<Input
-								type="datetime-local"
-								value={scheduledEnd}
-								onChange={(e) => setScheduledEnd(e.target.value)}
-								className="h-8"
-							/>
-						</div>
-
-						<div className="space-y-2">
-							<Label>Guests Count</Label>
-							<Input
-								type="number"
-								min="1"
-								value={guestsCount ?? ""}
-								onChange={(e) => setGuestsCount(Number(e.target.value) || undefined)}
-								className="h-8"
-							/>
-						</div>
-
 						<CartList cart={cart} />
 						<OrderTotals cart={cart.price} />
 
 						<Button
 							type="button"
 							variant="orange"
-							onClick={handleSubmit}
-							disabled={submitting || cart.items.length === 0 || !scheduledStart || !billMode}
+							onClick={handleCheckout}
+							disabled={submitting || cart.items.length === 0 || isPrinting}
 							className="w-full"
 						>
-							{submitting ? "Processing..." : billMode?.type === "room_charge" ? "Charge to Room" : "Create Booking"}
+							{submitting ? "Processing..." : "Book"}
 						</Button>
 
-						{billId && (
-							<div className="mt-4">
-								<BillPrintButton billId={billId} label="Print Bill" className="w-full" />
-							</div>
-						)}
+
+						<CheckoutDialog
+							open={dialogOpen}
+							onClose={() => setDialogOpen(false)}
+							onSubmit={handleDialogSubmit}
+							items={cart.items}
+							price={cart.price}
+							isService
+							title="Booking Details"
+							submitLabel="Confirm Booking"
+						/>
 					</CardContent>
 				</Card>
 			</div>
