@@ -6,24 +6,30 @@ import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card";
 import { Label } from "@components/ui/label";
 import { ScrollArea } from "@components/ui/scroll-area";
 import type { BillMode } from "@dto/service-order.dto";
-import { type CatalogItem, Category, DiscountType } from "@types";
-import { resolveLineDiscount } from "@utils";
+import { useCart } from "@hooks/use-cart";
+import { type CatalogItem, Category } from "@types";
 import { User } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 import { BillPrintButton } from "../ui/bill-print-button";
 import { BillModeSelect } from "./pos/bill-mode-select";
-import CartItem, { type CartItemType } from "./pos/cart-item";
+import CartItem from "./pos/cart-item";
+import { OrderTotals } from "./pos/order-totals";
 import SearchPanel from "./pos/search-panel";
 
-export function PosOrderForm() {
+interface PosOrderFormProps {
+	settings: { serviceChargePercentage: number; taxPercentage: number };
+}
+
+export function PosOrderForm({ settings }: PosOrderFormProps) {
 	const [billMode, setBillMode] = React.useState<BillMode | null>(null);
-	const [cart, setCart] = React.useState<CartItemType[]>([]);
 	const [billId, setBillId] = React.useState<string | null>(null);
 	const [submitting, setSubmitting] = React.useState(false);
 
+	const cart = useCart(settings);
+
 	const handleSubmit = async () => {
-		if (cart.length === 0) {
+		if (cart.items.length === 0) {
 			toast.error("Add at least one item to the order");
 			return;
 		}
@@ -38,7 +44,7 @@ export function PosOrderForm() {
 			const orderResult = await actions.createServiceOrder({
 				category: Category.DINING,
 				billMode: billMode,
-				items: cart.map((item) => ({
+				items: cart.items.map((item) => ({
 					itemId: item.itemId,
 					quantity: item.quantity,
 					discountType: item.discountType,
@@ -67,7 +73,7 @@ export function PosOrderForm() {
 				}
 			}
 
-			setCart([]);
+			cart.clear();
 			setBillMode(null);
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : "Failed to create order");
@@ -76,52 +82,21 @@ export function PosOrderForm() {
 		}
 	};
 
-	const addToCart = (item: CatalogItem) => {
-		const existing = cart.find((c) => c.itemId === item.id);
+	const handleAddToCart = (item: CatalogItem) => {
 		if (billId) {
 			setBillId(null);
 		}
-
-		if (existing) {
-			setCart(cart.map((c) => (c.itemId === item.id ? { ...c, quantity: c.quantity + 1 } : c)));
-		} else {
-			setCart([
-				...cart,
-				{
-					itemId: item.id,
-					category: item.category as Category,
-					name: item.name,
-					price: Number(item.price),
-					quantity: 1,
-					discountType: DiscountType.AMOUNT,
-					discountValue: 0,
-					notes: "",
-				},
-			]);
-		}
+		cart.addToCart(item);
 	};
-
-	const removeFromCart = (itemId: string) => {
-		setCart(cart.filter((c) => c.itemId !== itemId));
-	};
-
-	const updateItem = (
-		itemId: string,
-		patch: Partial<Pick<CartItemType, "discountType" | "discountValue" | "quantity">>,
-	) => {
-		setCart(cart.map((c) => (c.itemId === itemId ? { ...c, ...patch } : c)));
-	};
-
-	const total = cart.reduce((sum, item) => sum + resolveLineDiscount(item.price, item.quantity, item).lineTotal, 0);
 
 	return (
 		<div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
 			{/* Left: Catalog */}
 			<SearchPanel
 				category={Category.DINING}
-				addToCart={addToCart}
-				cart={cart}
-				clearCart={() => setCart([])}
+				addToCart={handleAddToCart}
+				cart={cart.items}
+				clearCart={cart.clear}
 				showCode
 			/>
 
@@ -140,39 +115,30 @@ export function PosOrderForm() {
 						<div className="space-y-2 overflow-clip">
 							<Label>Items</Label>
 							<ScrollArea className="max-h-60 w-full overflow-y-scroll">
-								{cart.length === 0 ? (
+								{cart.items.length === 0 ? (
 									<div className="py-4 text-center text-sm text-muted-foreground">No items added</div>
 								) : (
-									cart.map((item) => (
+									cart.items.map((item) => (
 										<CartItem
 											key={item.itemId}
 											item={item}
 											onChange={(v) => {
-												updateItem(item.itemId, v);
+												cart.updateItem(item.itemId, v);
 											}}
-											onRemove={() => removeFromCart(item.itemId)}
+											onRemove={() => cart.removeFromCart(item.itemId)}
 										/>
 									))
 								)}
 							</ScrollArea>
 						</div>
 
-						<div className="space-y-1 border-t pt-3">
-							<div className="flex justify-between text-sm">
-								<span>Subtotal</span>
-								<span>LKR {total.toFixed(2)}</span>
-							</div>
-							<div className="flex justify-between text-sm font-medium">
-								<span>Total</span>
-								<span>LKR {total.toFixed(2)}</span>
-							</div>
-						</div>
+						<OrderTotals cart={cart.price} />
 
 						<Button
 							type="button"
 							variant="orange"
 							onClick={handleSubmit}
-							disabled={submitting || cart.length === 0 || !billMode}
+							disabled={submitting || cart.items.length === 0 || !billMode}
 							className="w-full"
 						>
 							{submitting ? "Processing..." : billMode?.type === "room_charge" ? "Charge to Room" : "Create Order"}

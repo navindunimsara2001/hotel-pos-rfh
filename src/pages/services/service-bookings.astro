@@ -2,6 +2,9 @@
 import { ServiceOrderForm } from "@components/service-orders/service-order-form";
 import MainLayout from "@layouts/MainLayout.astro";
 import { Calendar } from "@lucide/astro";
+import { getSettings } from "@services/setting.service";
+
+const settings = await getSettings();
 ---
 
 <MainLayout
@@ -9,5 +12,5 @@ import { Calendar } from "@lucide/astro";
     subtitle="Create tour and massage bookings for checked-in guests and walk-in customers"
     icon={Calendar}
 >
-    <ServiceOrderForm client:load />
+    <ServiceOrderForm client:load settings={settings} />
 </MainLayout>

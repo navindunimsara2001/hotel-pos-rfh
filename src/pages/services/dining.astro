@@ -2,8 +2,11 @@
 import { PosOrderForm } from "@components/service-orders/dinning-order-form";
 import MainLayout from "@layouts/MainLayout.astro";
 import { Sandwich } from "@lucide/astro";
+import { getSettings } from "@services/setting.service";
+
+const settings = await getSettings();
 ---
 
 <MainLayout title="Dining Orders" subtitle="Create dining orders" icon={Sandwich}>
-    <PosOrderForm client:load />
+    <PosOrderForm client:load settings={settings} />
 </MainLayout>
