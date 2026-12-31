@@ -75,7 +75,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 	}
 }
 
-interface UseCartReturn {
+export interface UseCartReturn {
 	items: CartItemType[];
 	price: CartPrice;
 	addToCart: (item: CatalogItem) => void;

@@ -5,7 +5,6 @@ import { Button } from "@components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card";
 import { Input } from "@components/ui/input";
 import { Label } from "@components/ui/label";
-import { ScrollArea } from "@components/ui/scroll-area";
 import type { BillMode } from "@dto/service-order.dto";
 import { useCart } from "@hooks/use-cart";
 import { Category } from "@types";
@@ -14,7 +13,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { BillPrintButton } from "../ui/bill-print-button";
 import { BillModeSelect } from "./pos/bill-mode-select";
-import CartItem from "./pos/cart-item";
+import CartList from "./pos/cart-list";
 import { OrderTotals } from "./pos/order-totals";
 import SearchPanel from "./pos/search-panel";
 
@@ -150,26 +149,7 @@ export function ServiceOrderForm({ settings }: ServiceOrderFormProps) {
 							/>
 						</div>
 
-						<div className="space-y-2">
-							<Label>Items</Label>
-							<ScrollArea className="max-h-96 w-full">
-								{cart.items.length === 0 ? (
-									<div className="py-4 text-center text-sm text-muted-foreground">No items added</div>
-								) : (
-									cart.items.map((item) => (
-										<CartItem
-											key={item.itemId}
-											item={item}
-											onChange={(v) => {
-												cart.updateItem(item.itemId, v);
-											}}
-											onRemove={() => cart.removeFromCart(item.itemId)}
-										/>
-									))
-								)}
-							</ScrollArea>
-						</div>
-
+						<CartList cart={cart} />
 						<OrderTotals cart={cart.price} />
 
 						<Button
