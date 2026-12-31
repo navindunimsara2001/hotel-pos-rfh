@@ -101,8 +101,8 @@ export function PosOrderForm({ settings }: PosOrderFormProps) {
 			/>
 
 			{/* Right: Order */}
-			<div className="space-y-4 lg:col-span-5">
-				<Card>
+			<div className="relative space-y-4 lg:col-span-4">
+				<Card className="sticky top-0">
 					<CardHeader>
 						<CardTitle className="flex items-center gap-2">
 							<User className="h-5 w-5" />

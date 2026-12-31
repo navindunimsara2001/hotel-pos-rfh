@@ -108,7 +108,7 @@ export function ServiceOrderForm({ settings }: ServiceOrderFormProps) {
 			/>
 
 			{/* Right: Booking */}
-			<div className="space-y-4 lg:col-span-5">
+			<div className="space-y-4 lg:col-span-4">
 				<Card>
 					<CardHeader>
 						<CardTitle className="flex items-center gap-2">

@@ -24,7 +24,7 @@ const SearchPanelItem = ({ item, addToCart, showCode, inCart }: SearchItemProps)
 					</div>
 				)}
 				{showCode && item.code ? (
-					<span className="absolute top-0 right-0 shrink-0 rounded-none border border-teal-border bg-primary/30 px-0.5 text-[10px] font-semibold text-[var(--teal-ink)]">
+					<span className="absolute bottom-2 left-1 shrink-0 rounded-none border border-teal-border bg-primary/30 px-0.5 text-[10px] font-semibold text-[var(--teal-ink)]">
 						{item.code}
 					</span>
 				) : null}
