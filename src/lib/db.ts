@@ -7,7 +7,8 @@ import { seedDemoData } from "./db-seed-demo";
 
 const configCommon = {
 	DEFAULT_ADMIN_EMAIL: z.string(),
-	DEFAULT_ADMIN_PASSWORD: z.string(),
+  DEFAULT_ADMIN_PASSWORD: z.string(),
+	SEED_DB: z.coerce.boolean().optional(),
 };
 const mongodbConfigSchema = z.object({
 	DB_DRIVER: z.literal("mongodb"),
@@ -67,9 +68,9 @@ global.__ds ??= (async () => {
 		console.log(`Creating default user`);
 		await seedDefaultStaff(ds, dbConfig);
 
-		if (import.meta.env.DEV) {
+		if (import.meta.env.DEV && dbConfig.SEED_DB) {
 			console.log(`Adding demo data`);
-			//await seedDemoData(ds, dbConfig);
+			await seedDemoData(ds, dbConfig);
 		}
 
 		console.log(`Seeding DB complete`);
