@@ -5,18 +5,19 @@ import { Button } from "@components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card";
 import { Label } from "@components/ui/label";
 import { ScrollArea } from "@components/ui/scroll-area";
-import { BillingMode, type CatalogItem, Category, DiscountType } from "@types";
+import type { BillMode } from "@dto/service-order.dto";
+import { type CatalogItem, Category, DiscountType } from "@types";
 import { resolveLineDiscount } from "@utils";
 import { User } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 import { BillPrintButton } from "../ui/bill-print-button";
-import { type BillingCustomerSelection, BillingCustomerSelector } from "./pos/billing-customer-selector";
+import { BillModeSelect } from "./pos/bill-mode-select";
 import CartItem, { type CartItemType } from "./pos/cart-item";
 import SearchPanel from "./pos/search-panel";
 
 export function PosOrderForm() {
-	const [billingSelection, setBillingSelection] = React.useState<BillingCustomerSelection| undefined>();
+	const [billMode, setBillMode] = React.useState<BillMode | null>(null);
 	const [cart, setCart] = React.useState<CartItemType[]>([]);
 	const [billId, setBillId] = React.useState<string | null>(null);
 	const [submitting, setSubmitting] = React.useState(false);
@@ -27,7 +28,7 @@ export function PosOrderForm() {
 			return;
 		}
 
-		if (!billingSelection?.valid) {
+		if (!billMode) {
 			toast.error("Please complete the billing and customer selection.");
 			return;
 		}
@@ -36,9 +37,7 @@ export function PosOrderForm() {
 		try {
 			const orderResult = await actions.createServiceOrder({
 				category: Category.DINING,
-				billingMode: billingSelection.billingMode,
-				customerId: billingSelection.walkIn ? undefined : billingSelection.customerSelection?.customerId || undefined,
-				stayId: billingSelection.customerSelection?.stayId || undefined,
+				billMode: billMode,
 				items: cart.map((item) => ({
 					itemId: item.itemId,
 					quantity: item.quantity,
@@ -57,7 +56,7 @@ export function PosOrderForm() {
 			toast.success("Order created");
 
 			// Generate a service bill for PAY_NOW orders so they can be printed.
-			if (billingSelection.billingMode === BillingMode.PAY_NOW) {
+			if (billMode?.type === "walk_in" || billMode?.type === "customer_buy") {
 				const billResult = await actions.createServiceBill({ orderId: order.id });
 				if (billResult.error) {
 					toast.error(billResult.error.message ?? "Failed to generate bill");
@@ -69,7 +68,7 @@ export function PosOrderForm() {
 			}
 
 			setCart([]);
-			setBillingSelection(undefined);
+			setBillMode(null);
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : "Failed to create order");
 		} finally {
@@ -136,7 +135,7 @@ export function PosOrderForm() {
 						</CardTitle>
 					</CardHeader>
 					<CardContent className="space-y-4">
-						<BillingCustomerSelector value={billingSelection} onChange={setBillingSelection} />
+						<BillModeSelect value={billMode} onChange={setBillMode} />
 
 						<div className="space-y-2 overflow-clip">
 							<Label>Items</Label>
@@ -173,14 +172,10 @@ export function PosOrderForm() {
 							type="button"
 							variant="orange"
 							onClick={handleSubmit}
-							disabled={submitting || cart.length === 0 || !billingSelection?.valid}
+							disabled={submitting || cart.length === 0 || !billMode}
 							className="w-full"
 						>
-							{submitting
-								? "Processing..."
-								: billingSelection?.billingMode === BillingMode.CHARGE_TO_ROOM
-									? "Charge to Room"
-									: "Create Order"}
+							{submitting ? "Processing..." : billMode?.type === "room_charge" ? "Charge to Room" : "Create Order"}
 						</Button>
 
 						{billId && (

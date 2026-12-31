@@ -26,12 +26,17 @@ export const orderItemRequestDto = z
 export type OrderItemRequest = z.infer<typeof orderItemRequestDto>;
 
 // ---- POST /orders
+export const billModeDto = z.discriminatedUnion("type", [
+	z.object({ type: z.literal("walk_in") }),
+	z.object({ type: z.literal("customer_buy"), customerId: objectId }),
+	z.object({ type: z.literal("room_charge"), stayId: objectId }),
+]);
+export type BillMode = z.infer<typeof billModeDto>;
+
 export const serviceOrderCreateRequestDto = z
 	.object({
 		category: z.nativeEnum(Category),
-		billingMode: z.nativeEnum(BillingMode),
-		customerId: objectId.optional(), // walk-ins only (a stay already knows its guest)
-		stayId: objectId.optional(), // required for CHARGE_TO_ROOM
+		billMode: billModeDto,
 		scheduledStart: z.coerce.date().optional(),
 		scheduledEnd: z.coerce.date().optional(),
 		guestsCount: z.coerce.number().int().min(1).optional(),
@@ -39,12 +44,6 @@ export const serviceOrderCreateRequestDto = z
 		items: z.array(orderItemRequestDto).min(1, "An order needs at least one item"),
 	})
 	.superRefine((v, ctx) => {
-		if (v.billingMode === BillingMode.CHARGE_TO_ROOM && !v.stayId) {
-			ctx.addIssue({ code: "custom", path: ["stayId"], message: "stayId is required for CHARGE_TO_ROOM orders" });
-		}
-		if (v.billingMode === BillingMode.PAY_NOW && v.stayId) {
-			ctx.addIssue({ code: "custom", path: ["stayId"], message: "PAY_NOW orders cannot be linked to a stay" });
-		}
 		if (v.category !== Category.DINING && !v.scheduledStart) {
 			ctx.addIssue({
 				code: "custom",

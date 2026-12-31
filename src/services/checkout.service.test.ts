@@ -7,17 +7,7 @@ import { createServiceOrder } from "@services/service-order.service";
 import { updateSettings } from "@services/setting.service";
 import { addAdvancePayment, createStay } from "@services/stay.service";
 import { getTestRepo } from "@test/setup";
-import {
-	BillingMode,
-	BillType,
-	Category,
-	DishType,
-	LineType,
-	OrderStatus,
-	PaymentMethod,
-	PaymentType,
-	StayStatus,
-} from "@types";
+import { BillType, Category, DishType, LineType, OrderStatus, PaymentMethod, PaymentType, StayStatus } from "@types";
 import { describe, expect, it } from "vitest";
 
 const customerInput = {
@@ -92,9 +82,7 @@ describe("checkout service", () => {
 
 		const order = await createServiceOrder({
 			category: Category.DINING,
-			customerId: customer.id,
-			stayId: stay.id,
-			billingMode: BillingMode.CHARGE_TO_ROOM,
+			billMode: { type: "room_charge", stayId: stay.id },
 			items: [{ itemId: dish.id, quantity: 2, discountAmount: 0 }],
 		});
 
@@ -188,9 +176,7 @@ describe("checkout service", () => {
 
 		const order = await createServiceOrder({
 			category: Category.DINING,
-			customerId: customer.id,
-			stayId: stay.id,
-			billingMode: BillingMode.CHARGE_TO_ROOM,
+			billMode: { type: "room_charge", stayId: stay.id },
 			items: [
 				{ itemId: dish.id, quantity: 1, discountAmount: 0 },
 				{ itemId: dish.id, quantity: 1, discountAmount: 0 },

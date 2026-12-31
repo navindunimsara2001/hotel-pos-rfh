@@ -79,8 +79,7 @@ describe("service-order service", () => {
 
 			const order = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 2, discountAmount: 0 }],
 			});
 
@@ -105,9 +104,7 @@ describe("service-order service", () => {
 
 			const order = await createServiceOrder({
 				category: Category.TOUR,
-				customerId: customer.id,
-				stayId: stay.id,
-				billingMode: BillingMode.CHARGE_TO_ROOM,
+				billMode: { type: "room_charge", stayId: stay.id },
 				items: [{ itemId: tour.id, quantity: 1, discountAmount: 0 }],
 			});
 
@@ -125,8 +122,7 @@ describe("service-order service", () => {
 
 			const order = await createServiceOrder({
 				category: Category.MASSAGE,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [
 					{ itemId: massage.id, quantity: 2, discountAmount: 10 },
 					{ itemId: massage.id, quantity: 1, discountAmount: 0 },
@@ -144,23 +140,19 @@ describe("service-order service", () => {
 			await expect(
 				createServiceOrder({
 					category: Category.DINING,
-					customerId: customer.id,
-					billingMode: BillingMode.PAY_NOW,
+					billMode: { type: "customer_buy", customerId: customer.id },
 					items: [{ itemId: "000000000000000000000000", quantity: 1, discountAmount: 0 }],
 				}),
 			).rejects.toThrow("Catalog item not found or inactive");
 		});
 
 		it("throws when the stay does not exist for CHARGE_TO_ROOM", async () => {
-			const customer = await createCustomer(customerInput);
 			const dish = await createCatalogItem(dishInput);
 
 			await expect(
 				createServiceOrder({
 					category: Category.DINING,
-					customerId: customer.id,
-					stayId: "000000000000000000000000",
-					billingMode: BillingMode.CHARGE_TO_ROOM,
+					billMode: { type: "room_charge", stayId: "000000000000000000000000" },
 					items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 				}),
 			).rejects.toThrow("Stay not found");
@@ -172,8 +164,7 @@ describe("service-order service", () => {
 			await expect(
 				createServiceOrder({
 					category: Category.DINING,
-					customerId: "000000000000000000000000",
-					billingMode: BillingMode.PAY_NOW,
+					billMode: { type: "customer_buy", customerId: "000000000000000000000000" },
 					items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 				}),
 			).rejects.toThrow("Customer not found");
@@ -185,14 +176,12 @@ describe("service-order service", () => {
 
 			const first = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			const second = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
@@ -206,8 +195,7 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
@@ -232,8 +220,7 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
@@ -256,8 +243,7 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
@@ -273,8 +259,7 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [
 					{ itemId: dish.id, quantity: 1, discountAmount: 0 },
 					{ itemId: dish.id, quantity: 1, discountAmount: 0 },
@@ -302,8 +287,7 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
@@ -319,8 +303,7 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
@@ -341,8 +324,7 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
@@ -360,8 +342,7 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
@@ -388,8 +369,7 @@ describe("service-order service", () => {
 			const dish = await createCatalogItem(dishInput);
 			const created = await createServiceOrder({
 				category: Category.DINING,
-				customerId: customer.id,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customer.id },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 
@@ -423,21 +403,17 @@ describe("service-order service", () => {
 
 			await createServiceOrder({
 				category: Category.DINING,
-				customerId,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customerId },
 				items: [{ itemId: dish.id, quantity: 1, discountAmount: 0 }],
 			});
 			await createServiceOrder({
 				category: Category.TOUR,
-				customerId,
-				stayId,
-				billingMode: BillingMode.CHARGE_TO_ROOM,
+				billMode: { type: "room_charge", stayId: stayId },
 				items: [{ itemId: tour.id, quantity: 1, discountAmount: 0 }],
 			});
 			const third = await createServiceOrder({
 				category: Category.MASSAGE,
-				customerId,
-				billingMode: BillingMode.PAY_NOW,
+				billMode: { type: "customer_buy", customerId: customerId },
 				items: [{ itemId: massage.id, quantity: 1, discountAmount: 0 }],
 			});
 			await updateOrderStatus(third.id, OrderStatus.COMPLETED);

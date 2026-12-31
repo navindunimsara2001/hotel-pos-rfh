@@ -172,10 +172,8 @@ export function UserSelector({
 						<div className="flex w-full flex-col items-start overflow-hidden">
 							{mode === "checkout" || tab === "room" ? (
 								<>
-									<span className="w-full truncate font-medium">
-										Room {r.roomNumber} - {r.guestName}
-									</span>
-									<span className="w-full truncate text-xs text-muted-foreground">Customer: {r.customerId}</span>
+									<span className="w-full truncate font-medium">{r.guestName}</span>
+									<span className="w-full truncate text-xs text-muted-foreground">Room {r.roomNumber}</span>
 								</>
 							) : (
 								<>
@@ -209,7 +207,7 @@ export function UserSelector({
 							{selected.roomNumber ? (
 								<span className="w-full truncate text-xs text-muted-foreground">Room {selected.roomNumber}</span>
 							) : (
-								<span className="flex w-full gap-1 truncate text-xs text-muted-foreground">{selected.customerId}</span>
+								<span className="flex w-full gap-1 truncate text-xs text-muted-foreground">Phone {selected.phone}</span>
 							)}
 						</div>
 					</div>

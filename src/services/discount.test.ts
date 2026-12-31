@@ -7,7 +7,7 @@ import { getMonthlyReport } from "@services/report.service";
 import { createServiceOrder, updateOrderItem } from "@services/service-order.service";
 import { createStay } from "@services/stay.service";
 import { getTestRepo } from "@test/setup";
-import { BillingMode, Category, DiscountType, DishType, LineType, PaymentMethod, PaymentType } from "@types";
+import { Category, DiscountType, DishType, LineType, PaymentMethod, PaymentType } from "@types";
 import { resolveLineDiscount } from "@utils";
 import { describe, expect, it } from "vitest";
 
@@ -65,8 +65,7 @@ describe("line discounts", () => {
 
 		const order = await createServiceOrder({
 			category: Category.DINING,
-			billingMode: BillingMode.PAY_NOW,
-			customerId: customer.id,
+			billMode: { type: "customer_buy", customerId: customer.id },
 			items: [{ itemId: dish.id, quantity: 2, discountType: DiscountType.PERCENT, discountValue: 20 }],
 		});
 		expect(order.items[0]).toMatchObject({
@@ -103,7 +102,7 @@ describe("line discounts", () => {
 		const dish = await createCatalogItem(dishInput);
 		const order = await createServiceOrder({
 			category: Category.DINING,
-			billingMode: BillingMode.PAY_NOW,
+			billMode: { type: "walk_in" },
 			items: [{ itemId: dish.id, quantity: 1, discountType: DiscountType.PERCENT, discountValue: 10 }],
 		});
 		const updated = await updateOrderItem(order.id, order.items[0].id, { quantity: 3 });
@@ -143,7 +142,7 @@ describe("line discounts", () => {
 		const { serviceOrderCreateRequestDto } = await import("@dto/service-order.dto");
 		const parsed = serviceOrderCreateRequestDto.safeParse({
 			category: Category.DINING,
-			billingMode: BillingMode.PAY_NOW,
+			billMode: { type: "walk_in" },
 			items: [{ itemId: "000000000000000000000000", discountType: DiscountType.PERCENT, discountValue: 120 }],
 		});
 		expect(parsed.success).toBe(false);

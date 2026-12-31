@@ -213,16 +213,16 @@ export const createServiceOrder = async (input: ServiceOrderCreateRequest): Prom
 	const stayRepo = await getRepository(Stay);
 	const customerRepo = await getRepository(Customer);
 
-	if (input.billingMode === BillingMode.CHARGE_TO_ROOM) {
-		const stay = await stayRepo.findOneBy({ id: input.stayId! });
+	if (input.billMode.type === "room_charge") {
+		const stay = await stayRepo.findOneBy({ id: input.billMode.stayId });
 		if (!stay) throw new Error("Stay not found");
 		if (stay.status !== StayStatus.CHECKED_IN) {
 			throw new Error("Orders can only be charged to a checked-in stay");
 		}
 		stayId = stay.id;
 		customerId = stay.customerId;
-	} else if (input.customerId) {
-		const customer = await customerRepo.findOneBy({ id: input.customerId });
+	} else if (input.billMode.type === "customer_buy") {
+		const customer = await customerRepo.findOneBy({ id: input.billMode.customerId });
 		if (!customer) throw new Error("Customer not found");
 		customerId = customer.id;
 	}
@@ -232,11 +232,12 @@ export const createServiceOrder = async (input: ServiceOrderCreateRequest): Prom
 	const orderNo = await nextNumber("ORD", { withDate: true });
 
 	const serviceOrderRepo = await getRepository(ServiceOrder);
+	const orderBillingMode = input.billMode.type === "room_charge" ? BillingMode.CHARGE_TO_ROOM : BillingMode.PAY_NOW;
 	const orderData: DeepPartial<ServiceOrder> = {
 		id: generateId(),
 		orderNo,
 		category: input.category,
-		billingMode: input.billingMode,
+		billingMode: orderBillingMode,
 		customerId: customerId ?? undefined,
 		stayId: stayId ?? undefined,
 		scheduledStart: input.scheduledStart,
