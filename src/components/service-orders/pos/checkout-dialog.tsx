@@ -13,12 +13,14 @@ import {
 } from "@components/ui/dialog";
 import { Field, FieldContent, FieldLabel } from "@components/ui/field";
 import { Input } from "@components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@components/ui/input-group";
 import { Label } from "@components/ui/label";
 import type { BillMode } from "@dto/service-order.dto";
 import type { CartPrice } from "@hooks/use-cart";
 import { DiscountType, PaymentMethod } from "@types";
-import { resolveLineDiscount } from "@utils";
+import { resolveLineDiscount, round2 } from "@utils";
 import { formatMoney } from "@utils/client";
+import { X } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 import { LabeledSelect } from "../../custom/form/labeled-select";
@@ -30,6 +32,7 @@ export interface CheckoutDialogData {
 	scheduledEnd: Date | undefined;
 	guestsCount: number | undefined;
 	printBill: boolean;
+	serviceChargePercentage: number | undefined;
 }
 
 interface CheckoutDialogProps {
@@ -71,11 +74,24 @@ export function CheckoutDialog({
 }: CheckoutDialogProps) {
 	const [billMode, setBillMode] = React.useState<BillMode | null>(null);
 	const [printBill, setPrintBill] = React.useState<boolean>(true);
+	const [serviceChargePercentage, setServiceChargePercentage] = React.useState<number | undefined>(undefined);
 	const [scheduledStart, setScheduledStart] = React.useState<string>("");
 	const [scheduledEnd, setScheduledEnd] = React.useState<string>("");
 	const [guestsCount, setGuestsCount] = React.useState<number | undefined>(undefined);
 	const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethod>(PaymentMethod.CASH);
 	const [paymentRef, setPaymentRef] = React.useState("");
+
+
+	const reset = () => {
+		setBillMode(null);
+		setScheduledStart("");
+		setScheduledEnd("");
+		setGuestsCount(undefined);
+		setPaymentMethod(PaymentMethod.CASH);
+		setPaymentRef("");
+		setServiceChargePercentage(undefined);
+		setPrintBill(true);
+	};
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
@@ -106,20 +122,42 @@ export function CheckoutDialog({
 			scheduledEnd: scheduledEnd ? new Date(scheduledEnd) : undefined,
 			guestsCount: guestsCount ?? undefined,
 			printBill,
+			serviceChargePercentage,
 		});
 
 		// Clear service order states after submit so the dialog opens fresh next time.
-		setBillMode(null);
-		setScheduledStart("");
-		setScheduledEnd("");
-		setGuestsCount(undefined);
-		setPaymentMethod(PaymentMethod.CASH);
-		setPaymentRef("");
-		setPrintBill(true);
+    reset();
 	};
 
+	// Service charge only applies to dining orders. For service bookings it is always 0.
+	const effectiveServiceChargePercent = React.useMemo(
+		() => (isService || billMode?.type === "room_charge" ? 0 : (serviceChargePercentage ?? price.serviceChargePercent)),
+		[isService, serviceChargePercentage, price.serviceChargePercent, billMode?.type],
+	);
+
+	const serviceCharge = React.useMemo(
+		() => round2((price.subtotal * effectiveServiceChargePercent) / 100),
+		[price.subtotal, effectiveServiceChargePercent],
+	);
+
+	const taxAmount = React.useMemo(
+		() => round2(((price.subtotal + serviceCharge) * price.taxPercent) / 100),
+		[price.subtotal, serviceCharge, price.taxPercent],
+	);
+
+	const grandTotal = React.useMemo(
+		() => round2(price.subtotal + serviceCharge + taxAmount),
+		[price.subtotal, serviceCharge, taxAmount],
+  );
+
+  const handleClose = () => {
+    reset();
+    onClose()
+	}
+
+
 	return (
-		<Dialog open={open} onOpenChange={onClose}>
+		<Dialog open={open} onOpenChange={handleClose}>
 			<DialogContent className="p-0 sm:max-w-[720px]">
 				<DialogHeader className="p-6 pb-0">
 					<DialogTitle>{title}</DialogTitle>
@@ -172,21 +210,52 @@ export function CheckoutDialog({
 									<span>Subtotal</span>
 									<span>{formatMoney(price.subtotal)}</span>
 								</div>
-								{price.serviceCharge > 0 && (
+								{!isService && effectiveServiceChargePercent > 0 && (
 									<div className="flex justify-between text-sm">
-										<span>Service Charge ({price.serviceChargePercent}%)</span>
-										<span>{formatMoney(price.serviceCharge)}</span>
+										<span>Service Charge ({effectiveServiceChargePercent}%)</span>
+										<span>{formatMoney(serviceCharge)}</span>
 									</div>
 								)}
 								<div className="flex justify-between text-sm">
 									<span>Tax ({price.taxPercent}%)</span>
-									<span>{formatMoney(price.taxAmount)}</span>
+									<span>{formatMoney(taxAmount)}</span>
 								</div>
 								<div className="flex justify-between text-sm font-medium">
 									<span>Total</span>
-									<span>{formatMoney(price.grandTotal)}</span>
+									<span>{formatMoney(grandTotal)}</span>
 								</div>
 							</div>
+
+							{!isService && (
+								<div className="space-y-2">
+									<Label>Service Charge % (optional override)</Label>
+									<InputGroup>
+										<InputGroupInput
+											type="number"
+											min="0"
+											max="100"
+											step="0.01"
+											value={serviceChargePercentage ?? ""}
+											onChange={(e) => {
+												const value = Number(e.target.value);
+												if (value >= 0 && value < 1000) {
+													setServiceChargePercentage(value);
+												}
+											}}
+											className="h-8"
+											autoFocus={false}
+											disabled={!billMode || billMode?.type === "room_charge"}
+											placeholder={String(price.serviceChargePercent)}
+										/>
+										<InputGroupAddon align="inline-end">
+											<InputGroupButton variant="destructive" onClick={() => setServiceChargePercentage(undefined)}>
+												<X />
+											</InputGroupButton>
+										</InputGroupAddon>
+									</InputGroup>
+								</div>
+							)}
+
 							<Field orientation="horizontal">
 								<Checkbox
 									id="print-bill-checkbox"
@@ -260,7 +329,7 @@ export function CheckoutDialog({
 						</div>
 					</div>
 					<DialogFooter className="mx-4 mt-4 flex border-t py-2">
-						<Button type="button" variant="outline" onClick={onClose}>
+						<Button type="button" variant="outline" onClick={handleClose}>
 							Cancel
 						</Button>
 						<div className="grow" />

@@ -52,6 +52,7 @@ export const diningOrderCreateRequestDto = z
 	.object({
 		category: z.literal(Category.DINING),
 		billMode: billModeDto,
+		serviceChargePercentage: z.coerce.number().min(0).max(100).optional(),
 		notes: z.string().trim().max(500).optional(),
 		items: z.array(orderItemRequestDto).min(1, "An order needs at least one item"),
 	})
@@ -63,6 +64,7 @@ export const serviceOrderCreateRequestDto = z
 	.object({
 		category: z.nativeEnum(Category),
 		billMode: billModeDto,
+		serviceChargePercentage: z.coerce.number().min(0).max(100).optional(),
 		scheduledStart: z.coerce.date().optional(),
 		scheduledEnd: z.coerce.date().optional(),
 		guestsCount: z.coerce.number().int().min(1).optional(),

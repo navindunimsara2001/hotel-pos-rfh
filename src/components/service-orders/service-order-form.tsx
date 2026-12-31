@@ -41,6 +41,7 @@ export function ServiceOrderForm({ settings }: ServiceOrderFormProps) {
 			const orderResult = await actions.createServiceOrder({
 				category: cart.items[0].category,
 				billMode: data.billMode,
+				serviceChargePercentage: data.serviceChargePercentage,
 				scheduledStart: data.scheduledStart,
 				scheduledEnd: data.scheduledEnd,
 				guestsCount: data.guestsCount,

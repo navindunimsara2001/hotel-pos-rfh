@@ -41,6 +41,7 @@ export function PosOrderForm({ settings }: PosOrderFormProps) {
 			const orderResult = await actions.createDiningOrder({
 				category: Category.DINING,
 				billMode: data.billMode,
+				serviceChargePercentage: data.serviceChargePercentage,
 				items: cart.items.map((item) => ({
 					itemId: item.itemId,
 					quantity: item.quantity,

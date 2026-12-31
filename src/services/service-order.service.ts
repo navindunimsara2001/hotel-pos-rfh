@@ -236,6 +236,11 @@ export async function createServiceOrder(
 		paymentRef = input.billMode.paymentRef;
 	}
 
+	let serviceChargePercentage: number | undefined;
+	if (input.serviceChargePercentage !== undefined) {
+		serviceChargePercentage = input.serviceChargePercentage;
+	}
+
 	const items = await buildItems(input.category, input.items);
 	recalculateLineTotals(items);
 	const orderNo = await nextNumber("ORD", { withDate: true });
@@ -255,6 +260,7 @@ export async function createServiceOrder(
 		notes: input.notes,
 		paymentMethod,
 		paymentRef,
+		serviceChargePercentage,
 		items,
 		status: OrderStatus.PENDING,
 	};
@@ -324,7 +330,7 @@ export const cancelServiceOrderItem = async (id: string, itemId: string): Promis
 	if (!item) return null;
 
 	assertEditable(order);
-	if (item.status === OrderItemStatus.CANCELLED) throw new Error("This item is already cancelled");
+	if (item.status === OrderItemStatus.CANCELLED) throw new Error("This order is already cancelled");
 
 	item.status = OrderItemStatus.CANCELLED;
 	recalculateLineTotals(order.items);

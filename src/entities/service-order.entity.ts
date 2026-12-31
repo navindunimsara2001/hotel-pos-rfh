@@ -43,6 +43,9 @@ export class ServiceOrder {
 	paymentRef?: string;
 
 	@Column({ nullable: true })
+	serviceChargePercentage?: number;
+
+	@Column({ nullable: true })
 	billId?: string;
 
 	@Column({ nullable: true })

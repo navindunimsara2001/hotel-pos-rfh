@@ -13,7 +13,7 @@ import { getRepository } from "@lib/db";
 import { BillStatus, BillType, DiscountType, LineType, OrderStatus, PaymentType, StayStatus } from "@types";
 import { escapeRegex, num, round2 } from "@utils";
 import { generateId, nextNumber, paginate } from "@utils/server";
-import type { DeepPartial, FindOptionsOrder, FindOptionsWhere } from "typeorm";
+import type { FindOptionsOrder, FindOptionsWhere } from "typeorm";
 import { Like } from "typeorm";
 
 // Recalculate totals from the lines. Service charge and tax are applied to everything
@@ -132,8 +132,8 @@ export const createServiceBill = async (input: CreateServiceBillRequest): Promis
 		status: BillStatus.OPEN,
 		isActive: true,
 		issuedAt: new Date(),
-	} as unknown as DeepPartial<Bill>);
-	applyCharges(bill);
+	});
+	applyCharges(bill, { serviceChargePercent: order.serviceChargePercentage ?? undefined });
 	order.billId = bill.id;
 	order.status = OrderStatus.COMPLETED;
 	order.completedAt = new Date();
@@ -145,9 +145,7 @@ export const addPayment = async (input: AddPaymentRequest): Promise<Bill> => {
 	const billRepo = await getRepository(Bill);
 	const bill = await billRepo.findOneBy({ id: input.billId });
 	if (!bill) throw new Error(`Bill not found: ${input.billId}`);
-	if (bill.status === BillStatus.VOID) {
-		throw new Error("Cannot add a payment to a voided bill");
-	}
+	if (bill.status === BillStatus.VOID) throw new Error("Cannot add a payment to a voided bill");
 
 	bill.payments.push({
 		id: generateId(),
