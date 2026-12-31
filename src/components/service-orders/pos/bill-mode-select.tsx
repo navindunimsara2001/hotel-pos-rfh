@@ -43,14 +43,14 @@ const toBillMode = (
 };
 
 export function BillModeSelect({ value = null, onChange, className }: BillModeSelectProps) {
-	const [billingMode, setBillingMode] = React.useState<BillingMode>(BillingMode.PAY_NOW);
+	const [billingMode, setBillingMode] = React.useState<BillingMode>(BillingMode.CHARGE_TO_ROOM);
 	const [walkIn, setWalkIn] = React.useState(false);
 	const [customerSelection, setCustomerSelection] = React.useState<CustomerSelection | null>(null);
 
 	// Keep the internal selection state in sync with the externally controlled value.
 	React.useEffect(() => {
 		if (!value) {
-			setBillingMode(BillingMode.PAY_NOW);
+			setBillingMode(BillingMode.CHARGE_TO_ROOM);
 			setWalkIn(false);
 			setCustomerSelection(null);
 			return;

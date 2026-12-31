@@ -2,6 +2,7 @@ import type { Paginated } from "@dto/paginated.dto";
 import type { SearchCustomerResult } from "@dto/service-order.dto";
 import {
 	type AddOrderItemsRequest,
+	type DiningOrderCreateRequest,
 	type ListServiceOrdersParams,
 	listServiceOrdersParamsDto,
 	type OrderItemRequest,
@@ -205,8 +206,9 @@ export const searchCustomers = async (params: SearchCustomersParams): Promise<Se
 	return results;
 };
 
-// Creates a dining order, tour booking or massage appointment.
-export const createServiceOrder = async (input: ServiceOrderCreateRequest): Promise<ServiceOrder> => {
+export async function createServiceOrder(
+	input: ServiceOrderCreateRequest | DiningOrderCreateRequest,
+): Promise<ServiceOrder> {
 	let customerId: string | null = null;
 	let stayId: string | null = null;
 
@@ -240,16 +242,16 @@ export const createServiceOrder = async (input: ServiceOrderCreateRequest): Prom
 		billingMode: orderBillingMode,
 		customerId: customerId ?? undefined,
 		stayId: stayId ?? undefined,
-		scheduledStart: input.scheduledStart,
-		scheduledEnd: input.scheduledEnd,
-		guestsCount: input.guestsCount,
+		scheduledStart: (input as ServiceOrderCreateRequest).scheduledStart,
+		scheduledEnd: (input as ServiceOrderCreateRequest).scheduledEnd,
+		guestsCount: (input as ServiceOrderCreateRequest).guestsCount,
 		notes: input.notes,
 		items,
 		status: OrderStatus.PENDING,
 	};
 	const order = serviceOrderRepo.create(orderData);
-	return (await serviceOrderRepo.save(order)) as unknown as ServiceOrder;
-};
+	return await serviceOrderRepo.save(order);
+}
 
 // ---------- edit an open order ----------
 

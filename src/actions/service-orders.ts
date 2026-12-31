@@ -3,6 +3,7 @@ import type { Paginated } from "@dto/paginated.dto";
 import type { SearchCustomerResult } from "@dto/service-order.dto";
 import {
 	addOrderItemsRequestDto,
+	diningOrderCreateRequestDto,
 	type ListServiceOrdersParams,
 	listServiceOrdersParamsDto,
 	orderItemParamDto,
@@ -48,7 +49,16 @@ const server = {
 		},
 	}),
 
-	// POST /orders
+	// POST /orders/dining  (dining orders: no scheduling info)
+	createDiningOrder: defineAction({
+		accept: "json",
+		input: diningOrderCreateRequestDto,
+		handler: async (input) => {
+			return toPOJO(await  createServiceOrder(input));
+		},
+	}),
+
+	// POST /orders/service  (tours, massages, etc.: scheduling required, no service charge)
 	createServiceOrder: defineAction({
 		accept: "json",
 		input: serviceOrderCreateRequestDto,

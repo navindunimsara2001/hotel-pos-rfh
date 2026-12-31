@@ -39,7 +39,7 @@ export function PosOrderForm({ settings }: PosOrderFormProps) {
 
 		setSubmitting(true);
 		try {
-			const orderResult = await actions.createServiceOrder({
+			const orderResult = await actions.createDiningOrder({
 				category: Category.DINING,
 				billMode: billMode,
 				items: cart.items.map((item) => ({

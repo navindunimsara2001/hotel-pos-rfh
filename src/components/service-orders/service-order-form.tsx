@@ -29,7 +29,7 @@ export function ServiceOrderForm({ settings }: ServiceOrderFormProps) {
 	const [billId, setBillId] = React.useState<string | null>(null);
 	const [submitting, setSubmitting] = React.useState(false);
 
-	const cart = useCart(settings);
+	const cart = useCart({ ...settings, serviceChargePercentage: 0,  });
 
 	const handleSubmit = async () => {
 		if (cart.items.length === 0) {

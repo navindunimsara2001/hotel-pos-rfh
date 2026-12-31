@@ -33,6 +33,18 @@ export const billModeDto = z.discriminatedUnion("type", [
 ]);
 export type BillMode = z.infer<typeof billModeDto>;
 
+// ---- POST /orders/dining  (dining orders: no scheduling info)
+export const diningOrderCreateRequestDto = z
+	.object({
+		category: z.literal(Category.DINING),
+		billMode: billModeDto,
+		notes: z.string().trim().max(500).optional(),
+		items: z.array(orderItemRequestDto).min(1, "An order needs at least one item"),
+	})
+	.strict(); // scheduling info is not accepted for dining orders
+export type DiningOrderCreateRequest = z.infer<typeof diningOrderCreateRequestDto>;
+
+// ---- POST /orders/service  (tours, massages, etc.: scheduling required, no service charge)
 export const serviceOrderCreateRequestDto = z
 	.object({
 		category: z.nativeEnum(Category),
@@ -44,7 +56,14 @@ export const serviceOrderCreateRequestDto = z
 		items: z.array(orderItemRequestDto).min(1, "An order needs at least one item"),
 	})
 	.superRefine((v, ctx) => {
-		if (v.category !== Category.DINING && !v.scheduledStart) {
+		if (v.category === Category.DINING) {
+			ctx.addIssue({
+				code: "custom",
+				path: ["category"],
+				message: "Service orders must be a tour or massage",
+			});
+		}
+		if (!v.scheduledStart) {
 			ctx.addIssue({
 				code: "custom",
 				path: ["scheduledStart"],
