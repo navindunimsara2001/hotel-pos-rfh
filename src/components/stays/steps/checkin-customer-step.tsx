@@ -1,7 +1,7 @@
 "use client";
 
 import { actions } from "astro:actions";
-import { UserSelector, type CustomerSelection } from "@components/custom/user-selector";
+import { type CustomerSelection, UserSelector } from "@components/custom/user-selector";
 import { useWizard, Wizard } from "@components/custom/wizard";
 import { Button } from "@components/ui/button";
 import { CustomerDto, type CustomerRequest } from "@dto/customer.dto";

@@ -83,15 +83,15 @@ export function BillModeSelect({ value = null, onChange, className }: BillModeSe
 	const handleBillingModeChange = (next: BillingMode | null) => {
 		if (next === null) return;
 		setBillingMode(next);
-    setWalkIn(false);
+		setWalkIn(false);
 
-    const nextBill = toBillMode(next, false, customerSelection);
-    if (nextBill!= null) {
-      onChange(nextBill);
-    } else {
-      setCustomerSelection(null)
-      onChange(null);
-    }
+		const nextBill = toBillMode(next, false, customerSelection);
+		if (nextBill != null) {
+			onChange(nextBill);
+		} else {
+			setCustomerSelection(null);
+			onChange(null);
+		}
 	};
 
 	const handleCustomerSelect = (next: CustomerSelection | null) => {

@@ -1,5 +1,4 @@
 "use client";
-import deepEqual from "fast-deep-equal";
 import { actions } from "astro:actions";
 import { Button } from "@components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@components/ui/dialog";
@@ -9,6 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from "@components/ui/tabs";
 import type { SearchCustomerResult } from "@dto/service-order.dto";
 import { useDebouncedCallback } from "@tanstack/react-pacer";
 import { cn } from "cn";
+import deepEqual from "fast-deep-equal";
 import { Building2, Loader2, Search, User, X } from "lucide-react";
 import * as React from "react";
 
